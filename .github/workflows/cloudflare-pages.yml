@@ -85,14 +85,14 @@ jobs:
       - name: Confirm deployment token is configured
         if: steps.current.outputs.unchanged != 'true'
         env:
-          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_TOKEN: ${{ secrets.TOPPY_WWW_PAGES_API_TOKEN }}
         run: |
-          test -n "$CF_TOKEN" || { echo "::error::Set repository Actions secret CLOUDFLARE_API_TOKEN to enable Cloudflare Pages deployment."; exit 1; }
+          test -n "$CF_TOKEN" || { echo "::error::Set repository Actions secret TOPPY_WWW_PAGES_API_TOKEN to enable Cloudflare Pages deployment."; exit 1; }
       - name: Deploy verified files to the www Pages project
         if: steps.current.outputs.unchanged != 'true'
         uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          apiToken: ${{ secrets.TOPPY_WWW_PAGES_API_TOKEN }}
           accountId: 4ff9cceea79d470ba49cca2a796cf61c
           wranglerVersion: 4.171.0
           command: pages deploy site --project-name toppy-web-staging --branch main --commit-hash ${{ github.sha }}
