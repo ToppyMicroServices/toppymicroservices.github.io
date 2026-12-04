@@ -12,58 +12,58 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check homepage and certificate expiry at the edge and origin
+      - name: Check the public homepage, apex redirect and Cloudflare Pages over HTTPS
         shell: python
         run: |
           import http.client
-          import socket
           import ssl
           import sys
           import time
           from contextlib import closing
           from datetime import datetime, timedelta, timezone
 
-          host = "www.toppymicros.com"
-          origins = ("185.199.108.153", "185.199.109.153", "185.199.110.153", "185.199.111.153")
+          homepage = "www.toppymicros.com"
+          apex = "toppymicros.com"
+          pages = "toppy-web-staging.pages.dev"
           minimum_validity = timedelta(days=21)
           context = ssl.create_default_context()
 
-          def certificate(address):
-              with socket.create_connection((address, 443), timeout=8) as connection:
-                  with context.wrap_socket(connection, server_hostname=host) as tls:
-                      timestamp = ssl.cert_time_to_seconds(tls.getpeercert()["notAfter"])
-              expiry = datetime.fromtimestamp(timestamp, timezone.utc)
-              if expiry - datetime.now(timezone.utc) <= minimum_validity:
-                  raise ValueError(f"certificate expires {expiry.isoformat()} (within 21 days)")
-              return f"certificate valid until {expiry.isoformat()}"
+          def probe(host):
+              with closing(http.client.HTTPSConnection(host, timeout=8, context=context)) as client:
+                  client.connect()
+                  timestamp = ssl.cert_time_to_seconds(client.sock.getpeercert()["notAfter"])
+                  expiry = datetime.fromtimestamp(timestamp, timezone.utc)
+                  if expiry - datetime.now(timezone.utc) <= minimum_validity:
+                      raise ValueError(f"certificate expires {expiry.isoformat()} (within 21 days)")
 
-          def homepage(address):
-              with closing(http.client.HTTPSConnection(address, timeout=8, context=context)) as client:
                   client.request("GET", "/", headers={"User-Agent": "Toppy-HTTPS-monitor/1.0"})
-                  status = client.getresponse().status
-              if status != 200:
-                  raise RuntimeError(f"GET / returned HTTP {status}, expected 200")
-              return "GET / returned HTTP 200"
+                  with client.getresponse() as response:
+                      if host == apex:
+                          target = f"https://{homepage}/"
+                          location = response.getheader("Location")
+                          if response.status not in (301, 308) or location != target:
+                              raise RuntimeError(
+                                  f"expected a permanent redirect to {target}, "
+                                  f"got HTTP {response.status} with Location {location!r}"
+                              )
+                      elif response.status != 200:
+                          raise RuntimeError(f"GET / returned HTTP {response.status}, expected 200")
+                      return f"GET / returned HTTP {response.status}, certificate valid until {expiry.isoformat()}"
 
-          def check(label, probe, address):
+          def check(host):
               for attempt in (1, 2):
                   try:
-                      print(f"{label}: {probe(address)}")
+                      print(f"{host}: {probe(host)}")
                       return True
                   except (ssl.SSLCertVerificationError, ValueError) as error:
-                      print(f"::error::{label}: {error}")
+                      print(f"::error::{host}: {error}")
                       return False
                   except (OSError, http.client.HTTPException, RuntimeError) as error:
                       if attempt == 2:
-                          print(f"::error::{label}: {error}")
+                          print(f"::error::{host}: {error}")
                           return False
-                      print(f"{label}: {error}. Retrying in 2 seconds.")
+                      print(f"{host}: {error}. Retrying in 2 seconds.")
                       time.sleep(2)
 
-          results = [
-              check("Public homepage", homepage, host),
-              check("Public certificate", certificate, host),
-          ]
-          for origin in origins:
-              results.append(check(f"Pages origin {origin}", certificate, origin))
+          results = [check(host) for host in (homepage, apex, pages)]
           sys.exit(0 if all(results) else 1)
