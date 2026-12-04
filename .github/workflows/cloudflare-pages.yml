@@ -60,6 +60,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       actions: read
+      contents: read
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -67,11 +68,12 @@ jobs:
       - name: Verify deployment bytes and main head
         env:
           EXPECTED: ${{ needs.build.outputs.sha256 }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           echo "$EXPECTED  www-site.tar.gz" | sha256sum --check
           tar -xzf www-site.tar.gz
           mv www-site site
-          current=$(curl --fail --silent --show-error --retry 2 -H 'Accept: application/vnd.github.sha' https://api.github.com/repos/ToppyMicroServices/toppymicroservices.github.io/commits/main)
+          current=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           test "$current" = "$GITHUB_SHA" || { echo "::error::main advanced during the build. Use the newer run."; exit 1; }
       - name: Compare the scheduled build with the public deployment
         if: github.event_name == 'schedule'
