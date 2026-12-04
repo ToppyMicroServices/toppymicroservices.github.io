@@ -1,0 +1,102 @@
+name: Publish www to Cloudflare Pages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified build from main
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 */3 * * *'
+
+permissions: {}
+concurrency:
+  group: cloudflare-www-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check public site
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Assemble the homepage, signed APT repository, and published research report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/cloudflare/build.py "$RUNNER_TEMP/www-site"
+      - name: Test Worker routes and production indexing
+        run: node scripts/cloudflare/test-worker.cjs "$RUNNER_TEMP/www-site"
+      - name: Package exactly the validated deployment
+        id: pack
+        shell: bash
+        run: |
+          tar -C "$RUNNER_TEMP/www-site" -czf "$RUNNER_TEMP/www-site.tar.gz" .
+          digest=$(sha256sum "$RUNNER_TEMP/www-site.tar.gz" | cut -d' ' -f1)
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: verified-www-site
+          path: ${{ runner.temp }}/www-site.tar.gz
+          retention-days: 7
+          if-no-files-found: error
+
+  deploy:
+    if: github.repository == 'ToppyMicroServices/toppymicroservices.github.io' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.publish)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: verified-www-site
+      - name: Verify deployment bytes and main head
+        env:
+          EXPECTED: ${{ needs.build.outputs.sha256 }}
+        run: |
+          echo "$EXPECTED  www-site.tar.gz" | sha256sum --check
+          mkdir site
+          tar -xzf www-site.tar.gz -C site
+          current=$(curl --fail --silent --show-error --retry 2 -H 'Accept: application/vnd.github.sha' https://api.github.com/repos/ToppyMicroServices/toppymicroservices.github.io/commits/main)
+          test "$current" = "$GITHUB_SHA" || { echo "::error::main advanced during the build. Use the newer run."; exit 1; }
+      - name: Confirm deployment token is configured
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CF_TOKEN" || { echo "::error::Set repository Actions secret CLOUDFLARE_API_TOKEN to enable Cloudflare Pages deployment."; exit 1; }
+      - name: Deploy verified files to the www Pages project
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 4ff9cceea79d470ba49cca2a796cf61c
+          wranglerVersion: 4.171.0
+          command: pages deploy site --project-name toppy-web-staging --branch main --commit-hash ${{ github.sha }}
+      - name: Confirm the public www origin is serving this deployment
+        shell: bash
+        run: |
+          test "$(jq -r .home_commit site/.well-known/toppy-publication.json)" = "$GITHUB_SHA"
+          for attempt in {1..12}; do
+            manifest_status=$(curl -sS --max-time 12 -o published.json -w '%{http_code}' "https://www.toppymicros.com/.well-known/toppy-publication.json?run=$GITHUB_RUN_ID" || true)
+            home_status=$(curl -sS --max-time 12 -o homepage.html -w '%{http_code}' "https://www.toppymicros.com/?run=$GITHUB_RUN_ID" || true)
+            if [[ "$manifest_status" = 200 && "$home_status" = 200 ]] && cmp -s published.json site/.well-known/toppy-publication.json && cmp -s homepage.html site/index.html; then
+              echo "Public www matches the verified publication record and homepage."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Public www did not serve the expected deployment."
+          exit 1
