@@ -1,0 +1,31 @@
+name: Public TLS endpoint diagnostic
+on:
+  push:
+    branches: ["diagnostic/tls-20261204"]
+    paths: [".github/workflows/tls-diagnostic.yml"]
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public DNS and HTTPS
+        shell: bash
+        run: |
+          set +e
+          for host in toppymicros.com www.toppymicros.com toppymicroservices.github.io; do
+            echo "=== DNS $host ==="
+            for type in A AAAA CNAME CAA; do dig +time=3 +tries=1 +short "$host" "$type"; done
+            echo "=== HTTPS $host ==="
+            curl --silent --show-error --head --connect-timeout 6 --max-time 12 "https://$host/" | head -18
+          done
+          echo "=== GitHub Pages origin certificate (direct IP and SNI) ==="
+          for host in toppymicros.com www.toppymicros.com; do
+            for ip in 185.199.108.153 185.199.109.153 185.199.110.153 185.199.111.153; do
+              echo "=== $host @ $ip ==="
+              timeout 8 openssl s_client -connect "$ip:443" -servername "$host" -verify_hostname "$host" -verify_return_error </dev/null 2>&1 | grep -E 'subject=|issuer=|Verify return code|Verification|verify error|notAfter' || true
+              timeout 8 openssl s_client -connect "$ip:443" -servername "$host" </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName || true
+              curl --silent --show-error --head --connect-timeout 4 --max-time 6 --resolve "$host:443:$ip" "https://$host/" | head -8
+            done
+          done
+          exit 0
