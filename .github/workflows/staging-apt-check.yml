@@ -1,0 +1,79 @@
+name: Verify staged ASB APT repository
+on:
+  push:
+    branches: [diagnostic/cloudflare-staging-apt-20261205]
+    paths: [.github/workflows/staging-apt-check.yml]
+
+permissions: {}
+
+jobs:
+  apt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Download and pin the public archive key and source configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          check="$RUNNER_TEMP/asb-apt-check"
+          mkdir -p "$check"/{etc/empty,state/lists/partial,cache/archives/partial,downloads,log}
+          cd "$check"
+          base=https://toppy-web-staging.pages.dev/agents-secure-binding
+          curl -qfsS --proto '=https' "$base/asb-archive.gpg" -o public-archive.gpg
+          curl -qfsS --proto '=https' "$base/asb.sources" -o original.sources
+          sha256sum --check <<'SUMS'
+          4dc73c64dd43bea840f5b6158a065a2851904a6f89dbb17c1e8bc6a1956100ee  public-archive.gpg
+          9c6bc1aa0b40544a14562f28a92acff97af84c1aff0ed7ba24f4990326a00cf4  original.sources
+          SUMS
+          sed -e 's|https://www.toppymicros.com/|https://toppy-web-staging.pages.dev/|' \
+              -e "s|/etc/apt/keyrings/asb-archive.gpg|$check/public-archive.gpg|" original.sources > etc/staging.sources
+          grep -Fx "Signed-By: $check/public-archive.gpg EC470317CE4DA1F9237B3D7840FF815AEF7C0197!" etc/staging.sources
+          grep -Fx 'Check-Valid-Until: yes' etc/staging.sources
+          grep -Fx 'Check-Date: yes' etc/staging.sources
+          touch state/status
+          cat > apt.conf <<CONFIG
+          Dir::Etc "$check/etc";
+          Dir::Etc::main "-";
+          Dir::Etc::parts "empty";
+          Dir::Etc::sourcelist "staging.sources";
+          Dir::Etc::sourceparts "empty";
+          Dir::Etc::trusted "/dev/null";
+          Dir::Etc::trustedparts "empty";
+          Dir::Etc::netrc "/dev/null";
+          Dir::Etc::netrcparts "empty";
+          Dir::State "$check/state";
+          Dir::State::status "$check/state/status";
+          Dir::Cache "$check/cache";
+          Dir::Log "$check/log";
+          APT::Architecture "amd64";
+          Acquire::Check-Date "true";
+          Acquire::Check-Valid-Until "true";
+          Acquire::Languages "none";
+          Acquire::AllowInsecureRepositories "false";
+          APT::Get::AllowUnauthenticated "false";
+          CONFIG
+
+      - name: Update the isolated index using the standard Ubuntu APT client
+        shell: bash
+        run: |
+          set -euo pipefail
+          export APT_CONFIG="$RUNNER_TEMP/asb-apt-check/apt.conf"
+          apt-get --version | head -1
+          apt-get -o APT::Update::Error-Mode=any update
+          apt-cache policy asb asb-human asb-s3 asb-tools
+
+      - name: Download all four packages and check the pinned release hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          export APT_CONFIG="$RUNNER_TEMP/asb-apt-check/apt.conf"
+          version='2.0.0~rc.3-1'
+          cd "$RUNNER_TEMP/asb-apt-check/downloads"
+          apt-get download "asb=$version" "asb-human=$version" "asb-s3=$version" "asb-tools=$version"
+          sha256sum --check <<'SUMS'
+          8c5481f4831de9dd9f8e80f83072f3288ef0652e5255b960f902cd4cb57243fe  asb_2.0.0~rc.3-1_all.deb
+          fef54a2d83b9ba6a30073a515ccd8f5dfef5f842ad40c857d11b22fa19fe6b9b  asb-human_2.0.0~rc.3-1_amd64.deb
+          7d188e5c79b7967160474dd987d2fd5557f078fd27763e91514a6928edfd5040  asb-s3_2.0.0~rc.3-1_amd64.deb
+          242cc8ecae27e34c8f7c1b9aaa04177a96fd8aa349abe4a8b7032e93ef3e3dbc  asb-tools_2.0.0~rc.3-1_amd64.deb
+          SUMS
