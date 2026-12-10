@@ -80,7 +80,7 @@ class ReaderPageTests(unittest.TestCase):
         base = "https://github.com/ToppyMicroServices/agents-secure-binding/"
         for path in ("blob/main/docs/SSOT.md", "blob/main/docs/live-red-team-report.md",
                      "blob/main/docs/security-red-team-tests.md", "releases/tag/v1.1.1",
-                     "releases/tag/v2.0.0-rc.2"):
+                     "releases/tag/v2.0.0-rc.3"):
             self.assertIn(base + path, links)
 
 
