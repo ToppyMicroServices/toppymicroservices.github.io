@@ -119,7 +119,7 @@ New multiple-choice drills use paired sources under `scripts/quizzes/`. The shar
 
 ### Offline quizzes
 
-Open either course index online before installing the quiz app in a supporting browser. The worker is limited to `/education/`. It keeps the two indexes, the RFC 8470 pair and required static files for offline use, plus up to 32 recently fetched public quiz pages. The first visit to another quiz needs a connection. A failed connection falls back to the saved copy. Server errors remain visible. Reload online to refresh a page.
+Open either course index online before installing the quiz app in a supporting browser. The worker is limited to `/education/`. It keeps the two indexes, the RFC 8470 pair and required static files for offline use, plus up to 32 recently fetched public quiz pages. The first visit to another quiz needs a connection. A failed connection falls back to the saved copy. Server errors remain visible. Reload online to refresh a page. When an updated offline bundle takes over, the worker replaces its previous public file cache. Revisit optional lessons while online to save them again. This does not clear saved answers.
 
 The app manifest is `education/quiz.webmanifest`. The root `manifest.json` describes authoring policy. The worker stores static resources only. It excludes external sites, authorization headers, range requests, non-GET traffic, private responses and unknown query parameters. The separate, opt-in progress control manages answers. Clear browser site data to remove local copies. No service worker is registered for the root site.
 

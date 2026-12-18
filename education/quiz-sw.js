@@ -1,7 +1,8 @@
 // Public, same-origin education files only. Scores and preferences live in the
 // existing quiz runtime. Never put cookie, query or authorization data in keys.
 const FAMILY = "toppy-education-";
-const VERSION = FAMILY + "v1";
+// Refresh this suffix with node scripts/test-quiz-offline.cjs after a CORE edit.
+const VERSION = FAMILY + "v2-4929904e74570679";
 const CORE = [
   "/education/rfc_quizzes.html", "/education/rfc_quizzes_ja.html",
   "/education/quiz_rfc8470.html", "/education/quiz_rfc8470_ja.html",

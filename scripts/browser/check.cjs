@@ -135,6 +135,37 @@ async function exercise(page, url, count) {
   return observed;
 }
 
+// Seed just the previous public cache, never a real user profile.
+async function seedPreviousCache(page) {
+  await page.evaluate(async () => {
+    const old = await caches.open("toppy-education-v1");
+    await old.put("/education/quiz.css", new Response("stale"));
+    await caches.open("unrelated-app");
+  });
+}
+
+async function checkCoreRefresh(page) {
+  await page.waitForFunction(async () => navigator.serviceWorker.controller !== null &&
+    !(await caches.keys()).includes("toppy-education-v1"));
+  // Neither drill has been opened online in this profile.
+  const paths = ["/education/quiz.css", "/education/quiz_template_skeleton.js",
+    "/education/quiz_rfc8470.html", "/education/quiz_rfc8470_ja.html"];
+  const saved = await page.evaluate(async keys => {
+    const names = await caches.keys();
+    const current = names.filter(k => k.startsWith("toppy-education-"));
+    if (current.length !== 1) throw new Error("Unexpected education cache count");
+    const cache = await caches.open(current[0]);
+    const files = await Promise.all(keys.map(async key => (await cache.match(key))?.text()));
+    return {other:names.includes("unrelated-app"), files};
+  }, paths);
+  assert.ok(saved.other);
+  paths.forEach((path, i) => {
+    assert.ok(typeof saved.files[i] === "string", "Uncached " + path);
+    assert.equal(hash(saved.files[i]), hash(readFileSync(root + path)), "Stale " + path);
+  });
+  console.log("Previous core replaced, unrelated cache kept and both preloaded drills verified");
+}
+
 async function offline(context, page, local) {
   const path = "/education/quiz_rfc9111_ja";
   await page.goto(local.origin + path);
@@ -197,6 +228,8 @@ async function check(browser) {
       if (!path.startsWith("/education/")) {
         assert.equal(await page.evaluate(() => navigator.serviceWorker.controller === null), true);
       }
+      if (path === "/index.html") await seedPreviousCache(page);
+      if (path === "/education/rfc_quizzes.html") await checkCoreRefresh(page);
       if (quizzes.includes(path)) await checkLegacy(page, path);
       if (path === "/theory.html") {
         await page.evaluate(() => window.MathJax.startup.promise);
