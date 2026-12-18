@@ -167,6 +167,18 @@ The suite checks public HTML structure, IDs, local file and fragment references,
 
 The www job publishes the checked artifact only from the main branch. See [the publishing runbook](scripts/cloudflare/README.md) for source verification and edge responsibilities. The GitHub Pages job cancels obsolete runs on the same ref. Keep `www.toppymicros.com` canonical. Verify the permanent redirect from the apex, including an existing path and query string.
 
+### Sitemap and publication order
+
+When URLs change, run `python3 scripts/site_sitemap.py --write` and include the
+updated URL list in the same PR. The read-only sitemap job checks the list
+against indexable public HTML. A full checkout supplies Git dates. A shallow
+checkout omits dates because its history is incomplete.
+
+Both publishing jobs check the tracked URLs, then refresh the modification
+dates in their own build directories before packaging. No job pushes an
+extra sitemap commit to `main`. This keeps the deployment's revision check
+valid. If another merge advances the branch, publish the newer revision.
+
 ### Launch and release records
 
 1. **Prepare the change.** For a new product page or material launch, include the intended audience, user-visible change, supported versions, limitations, public URL, primary source and rollback revision in the PR. Link the product repository's immutable release tag or package digest where one exists. A page edit does not create a product version.
