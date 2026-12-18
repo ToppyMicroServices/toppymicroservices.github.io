@@ -231,7 +231,9 @@ class AIContextTests(unittest.TestCase):
         self.assertNotIn(build.SITE + "/" + verification, urls)
         self.assertTrue((ROOT / verification).is_file())
         workflow = (ROOT / ".github/workflows/sitemap.yml").read_text(encoding="utf-8")
-        self.assertIn("exclude-paths: /" + verification, workflow)
+        self.assertIn("python3 scripts/site_sitemap.py --check", workflow)
+        from site_sitemap import EXCLUDED
+        self.assertIn(verification, EXCLUDED)
 
     def test_retired_private_and_unapproved_surfaces_are_absent(self):
         forbidden = ("admin-observatory.toppymicros.com", "vault.toppymicros.com", "ui.kanariya.toppymicros.com",

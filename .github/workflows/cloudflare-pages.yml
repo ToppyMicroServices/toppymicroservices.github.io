@@ -31,8 +31,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Check public site
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Refresh sitemap timestamps in the artifact
+        run: python3 scripts/site_sitemap.py --write
       - name: Assemble the homepage, signed APT repository, and published research report
         env:
           GH_TOKEN: ${{ github.token }}

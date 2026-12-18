@@ -1,34 +1,20 @@
 name: sitemap
 
 on:
+  pull_request:
   push:
     branches: [main]
-    paths-ignore:
-      - ".beads/**"
-      - ".github/workflows/**"
-      - "AGENTS.md"
-      - "README.md"
-      - "gitleaks.toml"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build-sitemap:
-    runs-on: ubuntu-latest
+  check-sitemap:
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          fetch-depth: 0
-      - uses: cicirello/generate-sitemap@v1
-        with:
-          base-url-path: https://www.toppymicros.com/
-          exclude-paths: /google4386f603eb3252c6.html
-      - name: Commit sitemap
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add sitemap.xml
-          git commit -m "Update sitemap" || echo "No changes"
-          git push
+          persist-credentials: false
+      - name: Verify reviewed public URLs
+        run: python3 scripts/site_sitemap.py --check
