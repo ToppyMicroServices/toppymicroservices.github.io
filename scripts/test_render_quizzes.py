@@ -30,6 +30,28 @@ class QuizGeneratorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             render(doc, "en")
 
+    def test_multiple_answers_and_bilingual_shape(self):
+        doc = json.loads((DATA/"rfc8470.json").read_text())
+        doc["related"] = [9110]
+        question = doc["questions"][0]
+        for lang in ("en", "ja"):
+            question[lang]["choices"].pop()
+            question[lang]["reasons"].pop()
+        question["answer"] = "a,c"
+        page = render(doc, "ja")
+        self.assertIn('data-type="ms" data-answer="a,c"', page)
+        self.assertEqual(page.count('type="checkbox" name="Q1"'), 3)
+        self.assertIn("複数選択", page)
+        self.assertIn("https://www.rfc-editor.org/rfc/rfc9110", page)
+        for bad in ("", "b,a", "a,a", "a,b,c", "a,d", "a,"):
+            question["answer"] = bad
+            with self.assertRaises(ValueError):
+                render(doc, "en")
+        question["answer"] = "a"
+        question["ja"]["choices"].append("別の選択肢")
+        with self.assertRaises(ValueError):
+            render(doc, "en")
+
     def test_manifest_and_published_assets(self):
         files = dict(home_files(ROOT))
         app = json.loads(files["education/quiz.webmanifest"].read_text())

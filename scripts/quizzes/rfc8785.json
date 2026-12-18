@@ -1,0 +1,372 @@
+{
+  "rfc": 8785,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "JSON Canonicalization Scheme",
+    "description": "Work through how JSON values become reproducible bytes for a signature."
+  },
+  "ja": {
+    "subtitle": "JSON の正規化方式 JCS",
+    "description": "同じ JSON データから同じ署名対象のバイト列を得る手順を, 具体例で確かめます."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "1, 3.2.4",
+      "en": {
+        "stem": "Why do the digests differ?",
+        "premise": "Two systems hash JSON directly. One writes {\"a\":1} and the other writes { \"a\" : 1.0 } using the same encoding and hash.",
+        "hint": "Compare the inputs one byte at a time.",
+        "choices": [
+          "The spellings produce different bytes",
+          "The two numbers have different values",
+          "The spaces become part of the name"
+        ],
+        "reasons": [
+          "Spaces and number spelling change the input even for equivalent values.",
+          "Both represent the number one.",
+          "The quotes delimit the name in both forms."
+        ]
+      },
+      "ja": {
+        "stem": "ダイジェストが異なる理由はどれか",
+        "premise": "二つのシステムが {\"a\":1} と { \"a\" : 1.0 } を同じ文字コードと関数で直接ハッシュした.",
+        "hint": "関数に渡るバイト列を比べる.",
+        "choices": [
+          "表記の差がバイト列に残る",
+          "二つの数値が異なる値を表す",
+          "空白が名前の一部になる"
+        ],
+        "reasons": [
+          "値が同じでも空白や数値の書き方が入力に影響する.",
+          "どちらも数値の 1 を表す.",
+          "名前はどちらも引用符の中の a だけである."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "3.1",
+      "en": {
+        "stem": "Which input fails the JCS entry conditions?",
+        "premise": "A gateway must reject unsuitable objects before it sorts fields.",
+        "hint": "Compare names after decoding JSON escapes.",
+        "choices": [
+          "{\"id\":1,\"ID\":2}",
+          "{\"id\":1,\"id\":2}",
+          "{\"id\":1,\"v\":{\"id\":2}}"
+        ],
+        "reasons": [
+          "Case distinguishes the names.",
+          "Property names must be unique within one object. Never silently pick one of the values.",
+          "Each object has its own names."
+        ]
+      },
+      "ja": {
+        "stem": "JCS の入力条件を満たさないものはどれか",
+        "premise": "ゲートウェイは項目を並べ替える前に不適切なオブジェクトを拒否する.",
+        "hint": "エスケープを解釈した後の名前を比べる.",
+        "choices": [
+          "{\"id\":1,\"ID\":2}",
+          "{\"id\":1,\"id\":2}",
+          "{\"id\":1,\"v\":{\"id\":2}}"
+        ],
+        "reasons": [
+          "大文字と小文字で名前が異なる.",
+          "一つのオブジェクト内で名前を重複させてはならない. 片方の値を暗黙に選ぶと元の入力が失われる.",
+          "別々のオブジェクトに同じ名前を使える."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "c",
+      "section": "3.2.1, 3.2.2.2",
+      "en": {
+        "stem": "What should the serializer emit?",
+        "premise": "The parsed input is [ \"a b\" , 2 ].",
+        "hint": "Distinguish formatting from string data.",
+        "choices": [
+          "[\"ab\",2]",
+          "[\"a b\", 2]",
+          "[\"a b\",2]"
+        ],
+        "reasons": [
+          "This removes a character from the value.",
+          "The space after the comma is between tokens.",
+          "Only inter-token whitespace disappears. The space between a and b belongs to the string."
+        ]
+      },
+      "ja": {
+        "stem": "出力すべき文字列はどれか",
+        "premise": "入力は [ \"a b\" , 2 ] である.",
+        "hint": "整形用の空白と文字列の中身を区別する.",
+        "choices": [
+          "[\"ab\",2]",
+          "[\"a b\", 2]",
+          "[\"a b\",2]"
+        ],
+        "reasons": [
+          "値に含まれる空白まで失っている.",
+          "カンマの後の空白はトークン間にある.",
+          "トークン間の空白だけを除去している. a と b の間の空白は元の文字列を構成する一文字なので保存する."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "3.2.3",
+      "en": {
+        "stem": "Which name sorts first?",
+        "premise": "Two property names each contain one code point, U+10000 or U+E000.",
+        "hint": "Compare the first UTF-16 unit of each unescaped name.",
+        "choices": [
+          "U+E000 comes first",
+          "U+10000 comes first",
+          "Use the locale's order"
+        ],
+        "reasons": [
+          "Numeric code point order is different here.",
+          "Its leading unit D800 is smaller than E000.",
+          "Locale-dependent order would not be reproducible."
+        ]
+      },
+      "ja": {
+        "stem": "どの名前が先になるか",
+        "premise": "二つのプロパティ名はそれぞれ U+10000 と U+E000 の一文字である.",
+        "hint": "各文字を UTF-16 にした先頭の符号単位を比べる.",
+        "choices": [
+          "U+E000 が先",
+          "U+10000 が先",
+          "地域設定の順に従う"
+        ],
+        "reasons": [
+          "ここでは符号位置の大小と並び順が異なる.",
+          "先頭の符号単位 D800 は E000 より小さい.",
+          "地域設定に依存すると同じ順序を再現できない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "3.2.3",
+      "en": {
+        "stem": "Which order must the output use?",
+        "premise": "An ordered log contains [{\"z\":1,\"a\":2},0].",
+        "hint": "Identify which container owns each position.",
+        "choices": [
+          "[0,{\"a\":2,\"z\":1}]",
+          "[{\"z\":1,\"a\":2},0]",
+          "[{\"a\":2,\"z\":1},0]"
+        ],
+        "reasons": [
+          "This moves an array element.",
+          "The nested object still needs sorting.",
+          "Sort nested object names recursively while preserving array positions."
+        ]
+      },
+      "ja": {
+        "stem": "どの順序で出力するか",
+        "premise": "順序に意味のあるログに [{\"z\":1,\"a\":2},0] が記録された.",
+        "hint": "それぞれが配列の要素かオブジェクトの項目かを区別する.",
+        "choices": [
+          "[0,{\"a\":2,\"z\":1}]",
+          "[{\"z\":1,\"a\":2},0]",
+          "[{\"a\":2,\"z\":1},0]"
+        ],
+        "reasons": [
+          "配列の要素の位置が変わってしまう.",
+          "内部のオブジェクトが未整列のままである.",
+          "配列の順序を保ち, 内側のオブジェクトの名前も再帰的に並べ替える."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "3.1, 3.2.2.2",
+      "en": {
+        "stem": "May the signer replace this string during JCS processing?",
+        "premise": "A name contains e followed by U+0301. The UI displays it like the single character U+00E9.",
+        "hint": "Compare sequences of characters, not their rendering.",
+        "choices": [
+          "No, preserve the parsed sequence",
+          "Yes, if the name is a key",
+          "Yes, if both forms look alike"
+        ],
+        "reasons": [
+          "JCS preserves Unicode string data without normalizing it.",
+          "Property names are strings too.",
+          "Visual similarity does not establish equal data."
+        ]
+      },
+      "ja": {
+        "stem": "JCS の処理中に文字列を置き換えてよいか",
+        "premise": "名前に e と U+0301 が続く. 表示は一文字の U+00E9 と同じに見える.",
+        "hint": "画面の字形と文字の並びを区別する.",
+        "choices": [
+          "読み取った並びを維持する",
+          "項目名であればよい",
+          "見た目が同じならよい"
+        ],
+        "reasons": [
+          "JCS は Unicode 文字列を正規化せずそのまま保つ.",
+          "項目名にも文字列の規則が及ぶ.",
+          "見た目が同じでも文字の並びは異なる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "3.2.2.3",
+      "en": {
+        "stem": "How should JCS write these numbers?",
+        "premise": "The input is [1.00,-0,1e1]. All values fit the specified number model.",
+        "hint": "Apply the ECMAScript number conversion rules.",
+        "choices": [
+          "[1,0,10]",
+          "[1,-0,10]",
+          "[1.00,0,1e1]"
+        ],
+        "reasons": [
+          "The prescribed conversion emits zero for negative zero and decimal ten here.",
+          "The negative sign of zero does not survive serialization.",
+          "Input precision and exponent spelling are not retained."
+        ]
+      },
+      "ja": {
+        "stem": "数値をどう出力するか",
+        "premise": "入力は [1.00,-0,1e1] で, いずれも規定の数値型で表せる.",
+        "hint": "ECMAScript の数値変換規則を適用する.",
+        "choices": [
+          "[1,0,10]",
+          "[1,-0,10]",
+          "[1.00,0,1e1]"
+        ],
+        "reasons": [
+          "規定の変換では負のゼロは 0 に, 最後の値は 10 になる.",
+          "ゼロの負号は出力に残らない.",
+          "元の小数桁数や指数表記を保存する処理ではない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "3.2.2.2, 3.2.2.3",
+      "en": {
+        "stem": "How should the serializer handle these two records?",
+        "premise": "One in-memory record has an unpaired surrogate. Another contains positive infinity.",
+        "hint": "Check the allowed domain of each primitive.",
+        "choices": [
+          "Replace both values with null",
+          "Report an error for each record",
+          "Escape the string and reject only infinity"
+        ],
+        "reasons": [
+          "Substitution would change the signed data.",
+          "Invalid Unicode and nonfinite numbers each require termination.",
+          "Escaping cannot repair an unpaired surrogate."
+        ]
+      },
+      "ja": {
+        "stem": "二つの記録をどう扱うか",
+        "premise": "メモリー上の一件には対になっていないサロゲートがあり, 別の一件には正の無限大がある.",
+        "hint": "型ごとに表現できる値の範囲を確認する.",
+        "choices": [
+          "どちらも null に置き換える",
+          "両方ともエラーとして扱う",
+          "文字列はエスケープし無限大だけを拒否する"
+        ],
+        "reasons": [
+          "置換すると署名対象のデータが変わる.",
+          "不正な Unicode も有限でない数値も処理を中止すべき条件である.",
+          "エスケープしてもサロゲートの対は復元されない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "3.1, 5",
+      "en": {
+        "stem": "Where should the service enforce uniqueness?",
+        "premise": "A parser keeps only the last amount in an object. A separate authorization reader uses the first.",
+        "hint": "Find the first point where information is lost.",
+        "choices": [
+          "After building the last-value map",
+          "After sorting the retained fields",
+          "During parsing before merging names",
+          "After checking the signature alone"
+        ],
+        "reasons": [
+          "The duplicate is no longer observable.",
+          "Sorting cannot recover discarded input.",
+          "Reject duplicates early and use the same validated values for both decisions.",
+          "A signature cannot reconcile different parsers."
+        ]
+      },
+      "ja": {
+        "stem": "どこで名前の一意性を確認するか",
+        "premise": "同じオブジェクトに金額が二度現れると, 解析器は最後の値だけを残し, 別の認可処理は最初の値を使う.",
+        "hint": "情報が失われる最初の処理を探す.",
+        "choices": [
+          "最後の値だけを格納した後",
+          "残った項目を整列した後",
+          "解析時に名前をまとめる前",
+          "署名の検証が終わった後だけ"
+        ],
+        "reasons": [
+          "既に重複を検出できない.",
+          "並べ替えても消えた入力は戻らない.",
+          "重複を検出できる段階で拒否し, 以後は検証済みの同じ値を使う.",
+          "署名を確認しても解析結果の差は解決しない."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "b",
+      "section": "3.1, 3.2.2.3",
+      "en": {
+        "stem": "How can the profile preserve this exact integer?",
+        "premise": "An invoice ID is 9007199254740993. The sender's binary64 conversion rounds it before signing.",
+        "hint": "Decide what must survive conversion into the signed model.",
+        "choices": [
+          "Verify the rounded number twice",
+          "Define a decimal string for IDs",
+          "Add decimal places before conversion",
+          "Reformat the rounded value as a string"
+        ],
+        "reasons": [
+          "Both checks cover the same altered value.",
+          "A validated string can retain all digits. This is an application choice.",
+          "The binary precision limit remains.",
+          "The original digit was lost before this step."
+        ]
+      },
+      "ja": {
+        "stem": "この整数を正確に保つにはどうするか",
+        "premise": "請求書番号 9007199254740993 が署名前の binary64 への変換で丸められた.",
+        "hint": "署名対象に変換する前に何を保存すべきか考える.",
+        "choices": [
+          "丸めた数を二度検証する",
+          "番号を十進数字の文字列と定める",
+          "変換前に小数点以下の桁を増やす",
+          "丸めた後で文字列に直す"
+        ],
+        "reasons": [
+          "二度とも同じ丸め後の値を確認するだけである.",
+          "数字列を検証して扱えば全桁を保てる. これは利用側の設計である.",
+          "二進数で表せる精度の限界は変わらない.",
+          "この段階では既に元の桁が失われている."
+        ]
+      }
+    }
+  ]
+}

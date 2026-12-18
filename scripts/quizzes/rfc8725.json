@@ -1,0 +1,248 @@
+{
+  "rfc": 8725,
+  "progress_version": 4,
+  "en": {
+    "subtitle": "Validating JSON Web Tokens",
+    "description": "Choose validation rules for token types, algorithms, key sources and audiences."
+  },
+  "ja": {
+    "subtitle": "JWT の検証",
+    "description": "JWT の種類と用途に応じて, 署名方式, 鍵の入手先, 宛先の検証方法を選びます."
+  },
+  "questions": [
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "3.1",
+      "en": {
+        "stem": "How should the verifier handle this token?",
+        "premise": "The library supports RS256 and ES256. A payment profile permits only ES256. The received RS256 signature is valid.",
+        "hint": "Who determines which algorithms a payment may use.",
+        "choices": [
+          "Accept any algorithm supported by the library",
+          "Reject it under the payment profile",
+          "Log the difference and authorize this payment",
+          "Check the same signature again using ES256"
+        ],
+        "reasons": [
+          "The library can implement more than the caller permits.",
+          "Verification must stay within the caller's selected set and respect the key's assigned algorithm.",
+          "Logging does not grant an exception to the profile.",
+          "The algorithm used must agree with the header."
+        ]
+      },
+      "ja": {
+        "stem": "このトークンをどう扱うか",
+        "premise": "ライブラリは RS256 と ES256 に対応している. 決済用の規約では ES256 だけを許可しているが, 届いたトークンの RS256 署名は正しく検証できた.",
+        "hint": "決済で使える方式を誰が決めるか考える.",
+        "choices": [
+          "ライブラリが扱える方式なら受理する",
+          "決済用の規約に基づき拒否する",
+          "相違を記録して今回の決済を承認する",
+          "同じ署名を ES256 でもう一度検証する"
+        ],
+        "reasons": [
+          "実装が対応する範囲は呼び出し側の許可範囲より広い.",
+          "呼び出し側が選んだ方式の範囲と, 鍵に割り当てた方式の両方を守る必要がある.",
+          "記録しても規約の例外は認められない.",
+          "検証に使う方式はヘッダーの指定と一致する必要がある."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "d",
+      "section": "3.11, 3.12",
+      "en": {
+        "stem": "Which design prevents the two uses from overlapping?",
+        "premise": "An issuer signs access tokens and directory attestations with one key. Both currently pass the same checks. The key must stay shared.",
+        "hint": "Consider a token presented to the other verifier.",
+        "choices": [
+          "Choose a use from the document download path",
+          "Read an optional purpose if it is supplied",
+          "Document two uses of the same accepted typ",
+          "Require a different typ for each validator"
+        ],
+        "reasons": [
+          "A downloaded token can later be presented elsewhere.",
+          "Without the field the two sets still overlap.",
+          "A shared value cannot separate these classes.",
+          "The rules must be mutually exclusive. Requiring distinct types is one way to achieve that."
+        ]
+      },
+      "ja": {
+        "stem": "用途の混同を防ぐ設計はどれか",
+        "premise": "一つの発行者がアクセス用と名簿の証明用の JWT に同じ鍵で署名する. 現在は同じ検査を通過する. 鍵は共用し続ける.",
+        "hint": "もう一方の検証処理に渡された場合を考える.",
+        "choices": [
+          "取得元のパスを基に用途を選ぶ",
+          "任意の用途欄があるときだけ調べる",
+          "同じ typ の二つの用途を文書に記す",
+          "用途別に異なる typ を必須とする"
+        ],
+        "reasons": [
+          "取得後に別の場所へ提示できる.",
+          "用途欄がなければ両方の検査に合格し得る.",
+          "共通の値からは区別できない.",
+          "種類ごとの検証規則は互いに排他的でなければならない. 異なる型を必須にするのはその一例である."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "2.8, 3.11, 3.12",
+      "en": {
+        "stem": "May the gateway authorize a write?",
+        "premise": "An unexpired directory JWT has a trusted signature and names the gateway. Writes require typ=access+jwt and scope=write. This JWT has typ=card+jwt and no scope.",
+        "hint": "Separate issuer recognition from the permission requested.",
+        "choices": [
+          "Allow the write for this known issuer",
+          "Infer write permission from the audience",
+          "Deny it under the access rules",
+          "Allow it until the directory token expires"
+        ],
+        "reasons": [
+          "The same issuer makes several kinds of assertions.",
+          "The recipient name says nothing about this action.",
+          "Both required fields fail the local profile. The RFC does not prescribe these particular values.",
+          "Lifetime does not change a token's purpose."
+        ]
+      },
+      "ja": {
+        "stem": "ゲートウェイは書き込みを許可できるか",
+        "premise": "名簿用 JWT の署名, 期限, 宛先は正しい. 書き込みには typ=access+jwt と scope=write が必要だが, この JWT は typ=card+jwt で scope がない.",
+        "hint": "発行者の確認と要求された権限の確認を分ける.",
+        "choices": [
+          "登録済みの発行者なので許可する",
+          "宛先から書き込み権限を推定する",
+          "アクセス用の規約に従い拒否する",
+          "名簿用 JWT の期限まで許可する"
+        ],
+        "reasons": [
+          "一つの発行者が複数の用途の証明を発行し得る.",
+          "宛先はこの操作への許可を示さない.",
+          "用途別の必須条件を二つとも満たさない. ここでの具体的な値はサービス側が定めた.",
+          "有効期間内でもトークンの用途は変わらない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "a",
+      "section": "3.8, 3.10",
+      "en": {
+        "stem": "Which selection rule preserves the trust boundary?",
+        "premise": "A service has a registry of issuers and key locations. An incoming JWT supplies a jku URL. The service may contact only approved locations.",
+        "hint": "What is known before a key has been retrieved.",
+        "choices": [
+          "Use the issuer's registered key source",
+          "Accept any HTTPS location named in jku",
+          "Choose a source by its key identifier alone",
+          "Check the source once the key has arrived"
+        ],
+        "reasons": [
+          "Check the location before contact and verify issuer ownership of the key. A registry is one local solution.",
+          "Transport authentication does not establish issuer approval.",
+          "A key identifier is a lookup hint, not a grant of trust.",
+          "The contact has already occurred by then."
+        ]
+      },
+      "ja": {
+        "stem": "鍵の取得先を安全に選ぶ規則はどれか",
+        "premise": "サービスは発行者ごとに鍵の取得先を登録している. JWT に jku が含まれるが, 通信先は事前承認された場所に限る.",
+        "hint": "鍵を得る前に信頼できる情報を整理する.",
+        "choices": [
+          "発行者に対応する登録済みの取得先を使う",
+          "jku が示す HTTPS の取得先をすべて許す",
+          "鍵の識別子だけを基に取得先を選ぶ",
+          "鍵を取得した後に通信先を確認する"
+        ],
+        "reasons": [
+          "通信前に取得先を限定し, 発行者と鍵の対応も確認する. 登録簿はその実装例である.",
+          "通信先の認証だけでは発行者との対応を確認できない.",
+          "鍵の識別子は検索の手掛かりであり, 信頼の根拠にはならない.",
+          "その時点で既に通信しており, 事前承認の条件を満たせない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "3.1, 3.2",
+      "en": {
+        "stem": "What should happen at key selection?",
+        "premise": "An issuer has registered one RSA verification key for RS256. A new JWT names HS256. The service has no shared secret for that issuer.",
+        "hint": "Check the role assigned to the registered key.",
+        "choices": [
+          "Accept any algorithm in the same hash family",
+          "Reject the algorithm mismatch",
+          "Substitute the issuer's default algorithm",
+          "Defer the choice to the installed library"
+        ],
+        "reasons": [
+          "A shared hash does not make key types interchangeable.",
+          "Each key must be bound to one algorithm and the binding checked on use.",
+          "Overriding the header breaks agreement with the operation.",
+          "The caller must constrain which algorithms may be used."
+        ]
+      },
+      "ja": {
+        "stem": "鍵を選ぶ段階でどうするか",
+        "premise": "ある発行者の登録鍵は RS256 用の RSA 検証鍵だけである. 新しい JWT の指定は HS256 で, その発行者との共有秘密はない.",
+        "hint": "登録した鍵の用途を確認する.",
+        "choices": [
+          "同じハッシュ関数を使う方式をすべて許す",
+          "方式が一致しないため拒否する",
+          "発行者の既定の方式に読み替える",
+          "利用可能な方式の選択をライブラリに任せる"
+        ],
+        "reasons": [
+          "ハッシュ関数が同じでも鍵の種類は異なる.",
+          "それぞれの鍵を一つの方式に結び付けて使用時に確認する必要がある.",
+          "ヘッダーを書き換えると元の指定に従った検証にならない.",
+          "呼び出し側が使用可能な方式を制限する必要がある."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "d",
+      "section": "3.8, 3.9, 3.12",
+      "en": {
+        "stem": "What evidence should the backend require?",
+        "premise": "A gateway sends only a user ID. Backend policy requires both an access JWT for this backend and a separate proof binding the same session to this request. The issuer serves multiple APIs.",
+        "hint": "List the conditions that must hold together.",
+        "choices": [
+          "A signed user ID shared by both kinds of token",
+          "Either proof with the expected issuer and time",
+          "Both type names forwarded in an ordinary header",
+          "Both proofs checked for their respective uses"
+        ],
+        "reasons": [
+          "A subject alone establishes neither audience nor request binding.",
+          "This would turn two required checks into alternatives.",
+          "Names alone carry no authenticated validation result.",
+          "Verify issuer, audience and the binding under distinct rules. Requiring this pair is backend policy."
+        ]
+      },
+      "ja": {
+        "stem": "バックエンドが求めるべき証拠はどれか",
+        "premise": "ゲートウェイから届くのは利用者 ID だけである. 複数の API に共通の発行者を使い, この API 宛てのアクセス JWT と, 同じセッションを今回の要求に結び付ける別の証明を必要とする.",
+        "hint": "同時に成立させる条件を書き出す.",
+        "choices": [
+          "両方のトークンで共通の署名付き利用者 ID",
+          "発行者と時刻が正しいいずれか一方の証明",
+          "通常のヘッダーで転送された二つの型名",
+          "用途ごとの検証を通った両方の証明"
+        ],
+        "reasons": [
+          "主体の識別だけでは宛先も今回の要求との対応も分からない.",
+          "二つの必須条件のうち一方を省いてしまう.",
+          "型名だけでは検証結果の真正性を確認できない.",
+          "用途別に発行者, 宛先, 要求との対応を検証する. 二つを併用する条件はこの API 固有である."
+        ]
+      }
+    }
+  ]
+}

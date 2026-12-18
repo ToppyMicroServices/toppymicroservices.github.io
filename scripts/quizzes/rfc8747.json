@@ -1,0 +1,248 @@
+{
+  "rfc": 8747,
+  "progress_version": 4,
+  "en": {
+    "subtitle": "Proof-of-possession keys in CWTs",
+    "description": "Decide what the confirmation claim conveys and which checks belong to the application."
+  },
+  "ja": {
+    "subtitle": "CWT と鍵の所持証明",
+    "description": "CWT の cnf が伝える情報と, アプリケーションが別途確認すべき事項を区別します."
+  },
+  "questions": [
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "3.1",
+      "en": {
+        "stem": "What should the profile specify?",
+        "premise": "A meter and a relay must interpret the same cnf claim without negotiating a format at runtime.",
+        "hint": "Separate the number of keys from the number of fields.",
+        "choices": [
+          "One independent key per supported format",
+          "Any format known to the sender alone",
+          "One key and a shared representation",
+          "One field with no additional metadata"
+        ],
+        "reasons": [
+          "A single claim cannot represent several keys.",
+          "The receiver may not understand it.",
+          "The claim identifies one key. The application defines which members must be understood.",
+          "The limit concerns keys. A key identifier may accompany key material."
+        ]
+      },
+      "ja": {
+        "stem": "利用規約に何を定めるか",
+        "premise": "計器と中継器が形式を都度交渉せずに同じ cnf を解釈する必要がある.",
+        "hint": "鍵の数と項目数を分けて考える.",
+        "choices": [
+          "対応形式ごとに別の鍵を一つずつ載せる",
+          "送信側が扱える任意の形式を使う",
+          "一つの鍵と双方が扱える表現を定める",
+          "補足情報を禁じて一項目に限る"
+        ],
+        "reasons": [
+          "一つの cnf に複数の鍵は指定できない.",
+          "受信側が解釈できる保証がない.",
+          "cnf が表す鍵は一つで, 必須の項目は利用側が決める.",
+          "制限は鍵の数に関するものなので, 鍵に識別子を添えることはできる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "3.4, 3.5",
+      "en": {
+        "stem": "How should the reader use this identifier?",
+        "premise": "A card sends a CWT containing only kid in cnf. The reader has a local key directory and a challenge protocol.",
+        "hint": "Consider whether different parties can reuse short identifiers.",
+        "choices": [
+          "Resolve the key and verify the response",
+          "Use kid as the verification key itself",
+          "Treat a matching kid as a valid response",
+          "Assume kid is unique across all issuers"
+        ],
+        "reasons": [
+          "The application interprets kid and defines the proof.",
+          "An identifier need not contain key material.",
+          "Knowing a label does not prove possession.",
+          "Different keys can have the same identifier."
+        ]
+      },
+      "ja": {
+        "stem": "読み取り側は識別子をどう使うか",
+        "premise": "カードの CWT の cnf には kid だけがある. 読み取り側には鍵台帳とチャレンジ応答の手順がある.",
+        "hint": "短い識別子を別の利用者も使えるか考える.",
+        "choices": [
+          "台帳で鍵を特定し応答を検証する",
+          "kid 自体を検証鍵として扱う",
+          "kid の一致だけで応答を受理する",
+          "すべての発行者を通じて一意とみなす"
+        ],
+        "reasons": [
+          "kid の意味と証明の手順は利用側が定める.",
+          "識別子に鍵の中身が含まれるとは限らない.",
+          "識別子を知るだけでは鍵の所持を示せない.",
+          "異なる鍵に同じ値が割り当てられる場合がある."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "d",
+      "section": "3.5, 4",
+      "en": {
+        "stem": "When can the service release the data?",
+        "premise": "A signed CWT is valid. The local profile also requires a fresh challenge response for this transfer. None has arrived.",
+        "hint": "Identify who signed the token and who is requesting data.",
+        "choices": [
+          "After checking the issuer signature",
+          "After extracting the confirmation key",
+          "After checking the token's expiry",
+          "After verifying the required response"
+        ],
+        "reasons": [
+          "It authenticates the issuer's assertion.",
+          "The reader has the key information, but no response.",
+          "Lifetime alone says nothing about this transfer.",
+          "The application chose this freshness test. RFC 8747 leaves the proof exchange open."
+        ]
+      },
+      "ja": {
+        "stem": "いつサービスはデータを渡せるか",
+        "premise": "署名付き CWT は有効である. 今回の転送では新しいチャレンジへの応答も必須だが, まだ届いていない.",
+        "hint": "署名者とデータの要求者を区別する.",
+        "choices": [
+          "発行者の署名を確認した段階",
+          "確認用の鍵を取得した段階",
+          "トークンの期限を確認した段階",
+          "必須の応答を検証した段階"
+        ],
+        "reasons": [
+          "証明されたのは発行者による表明である.",
+          "読み取り側が鍵の情報を得ても応答は未確認である.",
+          "期限だけでは今回の転送との対応は分からない.",
+          "鮮度を確かめる手順はこのサービスの規約であり, RFC は交換手順を固定していない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "3.1",
+      "en": {
+        "stem": "How should the decoder handle this claim?",
+        "premise": "One cnf contains both COSE_Key and Encrypted_COSE_Key. The issuer says they describe the same key.",
+        "hint": "Check the permitted combination of members.",
+        "choices": [
+          "Prefer the encrypted member",
+          "Reject the combined representation",
+          "Compare the keys and keep either",
+          "Use the first member in map order"
+        ],
+        "reasons": [
+          "No precedence rule makes this pair valid.",
+          "At most one of these two members may appear.",
+          "Equal material does not remove the structural restriction.",
+          "Map order does not choose the key representation."
+        ]
+      },
+      "ja": {
+        "stem": "この cnf をどう扱うか",
+        "premise": "同じ cnf に COSE_Key と Encrypted_COSE_Key がある. 発行者によれば両方とも同じ鍵を表す.",
+        "hint": "併記が許される項目を調べる.",
+        "choices": [
+          "暗号化された側を優先する",
+          "この組み合わせを拒否する",
+          "鍵の一致を確認し片方を残す",
+          "マップの先頭の項目を使う"
+        ],
+        "reasons": [
+          "優先順位を付けても併記の制約は解消しない.",
+          "この二つのうち含めてよいのは高々一方である.",
+          "鍵の内容が同じでも構造上の制約は適用される.",
+          "マップの並びに表現を選ぶ意味はない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "a",
+      "section": "3.2, 3.3, 4",
+      "en": {
+        "stem": "How should the issuer protect the shared key?",
+        "premise": "A signed CWT is visible to intermediaries. Only its intended recipient may read a new symmetric confirmation key.",
+        "hint": "What will a reader of the signed bytes learn.",
+        "choices": [
+          "Encrypt the key for the recipient",
+          "Add a second signature on the key",
+          "Encode the key as a byte string",
+          "Give the token a shorter lifetime"
+        ],
+        "reasons": [
+          "Encrypted_COSE_Key can keep the secret within a signed CWT confidential.",
+          "An additional signature leaves the bytes readable.",
+          "CBOR encoding is reversible without a secret.",
+          "A short exposure still discloses the shared key."
+        ]
+      },
+      "ja": {
+        "stem": "発行者は共通鍵をどう保護するか",
+        "premise": "中継者も署名付き CWT を読める. 新しい確認用共通鍵は宛先だけに読ませたい.",
+        "hint": "署名対象を読める人に何が見えるか考える.",
+        "choices": [
+          "宛先向けに鍵を暗号化する",
+          "鍵に二つ目の署名を付ける",
+          "鍵をバイト列として符号化する",
+          "トークンの有効期間を短くする"
+        ],
+        "reasons": [
+          "署名付き CWT の中で Encrypted_COSE_Key を使えば共通鍵の秘密を保てる.",
+          "署名を増やしても内容を読める状態は変わらない.",
+          "CBOR は秘密情報なしで復号できる表現形式である.",
+          "短時間でも中継者が共通鍵を読めてしまう."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "3.5, 4",
+      "en": {
+        "stem": "What would satisfy this end-to-end policy?",
+        "premise": "A gateway checks a device response to its own nonce. The backend requires direct evidence from that device for an operation and a fresh backend nonce.",
+        "hint": "Trace the verifier and scope of each response.",
+        "choices": [
+          "Forward only the verified device name",
+          "Repeat the gateway's original challenge",
+          "Check a device proof over both inputs",
+          "Authenticate the gateway connection"
+        ],
+        "reasons": [
+          "A name omits both the operation and the nonce.",
+          "Its nonce belongs to the first exchange.",
+          "The backend can validate this operation and its own challenge with the confirmed key.",
+          "Channel authentication identifies the relay, not the device's action."
+        ]
+      },
+      "ja": {
+        "stem": "この要件を満たす方法はどれか",
+        "premise": "ゲートウェイが自分の乱数への端末応答を検証した. バックエンドは操作内容と自身の新しい乱数について端末からの直接の証明を求める.",
+        "hint": "各応答の検証者と対象を追う.",
+        "choices": [
+          "確認済みの端末名だけを転送する",
+          "元のチャレンジをそのまま使い直す",
+          "両方を対象とする端末の証明を検証する",
+          "ゲートウェイとの接続を認証する"
+        ],
+        "reasons": [
+          "操作内容も乱数も確認できない.",
+          "乱数が最初の交換のままである.",
+          "確認用の鍵で操作内容と自身の乱数の両方を検証できる.",
+          "接続相手が分かっても端末の操作は証明されない."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,384 @@
+{
+  "rfc": 8999,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "QUIC invariants",
+    "description": "Decide what a router or endpoint may infer before it knows a QUIC version."
+  },
+  "ja": {
+    "subtitle": "QUIC のバージョンに依存しない性質",
+    "description": "QUIC のバージョンが分からない段階で, 中継機器や端点が判断できる範囲を確かめます."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "2",
+      "en": {
+        "stem": "Which goal guides the common parser?",
+        "premise": "A gateway must work as new QUIC versions appear.",
+        "hint": "Consider why the shared format is small.",
+        "choices": [
+          "Decode every frame using version 1",
+          "Keep future negotiation possible",
+          "Require all clients to use one version"
+        ],
+        "reasons": [
+          "Frame formats can change across versions.",
+          "Shared properties allow endpoints to identify versions without freezing the protocol.",
+          "Negotiation exists to accommodate different support."
+        ]
+      },
+      "ja": {
+        "stem": "共通の解析器で優先する目的はどれか",
+        "premise": "新しい QUIC が登場しても使えるゲートウェイを設計する.",
+        "hint": "共通部分が小さい理由を考える.",
+        "choices": [
+          "全フレームを版 1 の形式で読む",
+          "将来の版との交渉を可能に保つ",
+          "全クライアントの版を統一する"
+        ],
+        "reasons": [
+          "フレームの形式は版によって変わり得る.",
+          "共通の性質から版を識別できれば, プロトコルの進化を妨げずに済む.",
+          "対応する版の違いを調整するのが交渉の目的である."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "2, 7",
+      "en": {
+        "stem": "What can the router conclude about a future version?",
+        "premise": "Every version observed so far uses a bit the same way. RFC 8999 assigns it no meaning.",
+        "hint": "Distinguish repeated observations from specifications.",
+        "choices": [
+          "It must keep the observed value",
+          "It must reserve the bit forever",
+          "Its specification may redefine the bit"
+        ],
+        "reasons": [
+          "Observation cannot create an invariant.",
+          "No such reservation follows from silence.",
+          "Version-specific behavior can evolve independently."
+        ]
+      },
+      "ja": {
+        "stem": "将来の版について何が言えるか",
+        "premise": "これまで観測したすべての版で, あるビットの使い方が同じだった. RFC 8999 にその意味の規定はない.",
+        "hint": "観測の蓄積と仕様の根拠を区別する.",
+        "choices": [
+          "従来の値を維持する義務がある",
+          "永久に予約ビットにする義務がある",
+          "その版の仕様で用途を変えられる"
+        ],
+        "reasons": [
+          "同じ値が続いても不変条件を定めたことにはならない.",
+          "記載がないことは永久予約の指定にならない.",
+          "版ごとの振る舞いは共通の制約の範囲内で変更できる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a,b,d",
+      "section": "1",
+      "en": {
+        "stem": "Which statements fit the abstract transport model?",
+        "premise": "A diagram must describe connections without choosing any particular QUIC version.",
+        "hint": "Separate the endpoints, their state and the carrier.",
+        "choices": [
+          "A connection links two endpoints",
+          "UDP datagrams carry QUIC packets",
+          "A connection is one UDP datagram",
+          "Endpoints share connection state"
+        ],
+        "reasons": [
+          "QUIC is connection-oriented.",
+          "A datagram can contain one or more packets.",
+          "A datagram is a delivery unit.",
+          "The shared protocol state constitutes the connection."
+        ]
+      },
+      "ja": {
+        "stem": "抽象的な通信モデルに合う説明はどれか",
+        "premise": "特定の版に依存せず QUIC の接続を図示したい.",
+        "hint": "端点, 状態, 伝送手段を区別する.",
+        "choices": [
+          "一つの接続は二つの端点を結ぶ",
+          "UDP データグラムが QUIC パケットを運ぶ",
+          "接続そのものが一つの UDP データグラムである",
+          "端点どうしで接続の状態を共有する"
+        ],
+        "reasons": [
+          "QUIC は接続を単位として端点間で通信する.",
+          "一つのデータグラムに一つ以上のパケットを含められる.",
+          "データグラムは伝送の単位である.",
+          "端点間で共有するプロトコルの状態が接続を構成する."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a,c,d",
+      "section": "5.1, 5.2",
+      "en": {
+        "stem": "Which parsing rules hold across versions?",
+        "premise": "A receiver knows the packet is QUIC but has not interpreted version-specific bits.",
+        "hint": "Compare the two header diagrams.",
+        "choices": [
+          "A high bit of 1 marks a long header",
+          "Every header carries a version field",
+          "Long headers give both ID lengths",
+          "Short headers omit the source ID"
+        ],
+        "reasons": [
+          "Zero identifies the short form.",
+          "The short form omits it.",
+          "After the version, destination then source IDs each have a length prefix.",
+          "The first byte is followed by the destination ID without a length field."
+        ]
+      },
+      "ja": {
+        "stem": "版にかかわらず適用できる解析規則はどれか",
+        "premise": "受信側は QUIC パケットと分かっているが, 版固有のビットをまだ解釈していない.",
+        "hint": "二種類のヘッダーの図を見比べる.",
+        "choices": [
+          "先頭の最上位ビットが 1 なら長いヘッダー",
+          "どちらにもバージョン欄がある",
+          "長い形式は両方の接続 ID 長を示す",
+          "短い形式は送信元接続 ID を省く"
+        ],
+        "reasons": [
+          "ここが 0 なら短いヘッダーを表す.",
+          "短い形式にはバージョン欄がない.",
+          "版の後に宛先, 送信元の順で長さ付きの接続 ID が続く.",
+          "最初の一バイトに続くのは長さ欄のない宛先接続 ID である."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "5.3",
+      "en": {
+        "stem": "What should the operations team assume?",
+        "premise": "Two traces show different connection IDs during one session.",
+        "hint": "Consider what the identifier is meant to route.",
+        "choices": [
+          "Each connection has one permanent ID",
+          "The ID is opaque and may change",
+          "Each ID encodes a public user name"
+        ],
+        "reasons": [
+          "A connection can use more than one value.",
+          "Its role is packet delivery to the right endpoint instance.",
+          "The format does not promise an identity field."
+        ]
+      },
+      "ja": {
+        "stem": "運用側が前提にできることはどれか",
+        "premise": "同じ通信中に異なる接続 ID が二つ観測された.",
+        "hint": "何を正しい宛先へ届けるための識別子か考える.",
+        "choices": [
+          "一つの接続の ID は常に一定である",
+          "ID は内部構造を前提にできず変わり得る",
+          "どの ID にも公開利用者名が含まれる"
+        ],
+        "reasons": [
+          "一つの接続で複数の値を使うことがある.",
+          "正しい端点の処理先にパケットを届けるのが役割である.",
+          "利用者の身元を示す欄は保証されていない."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "5.4, 6",
+      "en": {
+        "stem": "Which packet format should be parsed?",
+        "premise": "The long header has Version 0x00000000.",
+        "hint": "Look up the reserved version value.",
+        "choices": [
+          "Version Negotiation",
+          "A version zero handshake",
+          "A version 1 retry"
+        ],
+        "reasons": [
+          "Zero identifies the negotiation format.",
+          "Zero is reserved and does not select an ordinary version.",
+          "A version 1 packet would carry its own version value here."
+        ]
+      },
+      "ja": {
+        "stem": "どの形式として解析するか",
+        "premise": "長いヘッダーのバージョン欄が 0x00000000 だった.",
+        "hint": "予約された値の用途を確認する.",
+        "choices": [
+          "バージョン交渉パケット",
+          "版 0 の接続開始パケット",
+          "版 1 の再試行パケット"
+        ],
+        "reasons": [
+          "ゼロは対応可能な版を伝える交渉用の形式を示す.",
+          "ゼロは予約値であり通常の通信に用いる版を指定しない.",
+          "版 1 の長いヘッダーなら該当する版の値を使う."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "5.2, 6",
+      "en": {
+        "stem": "Does this packet initiate version negotiation?",
+        "premise": "A receiver cannot associate a short-header packet with an existing connection.",
+        "hint": "Check where a sender indicates a version.",
+        "choices": [
+          "Yes, because the connection is unknown",
+          "Yes, after reading the first four ID bytes",
+          "No, the short form does not trigger it"
+        ],
+        "reasons": [
+          "An unknown connection does not identify an unsupported version.",
+          "Those bytes are not a version field.",
+          "Version negotiation responds to a version indicated in a long header."
+        ]
+      },
+      "ja": {
+        "stem": "このパケットでバージョン交渉は始まるか",
+        "premise": "受信した短いヘッダーのパケットを既存の接続に対応付けられない.",
+        "hint": "送信側が版を指定する欄の位置を確認する.",
+        "choices": [
+          "接続が不明なので始まる",
+          "ID の先頭四バイトを読めば始まる",
+          "短い形式では始まらない"
+        ],
+        "reasons": [
+          "接続の不明と未対応の版は別の条件である.",
+          "その位置はバージョン欄として定義されていない.",
+          "交渉の契機になるのは長いヘッダーで示された版である."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "6, 7",
+      "en": {
+        "stem": "What must the endpoint authenticate?",
+        "premise": "A client will try a different version because it received a Version Negotiation packet.",
+        "hint": "Consider which information influenced the decision.",
+        "choices": [
+          "Only the datagram's source address",
+          "The meaning of the negotiation message",
+          "Only the length of the connection IDs"
+        ],
+        "reasons": [
+          "An address does not authenticate the version list.",
+          "Changing the attempted version on this basis requires authenticating the semantic content.",
+          "Length validates neither the offered versions nor their origin."
+        ]
+      },
+      "ja": {
+        "stem": "端点が真正性を確認すべきものはどれか",
+        "premise": "クライアントは交渉パケットを受けたため別の版を試す予定である.",
+        "hint": "判断の根拠となった情報を特定する.",
+        "choices": [
+          "データグラムの送信元アドレスだけ",
+          "交渉メッセージが伝えた内容",
+          "接続 ID の長さだけ"
+        ],
+        "reasons": [
+          "アドレスだけでは版の一覧の真正性を保証できない.",
+          "受信内容に基づき別の版を試す場合, その内容の真正性を確認する必要がある.",
+          "長さからは候補の版も出所も確認できない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "2, 5.1, 7",
+      "en": {
+        "stem": "Which review finding applies?",
+        "premise": "A router drops any long header whose seven version-specific bits differ from a pattern measured on version 1.",
+        "hint": "Find the boundary of the invariant header form.",
+        "choices": [
+          "The filter enforces the common header",
+          "The pattern authenticates each endpoint",
+          "The rule can block future versions",
+          "The filter is required for negotiation"
+        ],
+        "reasons": [
+          "Only the high bit selects the form.",
+          "A bit pattern supplies no authentication.",
+          "Treating observed details as fixed can prevent deployment.",
+          "Negotiation requires no such version 1 pattern."
+        ]
+      },
+      "ja": {
+        "stem": "レビューで指摘すべきことはどれか",
+        "premise": "ルーターは長いヘッダーの版固有の七ビットが版 1 の観測値と異なるとパケットを捨てる.",
+        "hint": "共通に扱える先頭部分の範囲を確かめる.",
+        "choices": [
+          "共通形式を正しく強制している",
+          "パターンで各端点を認証している",
+          "将来の版を遮断するおそれがある",
+          "交渉に欠かせないフィルターである"
+        ],
+        "reasons": [
+          "形式の判定に使うのは最上位ビットである.",
+          "ビットの一致は端点の身元を保証しない.",
+          "観測した細部を固定すると新しい方式を導入できなくなる.",
+          "交渉には版 1 固有のパターンを要求しない."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "2, 6, 7",
+      "en": {
+        "stem": "Which design keeps these responsibilities separate?",
+        "premise": "A multiversion service needs common routing and operation-specific access checks. Its backend owns the access policy.",
+        "hint": "Separate version discovery from application permissions.",
+        "choices": [
+          "Authorize using the negotiated version",
+          "Use connection IDs as proof of permission",
+          "Route on shared fields and check grants later",
+          "Fix every version's application payload layout"
+        ],
+        "reasons": [
+          "A version selects protocol behavior, not permission.",
+          "The routing identifier does not grant access.",
+          "The RFC keeps a common wire format. The backend separately enforces this service's policy.",
+          "That freezes details outside the common fields."
+        ]
+      },
+      "ja": {
+        "stem": "それぞれの責務を分ける設計はどれか",
+        "premise": "複数の版を扱うサービスが共通の経路制御と操作別の認可を必要とする. 認可方針はバックエンドが管理する.",
+        "hint": "版の識別と操作の権限を区別する.",
+        "choices": [
+          "交渉した版を基に操作を許可する",
+          "接続 ID を権限の証拠にする",
+          "共通欄で振り分け認可は後段で行う",
+          "全版のアプリケーションデータ形式を固定する"
+        ],
+        "reasons": [
+          "版から決まるのは通信の振る舞いである.",
+          "経路制御用の識別子は操作の権限を与えない.",
+          "RFC の共通形式を使い, サービス固有の認可をバックエンドで確認する.",
+          "共通部分を越えて将来の変更を制限してしまう."
+        ]
+      }
+    }
+  ],
+  "related": [
+    9000,
+    9001
+  ]
+}
