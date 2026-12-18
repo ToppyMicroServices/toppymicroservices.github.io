@@ -70,7 +70,6 @@ async function exercise(page, url, count) {
   });
   assert.equal(observed.count, count, url);
   assert.ok(observed.results, url);
-  assert.ok(observed.overflow <= 1, url + " overflow " + observed.overflow + " " + JSON.stringify(observed.wide));
   const perfect = count + " / " + count;
   assert.equal(await score(), perfect, url);
   await page.reload();
@@ -78,6 +77,7 @@ async function exercise(page, url, count) {
   await page.locator("#toggleProgressStorage").evaluate(e => e.click());
   await page.reload();
   assert.equal(await score(), "0 / " + count, "Opt out " + url);
+  return observed;
 }
 
 async function offline(context, page, local) {
@@ -150,9 +150,12 @@ async function check(browser) {
       }
     }
     assert.ok(drills.size > 0);
+    const overflows = [];
     for (const [path, count] of drills) {
-      await exercise(page, local.origin + path.replace(/\.html$/, ""), count);
-      await exercise(page, local.origin + path, count);
+      for (const target of [path.replace(/\.html$/, ""), path]) {
+        const seen = await exercise(page, local.origin + target, count);
+        if (seen.overflow > 1) overflows.push([target, seen.overflow, seen.wide]);
+      }
     }
     console.log(drills.size, "quiz pages with both paths and", 2 * Array.from(drills.values())
       .reduce((a,b) => a + b, 0), "answers, progress restore and opt-out passed");
@@ -163,6 +166,7 @@ async function check(browser) {
     }
     console.log("Report-only path counts by directive", JSON.stringify(summary));
     console.log("Theory directives", Array.from(reports.get("/theory.html") || []).sort());
+    assert.equal(overflows.length, 0, "Wide pages " + JSON.stringify(overflows.slice(0, 5)));
     assert.ok(summary["style-src-attr"] > 0, "Style probe did not report");
     assert.deepEqual(Object.keys(summary).filter(d => !d.startsWith("style-src")), []);
     assert.deepEqual(errors, []);
