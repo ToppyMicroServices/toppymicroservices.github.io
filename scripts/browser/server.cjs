@@ -5,7 +5,7 @@ const {resolve} = require("node:path");
 const {once} = require("node:events");
 
 const root = resolve(__dirname, "../..");
-const allowed = /^\/(?:(?:assets|education)\/(?:[\w-]+\/)*[\w.-]+\.(?:html|js|css|png|svg|webp|jpg|woff2?|ico|webmanifest)|(?:index|theory|Economy_AI_ERA(?:_ja)?)\.html)$/;
+const allowed = /^\/(?:(?:assets|education)\/(?:[\w-]+(?:\.[\w-]+)*\/)*[\w.-]+\.(?:html|js|css|png|svg|webp|jpg|woff2?|ico|webmanifest)|(?:index|theory|Economy_AI_ERA(?:_ja)?)\.html)$/;
 const mime = {
   css: "text/css", html: "text/html", js: "text/javascript", png: "image/png",
   svg: "image/svg+xml", webmanifest: "application/manifest+json", woff2: "font/woff2",
