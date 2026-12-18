@@ -1,0 +1,372 @@
+{
+  "rfc": 9204,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "QPACK field compression",
+    "description": "Reason about dynamic references, decoder feedback and limits on waiting streams."
+  },
+  "ja": {
+    "subtitle": "QPACK のフィールド圧縮",
+    "description": "動的表の参照, 復号側の通知, 待機するストリームの上限を考えます."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "1, 2.1.2",
+      "en": {
+        "stem": "Why does HTTP/3 need a different approach from HPACK?",
+        "premise": "Two request streams can arrive in a different order from the one used by the encoder.",
+        "hint": "Consider how the sides keep a shared table consistent.",
+        "choices": [
+          "Table dependencies can delay other streams",
+          "QUIC prohibits compressed fields",
+          "QUIC sends all fields as unreliable datagrams"
+        ],
+        "reasons": [
+          "HPACK relies on ordered processing of compression state.",
+          "QUIC can carry compressed bytes on streams.",
+          "HTTP/3 field sections use reliable stream delivery."
+        ]
+      },
+      "ja": {
+        "stem": "HTTP/3 で HPACK と異なる工夫が必要なのはなぜか",
+        "premise": "二つの要求ストリームが符号化した順と異なる順で届くことがある.",
+        "hint": "両端で表の内容をどう一致させるか考える.",
+        "choices": [
+          "表の更新に依存して別のストリームが待つから",
+          "QUIC が欄の圧縮を禁止するから",
+          "QUIC が各欄を到達保証なしで運ぶから"
+        ],
+        "reasons": [
+          "HPACK は圧縮状態の更新を順番に処理する前提で動く.",
+          "QUIC のストリームでも圧縮されたバイト列は運べる.",
+          "HTTP/3 の欄は信頼性のあるストリームで運ばれる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b,c",
+      "section": "2.1.2, 3.1, 4.5",
+      "en": {
+        "stem": "Which representations avoid dynamic dependencies?",
+        "premise": "An encoder wants a Required Insert Count of zero for the entire field section.",
+        "hint": "Check whether either the name or value uses a dynamic index.",
+        "choices": [
+          "An indexed dynamic entry",
+          "An indexed static entry",
+          "A literal name and a literal value",
+          "A literal value with a dynamic name reference"
+        ],
+        "reasons": [
+          "Any dynamic entry requires a positive count.",
+          "The static table is already defined at both ends.",
+          "Both strings travel without a dynamic reference.",
+          "The name alone creates a dependency."
+        ]
+      },
+      "ja": {
+        "stem": "動的表への依存を避けられる表現はどれか",
+        "premise": "欄のまとまり全体で Required Insert Count をゼロにしたい.",
+        "hint": "名前と値のどちらかに動的索引を使うか確かめる.",
+        "choices": [
+          "動的表の項目を索引で参照",
+          "静的表の項目を索引で参照",
+          "名前と値の両方を直接記述",
+          "値を直接書き名前を動的表から参照"
+        ],
+        "reasons": [
+          "動的表を参照すると必要な挿入数は正になる.",
+          "静的表の内容は両端で初めから決まっている.",
+          "両方を直接運ぶので動的表を参照しない.",
+          "名前だけの参照でも動的表への依存が生じる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "2.1.2, 2.2.1",
+      "en": {
+        "stem": "What is the immediate result at the decoder?",
+        "premise": "A valid field section needs eight insertions. The decoder has processed six and has room for another waiting stream.",
+        "hint": "Compare the required count with the local count.",
+        "choices": [
+          "Use the sixth entry for both missing items",
+          "Close the connection for a decoding failure",
+          "Block this stream until the count catches up"
+        ],
+        "reasons": [
+          "Index substitution would change the fields.",
+          "A temporary gap within the limit is permitted.",
+          "The referenced state is not yet available for decoding."
+        ]
+      },
+      "ja": {
+        "stem": "復号側では直ちにどの状態になるか",
+        "premise": "正常な欄の復号に 8 件の挿入が必要だが処理済みは 6 件で待機枠には余裕がある.",
+        "hint": "必要数と手元の処理済み件数を比べる.",
+        "choices": [
+          "不足した二件を六件目の項目で代用する",
+          "復号の失敗として直ちに接続を閉じる",
+          "必要数に達するまでこのストリームを待たせる"
+        ],
+        "reasons": [
+          "索引を勝手に置き換えると欄の内容が変わってしまう.",
+          "許容範囲内で一時的に挿入が足りない状況は認められる.",
+          "参照している状態がそろうまで復号を始められない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "2.1.2, 5",
+      "en": {
+        "stem": "What resource does the advertised value bound?",
+        "premise": "A peer advertises SETTINGS_QPACK_BLOCKED_STREAMS equal to two.",
+        "hint": "Identify the unit counted while insertions are pending.",
+        "choices": [
+          "All simultaneous HTTP requests on the connection",
+          "Entries retained in the dynamic table",
+          "Streams at risk of waiting for table state"
+        ],
+        "reasons": [
+          "Requests with no blocking risk do not consume this limit.",
+          "A separate capacity setting limits the table in bytes.",
+          "The encoder must keep potentially blocked streams within two."
+        ]
+      },
+      "ja": {
+        "stem": "この通知は何の上限を定めるか",
+        "premise": "相手が SETTINGS_QPACK_BLOCKED_STREAMS に 2 を指定した.",
+        "hint": "挿入待ちの間に数える単位を確認する.",
+        "choices": [
+          "接続上で同時に扱う HTTP 要求の総数",
+          "動的表に保存しておける項目数",
+          "表の更新待ちになりうるストリーム数"
+        ],
+        "reasons": [
+          "待つ可能性のない要求はこの上限の枠を消費しない.",
+          "表の大きさは別の設定でバイト数として制限する.",
+          "符号化側は待機しうるストリームを二本以内に抑える."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "2.1.2, 2.1.4",
+      "en": {
+        "stem": "Which choice avoids adding a table wait?",
+        "premise": "A latency-sensitive client has both confirmed entries and smaller encodings using new unconfirmed entries.",
+        "hint": "Check what the peer is known to have received.",
+        "choices": [
+          "Always reference the newest unconfirmed entry",
+          "Use acknowledged entries or literal strings",
+          "Set the count to zero but keep the new index"
+        ],
+        "reasons": [
+          "Its insertion might arrive after the field section.",
+          "This can cost bytes while avoiding new dependencies.",
+          "The declared count must reflect dynamic references."
+        ]
+      },
+      "ja": {
+        "stem": "表の更新待ちを増やさない選択はどれか",
+        "premise": "遅延を抑えたい端末に確認済みの項目とより短く書ける未確認の新しい項目がある.",
+        "hint": "相手が受信済みと分かる範囲に注目する.",
+        "choices": [
+          "未確認の最新項目を必ず参照する",
+          "確認済みの項目か直接記述を使う",
+          "新しい索引を残したまま必要数をゼロにする"
+        ],
+        "reasons": [
+          "挿入の通知が欄の到着より遅れる可能性がある.",
+          "符号が長くなる場合もあるが新規の依存は避けられる.",
+          "必要数には動的な参照を正しく反映する義務がある."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "4.2, 4.3",
+      "en": {
+        "stem": "Where should the insertion instruction go?",
+        "premise": "A sender adds a recurring field to the peer's dynamic table for later references.",
+        "hint": "Follow the direction of a table update.",
+        "choices": [
+          "On each HTTP request stream as a separate frame",
+          "On the QPACK encoder stream",
+          "On the QPACK decoder stream"
+        ],
+        "reasons": [
+          "Table instructions use a dedicated unidirectional stream.",
+          "The encoder supplies table updates on this stream.",
+          "That direction carries feedback about decoding."
+        ]
+      },
+      "ja": {
+        "stem": "項目を追加する命令をどこへ送るか",
+        "premise": "繰り返す欄を相手の動的表に追加して後から参照したい.",
+        "hint": "表を更新する情報の向きをたどる.",
+        "choices": [
+          "各要求ストリームに独立したフレームとして送る",
+          "QPACK の符号化側ストリームに送る",
+          "QPACK の復号側ストリームに送る"
+        ],
+        "reasons": [
+          "表を操作する命令には専用の単方向ストリームを使う.",
+          "この経路で符号化側から相手へ表の更新を伝える.",
+          "こちらは復号状況などの通知が戻ってくる経路だ."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "2.2.2, 4.4",
+      "en": {
+        "stem": "Which signal releases the related outstanding references?",
+        "premise": "A decoder finishes a field section with a nonzero Required Insert Count and the stream remains active.",
+        "hint": "Distinguish a completed section from newly received entries.",
+        "choices": [
+          "Section Acknowledgment",
+          "Insert Count Increment",
+          "Stream Cancellation"
+        ],
+        "reasons": [
+          "It identifies a processed section via its stream.",
+          "It reports insertions without completing a specific section.",
+          "Cancellation is for abandoned processing."
+        ]
+      },
+      "ja": {
+        "stem": "関連する未確認の参照を解放できる通知はどれか",
+        "premise": "必要挿入数がゼロでない欄のまとまりを復号し終えストリームは引き続き使用する.",
+        "hint": "欄の処理完了と項目の新規受信を区別する.",
+        "choices": [
+          "Section Acknowledgment",
+          "Insert Count Increment",
+          "Stream Cancellation"
+        ],
+        "reasons": [
+          "処理を終えた欄のまとまりをストリームにより示す.",
+          "挿入の進み具合を報告するが特定の欄の処理完了は示さない.",
+          "処理を打ち切る場合の通知なので今回の状況に合わない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "7.1",
+      "en": {
+        "stem": "Which concern should guide the compression policy?",
+        "premise": "A proxy considers using one compression context for fields from different trust domains.",
+        "hint": "Consider what can be learned without reading plaintext.",
+        "choices": [
+          "Static table indexes reveal a peer's identity by design",
+          "Transport encryption removes all length variation",
+          "Encoded sizes can reveal shared table state"
+        ],
+        "reasons": [
+          "Static entries are shared definitions without peer identity.",
+          "Encryption alone need not hide compressed length.",
+          "Reusing an entry can change the observable length."
+        ]
+      },
+      "ja": {
+        "stem": "圧縮方針を決める際に考慮すべき懸念はどれか",
+        "premise": "プロキシで信頼範囲の異なる利用者の欄を共通の圧縮状態で扱う案がある.",
+        "hint": "平文を読まなくても分かりうることを考える.",
+        "choices": [
+          "静的表の索引が仕様上相手の本人性を示す",
+          "転送を暗号化すると長さの差が全て消える",
+          "符号化後の長さから表の状態が推測されうる"
+        ],
+        "reasons": [
+          "静的な項目は共通の定義で相手の身元を示さない.",
+          "暗号化だけで圧縮後の長さまで隠せるとは限らない.",
+          "項目を再利用すると観測できる長さが変わる場合がある."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "3.2.3, 5",
+      "en": {
+        "stem": "What does this setting constrain?",
+        "premise": "A decoder advertises SETTINGS_QPACK_MAX_TABLE_CAPACITY equal to 4096.",
+        "hint": "Distinguish a negotiated ceiling from the current allocation.",
+        "choices": [
+          "The exact initial number of table entries",
+          "The permitted table capacity in bytes",
+          "The maximum number of blocked streams"
+        ],
+        "reasons": [
+          "Entries vary in size and the setting uses bytes.",
+          "The encoder can choose a capacity up to this limit.",
+          "Blocking is controlled by a different setting."
+        ]
+      },
+      "ja": {
+        "stem": "この設定が制限するものはどれか",
+        "premise": "復号側が SETTINGS_QPACK_MAX_TABLE_CAPACITY に 4096 を指定する.",
+        "hint": "通知された上限と現在の割り当てを区別する.",
+        "choices": [
+          "表が最初に持つ正確な項目数",
+          "動的表に許される容量の上限バイト数",
+          "待機可能なストリーム数の上限"
+        ],
+        "reasons": [
+          "項目ごとに大きさは異なり指定はバイト単位で行う.",
+          "符号化側はこの上限までの範囲で表の容量を選べる.",
+          "待機するストリームの本数には別の設定項目がある."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "2.1.2, 6",
+      "en": {
+        "stem": "Which action does the receiver have to take?",
+        "premise": "The decoder promised one waiting stream and now encounters a second while the first is still blocked.",
+        "hint": "Distinguish field decoding from parsing stream instructions.",
+        "choices": [
+          "Raise QPACK_ENCODER_STREAM_ERROR on the connection",
+          "Raise QPACK_DECODER_STREAM_ERROR on the connection",
+          "Raise QPACK_DECOMPRESSION_FAILED on the connection"
+        ],
+        "reasons": [
+          "That code concerns a failure to interpret an encoder instruction.",
+          "This code concerns a failure to interpret decoder feedback.",
+          "Excess blocked streams require this connection error."
+        ]
+      },
+      "ja": {
+        "stem": "受信側にはどの処理が求められるか",
+        "premise": "復号側が待機を一本までと伝えたが一本目の待機中に二本目も待機状態になった.",
+        "hint": "欄の復号とストリーム上の命令の解釈を区別する.",
+        "choices": [
+          "接続エラー QPACK_ENCODER_STREAM_ERROR とする",
+          "接続エラー QPACK_DECODER_STREAM_ERROR とする",
+          "接続エラー QPACK_DECOMPRESSION_FAILED とする"
+        ],
+        "reasons": [
+          "これは符号化側から来た命令を解釈できない場合の符号だ.",
+          "これは復号側からの通知を解釈できない場合の符号だ.",
+          "待機数の上限を超えた場合に指定された接続エラーだ."
+        ]
+      }
+    }
+  ],
+  "related": [
+    9114,
+    7541
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "rfc": 9110,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "HTTP semantics",
+    "description": "Choose methods and reason about redirects, preconditions and retries."
+  },
+  "ja": {
+    "subtitle": "HTTP の意味論",
+    "description": "操作に応じたメソッドの選択, 転送, 事前条件と再試行を考えます."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "9.2.1, 9.2.3, 9.3.1",
+      "en": {
+        "stem": "Why can a crawler follow the link without asking to change the document?",
+        "premise": "A crawler fetches a public guide with GET. The origin records each visit.",
+        "hint": "Focus on the effect requested by the client.",
+        "choices": [
+          "GET requests retrieval and permits caching under conditions",
+          "GET guarantees an identical response on every visit",
+          "GET requires the origin to avoid all writes including logs"
+        ],
+        "reasons": [
+          "Incidental logging is compatible with a safe method.",
+          "The resource can change independently of a visit.",
+          "Safety concerns the requested semantics."
+        ]
+      },
+      "ja": {
+        "stem": "クローラーが文書の変更を要求せずにリンクをたどれる理由は何か",
+        "premise": "クローラーが GET で公開ガイドを取得し配信元はアクセスを記録する.",
+        "hint": "利用者の要求した効果に注目する.",
+        "choices": [
+          "GET は取得を求め条件次第でキャッシュも許す",
+          "GET なら何度訪れても完全に同じ応答になる",
+          "GET では記録も含め一切の書き込みが禁止される"
+        ],
+        "reasons": [
+          "付随するアクセス記録はメソッドの安全性と両立する.",
+          "訪問とは無関係に配信される内容が変わる場合がある.",
+          "安全性は要求の意味に関する性質で記録までは禁じない."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "9.3.1, 9.3.2, 9.3.4",
+      "en": {
+        "stem": "Which method expresses this request?",
+        "premise": "An empty client cache needs the current manual including its full text.",
+        "hint": "Distinguish metadata from representation data.",
+        "choices": [
+          "GET",
+          "HEAD",
+          "PUT"
+        ],
+        "reasons": [
+          "A successful ordinary GET can transfer the selected representation.",
+          "A HEAD response omits the content needed here.",
+          "PUT asks to create or replace state at the target."
+        ]
+      },
+      "ja": {
+        "stem": "この要求を表すメソッドはどれか",
+        "premise": "キャッシュが空の端末で現在の説明書を本文ごと取得したい.",
+        "hint": "付帯情報と表現データを区別する.",
+        "choices": [
+          "GET",
+          "HEAD",
+          "PUT"
+        ],
+        "reasons": [
+          "通常の GET が成功すれば選択された表現のデータを受け取れる.",
+          "HEAD の応答には必要としている本文が含まれない.",
+          "PUT は対象の状態の作成や置き換えを要求する."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a,c",
+      "section": "9.2.2",
+      "en": {
+        "stem": "Which methods qualify by their standardized semantics?",
+        "premise": "A retry filter admits methods that are idempotent but unsafe. It has no service-specific rules.",
+        "hint": "Compare intended effects after one and several identical requests.",
+        "choices": [
+          "PUT",
+          "GET",
+          "DELETE",
+          "POST"
+        ],
+        "reasons": [
+          "Repeating a replacement asks for the same target state.",
+          "GET is idempotent but is also safe.",
+          "Removing the association remains the intent even if later status codes differ.",
+          "A service can give POST repeatable behavior without a general guarantee."
+        ]
+      },
+      "ja": {
+        "stem": "標準の意味だけで該当するメソッドはどれか",
+        "premise": "再試行の分類で安全ではないが冪等なメソッドを抽出する. サービス固有の規則はない.",
+        "hint": "同じ要求を一度と複数回送った場合の意図した効果を比べる.",
+        "choices": [
+          "PUT",
+          "GET",
+          "DELETE",
+          "POST"
+        ],
+        "reasons": [
+          "置き換えを繰り返しても求める状態は同じだ.",
+          "冪等だが安全でもあるため分類の条件から外れる.",
+          "後の応答が変わっても対応を削除する意図は同じだ.",
+          "個別に冪等な実装はできるが一般の保証はない."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "15.4, 15.4.8",
+      "en": {
+        "stem": "Which status class describes the result?",
+        "premise": "A server returns 307 and a temporary destination in Location.",
+        "hint": "Use the first digit and consider what remains for the client.",
+        "choices": [
+          "Successful completion",
+          "Redirection",
+          "Client error"
+        ],
+        "reasons": [
+          "The target operation still requires further action.",
+          "307 indicates a temporary redirect preserving the method on automatic follow-up.",
+          "This response does not classify the request as faulty."
+        ]
+      },
+      "ja": {
+        "stem": "該当するステータスの分類はどれか",
+        "premise": "サーバーが 307 と一時的な移動先を Location に入れて返した.",
+        "hint": "先頭の数字と利用側に残る処理を考える.",
+        "choices": [
+          "成功",
+          "リダイレクト",
+          "クライアントエラー"
+        ],
+        "reasons": [
+          "対象の操作を完了するには引き続き対応が必要になる.",
+          "307 は自動転送時にメソッドを保つ一時的な転送を示す.",
+          "この応答は要求側に誤りがあるという分類ではない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "13.2.1",
+      "en": {
+        "stem": "Which response takes precedence?",
+        "premise": "A PUT has a stale If-Match. Without that field the same request would fail authorization with 403.",
+        "hint": "Determine the result of ordinary request checks.",
+        "choices": [
+          "Return 412 based on the tag",
+          "Apply the PUT and then return 403",
+          "Reject with 403 without writing",
+          "Return 304 to retain the old copy"
+        ],
+        "reasons": [
+          "The precondition is ignored after this authorization failure.",
+          "An unauthorized action must not be performed here.",
+          "Normal checks precede evaluation of If-Match.",
+          "304 serves conditional retrieval and is inappropriate for PUT."
+        ]
+      },
+      "ja": {
+        "stem": "どの応答を優先するか",
+        "premise": "PUT の If-Match が古い. この欄がなくても認可に失敗し 403 が返る.",
+        "hint": "通常の要求検査の結果を先に求める.",
+        "choices": [
+          "タグを根拠に 412 を返す",
+          "PUT を適用した後で 403 を返す",
+          "書き込まずに 403 で拒否する",
+          "旧版を保つため 304 を返す"
+        ],
+        "reasons": [
+          "今回の認可失敗では事前条件を評価しない.",
+          "権限のない操作を先に適用してはならない.",
+          "通常の検査は If-Match の評価に先立つ.",
+          "304 は条件付き取得用で PUT の応答に適さない."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "9.2.2",
+      "en": {
+        "stem": "When can an automatic retry be justified?",
+        "premise": "A client loses the response to a POST that creates an order.",
+        "hint": "Consider what is known about the first attempt's effect.",
+        "choices": [
+          "Whenever the server closes the connection",
+          "When the request fits in one packet",
+          "If repetition is idempotent or no action occurred",
+          "After waiting longer than the order timeout"
+        ],
+        "reasons": [
+          "A close can follow a successful order.",
+          "Message size says nothing about the application's state.",
+          "Known semantics or detection of non-application can justify retry.",
+          "Elapsed time alone cannot rule out a duplicate."
+        ]
+      },
+      "ja": {
+        "stem": "自動再試行が妥当になるのはいつか",
+        "premise": "注文を作る POST の応答を受け取る前に通信が切れた.",
+        "hint": "初回の処理結果について確かな情報を探す.",
+        "choices": [
+          "サーバー側から接続を閉じたとき",
+          "要求が一つのパケットに収まるとき",
+          "冪等または未実行だと確認できるとき",
+          "注文の待ち時間を超えてから再送するとき"
+        ],
+        "reasons": [
+          "注文が成立した後でも接続は切れることがある.",
+          "要求の大きさから処理の成否は分からない.",
+          "冪等性が判明するか未適用と分かれば再試行を検討できる.",
+          "時間が過ぎただけでは重複の可能性は消えない."
+        ]
+      }
+    }
+  ]
+}

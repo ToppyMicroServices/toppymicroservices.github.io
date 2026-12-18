@@ -1,0 +1,236 @@
+{
+  "rfc": 9113,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "HTTP/2 streams",
+    "description": "Follow concurrent exchanges, connection state and retry decisions."
+  },
+  "ja": {
+    "subtitle": "HTTP/2 のストリーム",
+    "description": "並行する要求, 接続ごとの状態, 再試行の判断を追います."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "5",
+      "en": {
+        "stem": "How can both responses make progress?",
+        "premise": "A browser downloads two files at once over one HTTP/2 connection.",
+        "hint": "Identify the unit used to associate frames.",
+        "choices": [
+          "Each request opens another TCP connection",
+          "Frames from distinct streams interleave",
+          "One response embeds the other as a trailer"
+        ],
+        "reasons": [
+          "Another connection is unnecessary in this example.",
+          "Stream identifiers let the receiver separate the exchanges.",
+          "Trailers carry fields for their own message."
+        ]
+      },
+      "ja": {
+        "stem": "二つの応答を並行して送れるのはなぜか",
+        "premise": "ブラウザーが一つの HTTP/2 接続で二つのファイルを同時に取得する.",
+        "hint": "フレームの所属を決める単位を考える.",
+        "choices": [
+          "要求のたびに別の TCP 接続を使う",
+          "別々のストリームのフレームを交互に送る",
+          "片方の応答を他方のトレーラーに入れる"
+        ],
+        "reasons": [
+          "この例では新しい接続を増やさずに両方を送れる.",
+          "受信側がストリーム ID で各交換を区別できる.",
+          "トレーラーはそのメッセージ自身の欄を運ぶものだ."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "4.1",
+      "en": {
+        "stem": "What should the reader parse next?",
+        "premise": "A reader has consumed the HTTP/2 client connection preface and needs the next unit's type and length.",
+        "hint": "Locate the fixed-size prefix of each unit.",
+        "choices": [
+          "A line with an HTTP version and status",
+          "A hexadecimal chunk size and extension",
+          "A nine-octet binary frame header"
+        ],
+        "reasons": [
+          "A textual status line is not the HTTP/2 framing format.",
+          "Chunked transfer coding belongs to HTTP/1.1.",
+          "The frame header contains length, type, flags and stream ID."
+        ]
+      },
+      "ja": {
+        "stem": "次に読み取るべき構造はどれか",
+        "premise": "HTTP/2 のクライアント接続プリフェイスを読み取り次の単位の種類と長さが必要だ.",
+        "hint": "単位ごとに付く固定長の先頭部分を探す.",
+        "choices": [
+          "HTTP の版と状態を示す一行",
+          "十六進のチャンク長と拡張指定",
+          "9 オクテットのバイナリフレームヘッダー"
+        ],
+        "reasons": [
+          "状態を示すテキスト行は HTTP/2 のフレーム形式ではない.",
+          "チャンクによる転送符号化は HTTP/1.1 で使うものだ.",
+          "長さ, 種類, フラグ, ストリーム ID がここに入る."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "5.1.1",
+      "en": {
+        "stem": "Which assignment respects the initiator rules?",
+        "premise": "A fresh connection allows server push. Each peer needs its first nonzero stream identifier.",
+        "hint": "Check parity and the role of zero.",
+        "choices": [
+          "Client 1 and server 2",
+          "Client 2 and server 1",
+          "Client 1 and server 0"
+        ],
+        "reasons": [
+          "Client streams use odd IDs and server streams use even IDs.",
+          "Both values have the wrong parity for the initiators.",
+          "Zero is reserved for connection control."
+        ]
+      },
+      "ja": {
+        "stem": "開始側の規則に合う割り当てはどれか",
+        "premise": "新しい接続でサーバープッシュが可能だ. 両端が最初の非ゼロの ID を選ぶ.",
+        "hint": "偶奇とゼロの役割を確認する.",
+        "choices": [
+          "クライアント 1 とサーバー 2",
+          "クライアント 2 とサーバー 1",
+          "クライアント 1 とサーバー 0"
+        ],
+        "reasons": [
+          "クライアント開始なら奇数でサーバー開始なら偶数を使う.",
+          "開始する側に求められる偶奇が両方とも逆になっている.",
+          "ゼロは接続制御に予約されストリームの開始には使えない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "6.9, 6.9.1",
+      "en": {
+        "stem": "What credit lets the sender transmit the data?",
+        "premise": "Stream 5 has pending nonempty DATA. Both its window and the connection window are zero.",
+        "hint": "Inspect every window charged by a DATA frame.",
+        "choices": [
+          "Increase the stream 5 window only",
+          "Increase the connection window only",
+          "Increase both applicable windows",
+          "Increase the window on another stream"
+        ],
+        "reasons": [
+          "The connection window would still prohibit data.",
+          "Stream 5 would still lack credit.",
+          "Both limits must accommodate the DATA payload.",
+          "Stream credit cannot be borrowed from a peer stream."
+        ]
+      },
+      "ja": {
+        "stem": "データの送信再開に必要な枠はどれか",
+        "premise": "ストリーム 5 で空でない DATA が送信待ちだ. 個別と接続全体の窓が両方ゼロになった.",
+        "hint": "一つの DATA 送信で消費する窓を全て確認する.",
+        "choices": [
+          "ストリーム 5 の窓だけ増やす",
+          "接続全体の窓だけ増やす",
+          "両方の窓に送信枠を追加する",
+          "別のストリームの窓だけ増やす"
+        ],
+        "reasons": [
+          "接続全体の窓がゼロのままで送信できない.",
+          "個別の枠がないのでストリーム 5 は送信できない.",
+          "データの分だけ両方の窓に余裕が必要になる.",
+          "別のストリームの枠をこちらに流用できない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "4.3",
+      "en": {
+        "stem": "How should the proxy relay these fields?",
+        "premise": "An HTTP/2 proxy receives an indexed HPACK block. Its upstream connection has a different dynamic table.",
+        "hint": "Determine the scope of compression state.",
+        "choices": [
+          "Copy the block and change its stream ID",
+          "Decode locally and encode for the next hop",
+          "Treat all received indexes as static entries",
+          "Reset the upstream table for each request"
+        ],
+        "reasons": [
+          "Changing an ID does not translate table entries.",
+          "Each connection maintains its own compression contexts.",
+          "Dynamic references can depend on prior field blocks.",
+          "A reset cannot recreate the incoming table mappings."
+        ]
+      },
+      "ja": {
+        "stem": "プロキシは各欄をどう中継するか",
+        "premise": "HTTP/2 のプロキシが索引を含む HPACK ブロックを受けた. 転送先との接続では動的表が異なる.",
+        "hint": "圧縮状態を共有する範囲を考える.",
+        "choices": [
+          "ブロックを複写しストリーム ID を変える",
+          "受信側で展開し次の接続用に再符号化する",
+          "受信した索引を全て静的表のものと扱う",
+          "要求ごとに転送側の表だけを初期化する"
+        ],
+        "reasons": [
+          "ID の変更だけでは表の項目の違いを変換できない.",
+          "接続ごとに別の圧縮状態が維持されている.",
+          "動的な参照は以前のブロックに依存する場合がある.",
+          "転送側を初期化しても受信側の対応表は再現できない."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "6.8, 8.7",
+      "en": {
+        "stem": "Which retry policy follows from the frame alone?",
+        "premise": "GOAWAY reports last stream ID 7. Non-idempotent orders on streams 5 and 9 have no response.",
+        "hint": "Distinguish possible processing from guaranteed non-processing.",
+        "choices": [
+          "Retry both orders on a new connection",
+          "Retry 5 first and wait for proof on 9",
+          "Retry 9 elsewhere and check 5 before retry",
+          "Count both orders as completed successfully"
+        ],
+        "reasons": [
+          "Stream 5 could already have placed an order.",
+          "This reverses the last-stream boundary.",
+          "Only 9 is above the highest possibly processed ID.",
+          "GOAWAY confirms no successful order result."
+        ]
+      },
+      "ja": {
+        "stem": "このフレームだけから判断できる再試行方針はどれか",
+        "premise": "GOAWAY で最後の ID が 7 と示された. 冪等でない注文を送った 5 と 9 はまだ応答がない.",
+        "hint": "処理された可能性と未処理の保証を分ける.",
+        "choices": [
+          "両方の注文を新しい接続で再試行する",
+          "5 を先に再試行し 9 は確認を待つ",
+          "9 を別接続で再試行し 5 は先に確認する",
+          "両方の注文を成功として処理する"
+        ],
+        "reasons": [
+          "5 の注文は既に成立している可能性がある.",
+          "最後の ID が保証する境界を逆に解釈している.",
+          "処理された可能性がある上限を超えるのは 9 だけだ.",
+          "GOAWAY 自体は注文の成功を通知するものではない."
+        ]
+      }
+    }
+  ]
+}

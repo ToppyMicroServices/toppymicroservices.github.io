@@ -1,0 +1,248 @@
+{
+  "rfc": 9052,
+  "progress_version": 4,
+  "en": {
+    "subtitle": "Signing with COSE",
+    "description": "Decide which values a COSE_Sign1 verifier can trust and which checks are local policy."
+  },
+  "ja": {
+    "subtitle": "COSE による署名",
+    "description": "COSE_Sign1 の検証で信頼できる値と運用側で必要な確認を区別します."
+  },
+  "questions": [
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "3, 4.4",
+      "en": {
+        "stem": "Which value can the verifier attribute to the signer?",
+        "premise": "A verified COSE_Sign1 has a protected expiry and an unprotected route. External data is empty.",
+        "hint": "Trace the inputs to Sig_structure.",
+        "choices": [
+          "Both values in the received object",
+          "Only the route used for delivery",
+          "Only the stated expiry",
+          "Neither value until the payload repeats it"
+        ],
+        "reasons": [
+          "Object membership alone gives no signature coverage.",
+          "The route has no authenticated binding here.",
+          "The protected header bytes enter the signed structure.",
+          "Protected headers need no copy in the payload."
+        ]
+      },
+      "ja": {
+        "stem": "署名者が指定したと判断できる値はどれか",
+        "premise": "検証済みの COSE_Sign1 で期限は保護対象, 経路は保護対象外で外部データは空だ.",
+        "hint": "Sig_structure の入力をたどる.",
+        "choices": [
+          "受け取ったオブジェクトの両方の値",
+          "配送に使った経路だけ",
+          "記載された期限だけ",
+          "本文にも同じ値が載るまでは両方とも不可"
+        ],
+        "reasons": [
+          "同じ入れ物にあるだけでは署名の対象にならない.",
+          "この経路を認証する別の結び付けは存在しない.",
+          "保護対象ヘッダーのバイト列は署名の入力に入る.",
+          "保護対象ヘッダーを本文に複写する必要はない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "3.1, 4.4",
+      "en": {
+        "stem": "How should the receiver select an authorized key?",
+        "premise": "Two tenants have the same kid. Only one may issue permits for this site.",
+        "hint": "Separate lookup from issuance authority.",
+        "choices": [
+          "Try eligible candidates and check issuer rights",
+          "Use the first matching entry in directory order",
+          "Reject repeated identifiers as invalid COSE",
+          "Allow either tenant once its signature verifies"
+        ],
+        "reasons": [
+          "A hint can narrow the search while local policy controls authority.",
+          "One identifier can refer to more than one key.",
+          "COSE imposes no global uniqueness requirement on kid.",
+          "A valid signature alone cannot grant site privileges."
+        ]
+      },
+      "ja": {
+        "stem": "受信側はどのように正当な鍵を選ぶか",
+        "premise": "二つの組織で kid が重複しこの施設の許可証を発行できるのは一方だけだ.",
+        "hint": "鍵の検索と発行権限の確認を分ける.",
+        "choices": [
+          "候補鍵で検証し発行権限も確認する",
+          "鍵の一覧で最初に一致した項目を採る",
+          "識別子が重複したら COSE 違反として拒否する",
+          "署名が通ればどちらの組織でも許可する"
+        ],
+        "reasons": [
+          "候補は絞れるが権限の確認は運用側で行う.",
+          "一つの識別子が複数の鍵を指す場合がある.",
+          "COSE は kid に全体での一意性を要求しない.",
+          "署名が正しくても施設での権限は付与されない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "d",
+      "section": "3.1, 4.3",
+      "en": {
+        "stem": "Which design meets both rules?",
+        "premise": "A signed profile carries alg and permits only two algorithms. It uses no external data.",
+        "hint": "Check both integrity and the permitted set.",
+        "choices": [
+          "Use an unprotected alg and check the list",
+          "Protect alg and accept every registered value",
+          "Use an unprotected alg if kid is protected",
+          "Protect alg and enforce the two-value list"
+        ],
+        "reasons": [
+          "The list cannot authenticate the transmitted parameter.",
+          "The registry is broader than this profile.",
+          "Covering one label does not cover another.",
+          "The header binds the choice and policy limits its use."
+        ]
+      },
+      "ja": {
+        "stem": "両方の条件を満たす設計はどれか",
+        "premise": "署名用の仕様で alg を送り許す方式を二つに限定する. 外部データは使わない.",
+        "hint": "完全性と許可範囲の両方を確認する.",
+        "choices": [
+          "保護対象外の alg と許可一覧を照合する",
+          "alg を保護し登録済みの値を全て許す",
+          "kid を保護すれば alg は保護対象から外す",
+          "alg を保護し許可した二つに制限する"
+        ],
+        "reasons": [
+          "一覧との照合では値の完全性を確認できない.",
+          "登録済み方式の範囲は今回の許可範囲より広い.",
+          "あるラベルを保護しても別の値まで保護されない.",
+          "選択を署名に結び付けた上で仕様の制限も守れる."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "3.1",
+      "en": {
+        "stem": "How must the decoder handle this message?",
+        "premise": "A protected crit lists a known extension found only in the unprotected map.",
+        "hint": "Check where a listed label must occur.",
+        "choices": [
+          "Accept because the extension is understood",
+          "Stop processing with a fatal error",
+          "Move the value before verifying the signature",
+          "Ignore the entry if the payload is intact"
+        ],
+        "reasons": [
+          "Understanding does not fix the missing protected label.",
+          "A listed label must be present in the protected map.",
+          "Rewriting the map changes the signed bytes.",
+          "An intact payload cannot waive critical header checks."
+        ]
+      },
+      "ja": {
+        "stem": "復号側はこのメッセージをどう扱う必要があるか",
+        "premise": "保護された crit が指す既知の拡張が保護対象外のマップだけにある.",
+        "hint": "指定ラベルがどこに必要かを確認する.",
+        "choices": [
+          "拡張を理解できるのでそのまま受理する",
+          "致命的なエラーとして処理を中止する",
+          "署名検証の前に値を保護側へ移す",
+          "本文の完全性が確認できれば指定を無視する"
+        ],
+        "reasons": [
+          "理解できても保護対象にラベルが欠けたままだ.",
+          "指定ラベルは保護されたマップ内に存在する必要がある.",
+          "マップを書き換えると署名の対象バイト列が変わる.",
+          "本文が正しくても必須ヘッダーの検査は省けない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "a",
+      "section": "4.3, 4.4",
+      "en": {
+        "stem": "What must be fixed for the original signature to verify?",
+        "premise": "A profile signs the original path as external_aad. A proxy changes its case before verification.",
+        "hint": "Compare the serialized inputs at both ends.",
+        "choices": [
+          "Reconstruct the exact original path bytes",
+          "Use whichever spelling reaches the same route",
+          "Use an empty field for every detached value",
+          "Move the changed path to an unprotected field"
+        ],
+        "reasons": [
+          "The external byte string is part of Sig_structure.",
+          "Equivalent routing need not give identical bytes.",
+          "An empty default only applies when data is absent.",
+          "This leaves the required external input missing."
+        ]
+      },
+      "ja": {
+        "stem": "元の署名を検証するには何を直す必要があるか",
+        "premise": "元のパスを external_aad とする仕様で中継時に大文字と小文字が変わった.",
+        "hint": "両端で組み立てた入力のバイト列を比べる.",
+        "choices": [
+          "元のパスのバイト列を正確に復元する",
+          "同じ経路に届く表記ならどれでも使う",
+          "別に届く値には常に空の欄を使用する",
+          "変更後のパスを保護対象外の欄に移す"
+        ],
+        "reasons": [
+          "外部のバイト列も Sig_structure の一部になる.",
+          "同じ転送先でも入力のバイト列は異なりうる.",
+          "空の既定値はデータの指定がない場合に使う.",
+          "必要な外部入力が欠けた状態は解消されない."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "3, 4.4, 10",
+      "en": {
+        "stem": "Which handoff lets the backend verify the device's own signature?",
+        "premise": "A gateway decodes signed readings. The backend trusts the device key but gives the gateway no signing authority.",
+        "hint": "Check whether the original signed input can be reconstructed.",
+        "choices": [
+          "Forward the reading with a verified flag",
+          "Sign a summary with the gateway's key",
+          "Preserve the object and required external inputs",
+          "Re-encode the payload as JSON and retain kid"
+        ],
+        "reasons": [
+          "The flag expresses only the gateway's judgment.",
+          "A new signature identifies a different signer.",
+          "The verifier can rebuild Sig_structure with the device data.",
+          "A key hint cannot restore the original payload bytes."
+        ]
+      },
+      "ja": {
+        "stem": "後段が端末自身の署名を検証できる受け渡しはどれか",
+        "premise": "中継器が署名付き測定値を読み出す. 後段は端末の鍵を信頼し中継器に署名権限を与えていない.",
+        "hint": "元の署名入力を再構成できるか確かめる.",
+        "choices": [
+          "測定値に検証済みの印を付けて送る",
+          "中継器の鍵で要約に署名して送る",
+          "元のオブジェクトと必要な外部入力を保つ",
+          "本文を JSON に変換し kid を残す"
+        ],
+        "reasons": [
+          "印から分かるのは中継器による判断だけだ.",
+          "別の鍵による署名では署名者が変わってしまう.",
+          "端末が使った署名入力を後段で再現できる.",
+          "鍵の手掛かりだけでは元の本文を復元できない."
+        ]
+      }
+    }
+  ]
+}
