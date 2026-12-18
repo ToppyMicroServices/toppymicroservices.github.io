@@ -38,34 +38,45 @@ def filename(rfc, lang):
 def article(q, number, lang):
     i = f"Q{number}"
     answer, level, section = q["answer"], q["level"], q["section"]
-    if level not in ("L1", "L2", "L3", "L4") or not re.fullmatch(r"[a-d]", answer):
+    if level not in ("L1", "L2", "L3", "L4") or not re.fullmatch(r"[a-f](?:,[a-f])*", answer):
         raise ValueError(f"{i}: invalid answer or level")
     if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*(?:, [0-9]+(?:\.[0-9]+)*)*", section):
         raise ValueError(f"{i}: invalid section")
     x = q[lang]
     choices, reasons = x["choices"], x["reasons"]
-    if not (len(set(choices)) == len(choices) == len(reasons) == 4):
-        raise ValueError(f"{i}: need four distinct choices with reasons")
+    n = len(choices)
+    if not 3 <= n <= 6 or len(set(choices)) != n or len(reasons) != n:
+        raise ValueError(f"{i}: need three to six distinct choices with reasons")
+    if len(q["en"]["choices"]) != len(q["ja"]["choices"]):
+        raise ValueError(f"{i}: bilingual choice counts differ")
+    answers = answer.split(",")
+    if answers != sorted(set(answers)) or not set(answers) < set("abcdef"[:n]):
+        raise ValueError(f"{i}: expected a sorted, nonempty proper subset of choices")
+    multi = len(answers) > 1
+    input_type, kind = ("checkbox", "ms") if multi else ("radio", "mc")
     if any(choice.rstrip().endswith((".", "。")) for choice in choices):
         raise ValueError(f"{i}: sentence punctuation on a choice")
     if lang == "ja" and re.search("[。、]", json.dumps(x, ensure_ascii=False)):
         raise ValueError(f"{i}: Japanese RFC punctuation")
     labels, rationale = [], []
-    for letter, choice, reason in zip("abcd", choices, reasons):
-        labels.append(f'            <label class="choice"><input type="radio" name="{i}" '
+    for letter, choice, reason in zip("abcdef", choices, reasons):
+        labels.append(f'            <label class="choice"><input type="{input_type}" name="{i}" '
                       f'value="{letter}"> {letter.upper()}. {text(choice)}</label>')
-        mark = ("Correct. " if lang == "en" else "正解. ") if letter == answer else ""
+        mark = ("Correct. " if lang == "en" else "正解. ") if letter in answers else ""
         rationale.append(f"{letter.upper()}: {mark}{text(reason)}")
     locale = LOCALES[lang]
+    label = ("Select all that apply" if lang == "en" else "複数選択") if multi else locale["kind"]
+    reference = ("Sections " if "," in section else "Section ") + section
+    summary = f'{text(x["lesson"])} ({reference})' if "lesson" in x else reference
     return "\n".join([
-        f'      <article class="q card" data-id="{i}" data-type="mc" data-answer="{answer}" '
+        f'      <article class="q card" data-id="{i}" data-type="{kind}" data-answer="{answer}" '
         f'data-difficulty="{level}" data-hint="{text(x["hint"])}">',
-        f'        <header><h4>{i}: {text(x["stem"])}</h4><span class="type">{locale["kind"]}</span></header>',
+        f'        <header><h4>{i}: {text(x["stem"])}</h4><span class="type">{label}</span></header>',
         '        <div class="body">',
         f'          <p class="question-premise">{text(x["premise"])}</p>',
         '          <fieldset class="choices">', *labels,
         f'          </fieldset><div class="explain">**{locale["explanation"]}**',
-        f'{text(x["lesson"])} ({"Sections" if "," in section else "Section"} {section})',
+        summary,
         "", *rationale,
         '          </div>', '        </div>', '      </article>',
     ])
@@ -88,6 +99,13 @@ def render(doc, lang):
         links.append(f'<a{active} aria-label="{label}" data-lang="{code}" '
                      f'href="{filename(rfc, code)}">{code.upper()}</a>')
     context = {k: text(v) for k, v in LOCALES[lang].items()}
+    related = []
+    for number in doc.get("related", []):
+        if type(number) is not int or not 0 < number <= 99999 or number == rfc:
+            raise ValueError("Invalid related RFC")
+        related.append(f'<li><a href="https://www.rfc-editor.org/rfc/rfc{number}" '
+                       f'target="_blank" rel="noopener noreferrer">RFC {number}</a></li>')
+    context["related"] = "".join(related)
     context.update(lang=lang, title=f"RFC {rfc} Quiz ({lang.upper()})", rfc=rfc,
                    filename=filename(rfc, lang), languages="".join(links), settings=encoded,
                    description=text(doc[lang]["description"]), subtitle=text(doc[lang]["subtitle"]),
