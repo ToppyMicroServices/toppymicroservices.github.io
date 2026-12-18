@@ -60,12 +60,17 @@ async function exercise(page, url, count) {
       if (row.dataset.type === "ms") row.querySelector(".question-submit").click();
     }
     document.querySelector("#bottomShowAnswers").click();
-    return {count:rows.length, results:!!document.querySelector("#results-bottom").textContent.trim(),
-      overflow:document.documentElement.scrollWidth - innerWidth};
+    const table = document.querySelector("#results-bottom .table-wrapper");
+    const outside = document.documentElement.scrollWidth - innerWidth;
+    const wide = outside <= 1 ? [] : [...document.querySelectorAll(".container *")]
+      .filter(el => el.getBoundingClientRect().right > innerWidth + 1 && !el.closest("table"))
+      .slice(0, 4).map(el => [el.tagName, el.className, el.clientWidth]);
+    return {count:rows.length, results:!!table && table.scrollWidth > table.clientWidth &&
+      getComputedStyle(table).overflowX === "auto", overflow:outside, wide};
   });
   assert.equal(observed.count, count, url);
   assert.ok(observed.results, url);
-  assert.ok(observed.overflow <= 1, url + " overflow " + observed.overflow);
+  assert.ok(observed.overflow <= 1, url + " overflow " + observed.overflow + " " + JSON.stringify(observed.wide));
   const perfect = count + " / " + count;
   assert.equal(await score(), perfect, url);
   await page.reload();
