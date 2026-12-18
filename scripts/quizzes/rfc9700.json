@@ -1,0 +1,372 @@
+{
+  "rfc": 9700,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "OAuth 2.0 security guidance",
+    "description": "Apply the OAuth best current practice to redirects, grants and token handling."
+  },
+  "ja": {
+    "subtitle": "OAuth 2.0 のセキュリティ指針",
+    "description": "リダイレクト, 認可方式, トークンの扱いについて現在の推奨事項を確認します."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "2.1, 4.1.3",
+      "en": {
+        "stem": "What comparison rule should the server use?",
+        "premise": "An authorization server registers web callbacks and native app localhost callbacks that may use varying ports.",
+        "hint": "Determine exactly where the port exception applies.",
+        "choices": [
+          "Ignore ports on all callbacks from registered clients",
+          "Match exactly except for the native localhost port",
+          "Compare the host and let each client choose a path"
+        ],
+        "reasons": [
+          "Web callback ports do not get this general exemption.",
+          "The exception is confined to this case.",
+          "The registered path is part of the required match."
+        ]
+      },
+      "ja": {
+        "stem": "サーバーはどう照合するか",
+        "premise": "認可サーバーがウェブ用の戻り先とポートが変わるネイティブアプリの localhost の戻り先を登録する.",
+        "hint": "ポートの例外が適用される範囲を調べる.",
+        "choices": [
+          "登録されたクライアントの全ての戻り先でポートを無視する",
+          "ネイティブの localhost のポートだけを除き完全一致",
+          "ホストを照合しパスの選択は端末に任せる"
+        ],
+        "reasons": [
+          "ウェブの戻り先全般にはポートの例外は認められない.",
+          "完全一致の例外はこの条件のポートに限られている.",
+          "登録したパスも一致を求められる文字列の一部だ."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "2.1.1",
+      "en": {
+        "stem": "What must the server check when the code is redeemed?",
+        "premise": "A public client used PKCE with S256 in the authorization request.",
+        "hint": "Trace the value committed to at the start of the flow.",
+        "choices": [
+          "That the client ID is the verifier value",
+          "That the verifier matches the original challenge",
+          "That the access token contains the challenge"
+        ],
+        "reasons": [
+          "A registered identifier is distinct from a per-request verifier.",
+          "This ties code redemption to the initiating instance.",
+          "PKCE validation takes place at code exchange."
+        ]
+      },
+      "ja": {
+        "stem": "コードの交換時にサーバーは何を確かめるか",
+        "premise": "公開クライアントが認可要求で S256 による PKCE を使った.",
+        "hint": "開始時に送った値との対応をたどる.",
+        "choices": [
+          "クライアント ID が検証用の値と一致すること",
+          "検証用の値が当初のチャレンジに対応すること",
+          "発行するアクセストークンにチャレンジがあること"
+        ],
+        "reasons": [
+          "登録した識別子と要求ごとの検証用の値は別のものだ.",
+          "認可を開始した側とコードを交換する側を結び付ける.",
+          "PKCE はコードを交換する際に検証する仕組みだ."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "2.4",
+      "en": {
+        "stem": "What does the current guidance require?",
+        "premise": "A first-party app proposes collecting the user's password to use the resource owner password credentials grant.",
+        "hint": "Check the normative strength for this grant.",
+        "choices": [
+          "Exclude this grant from the design",
+          "Allow it whenever the transport is encrypted",
+          "Allow it for applications from the same company"
+        ],
+        "reasons": [
+          "The best current practice prohibits this grant.",
+          "Transport protection cannot remove client exposure.",
+          "A first-party relationship creates no exemption."
+        ]
+      },
+      "ja": {
+        "stem": "現在の指針が要求する対応はどれか",
+        "premise": "自社アプリが利用者のパスワードを受け取る認可方式の採用を検討している.",
+        "hint": "この認可方式に対する規定の強さを調べる.",
+        "choices": [
+          "この認可方式を設計から除外する",
+          "通信路を暗号化していれば利用を許す",
+          "同じ会社のアプリに限って利用を許す"
+        ],
+        "reasons": [
+          "現在の指針はこの方式の使用を明示的に禁じている.",
+          "通信を保護してもアプリにパスワードが渡ってしまう.",
+          "同じ会社が提供することを理由とした例外はない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "2.1.2",
+      "en": {
+        "stem": "Why is the code flow generally preferred?",
+        "premise": "A browser client can receive an access token in the authorization response or use the code flow with PKCE.",
+        "hint": "Consider which value travels through the browser redirect.",
+        "choices": [
+          "It authenticates all public clients automatically",
+          "It removes the need to check the redirect URI",
+          "It keeps access tokens out of the redirect"
+        ],
+        "reasons": [
+          "Code exchange alone cannot prove a registered identity.",
+          "Redirect validation remains necessary in the code flow.",
+          "Reducing exposure in the front channel reduces leakage risk."
+        ]
+      },
+      "ja": {
+        "stem": "通常コード方式が推奨される理由は何か",
+        "premise": "ブラウザーの端末は認可応答で直接トークンを受け取る方式か PKCE 付きコード方式を選べる.",
+        "hint": "ブラウザーの転送経路に現れる値を比較する.",
+        "choices": [
+          "全ての公開クライアントを自動で認証する",
+          "戻り先 URI の検査が不要になる",
+          "戻り先への転送にアクセストークンを載せずに済む"
+        ],
+        "reasons": [
+          "コード交換だけで登録済みの主体を認証することはできない.",
+          "コード方式でも戻り先の照合は引き続き必要になる.",
+          "ブラウザー経由で露出する機会が減り漏えいの危険を抑えられる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "2.1, 4.4",
+      "en": {
+        "stem": "Which comparison guards against an issuer mix-up?",
+        "premise": "One client works with two authorization servers that support issuer identification in the response.",
+        "hint": "Link the received identity to the start of this transaction.",
+        "choices": [
+          "Compare iss with either name on the full trusted list",
+          "Choose the expected issuer from the response alone",
+          "Check iss against this transaction's expected issuer"
+        ],
+        "reasons": [
+          "Both can be trusted while only one started this transaction.",
+          "This supplies no independent record for comparison.",
+          "The response must match the server selected for this flow."
+        ]
+      },
+      "ja": {
+        "stem": "発行者の取り違えを防ぐ照合はどれか",
+        "premise": "一つの端末が応答で発行者を示せる二つの認可サーバーを使う.",
+        "hint": "受信した発行者と開始時の取引を対応付ける.",
+        "choices": [
+          "信頼一覧のどちらかに iss があればよいとする",
+          "受け取った応答だけから予定の発行者を決める",
+          "今回の取引で予定した発行者と iss を照合する"
+        ],
+        "reasons": [
+          "両方が信頼済みでも今回選択した発行者は一つだ.",
+          "それでは独立した照合先となる記録が存在しない.",
+          "応答の発行者と認可開始時に選んだ相手を一致させる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "2.2.2, 4.14",
+      "en": {
+        "stem": "Which protection is required for the issued refresh tokens?",
+        "premise": "An authorization server issues refresh tokens to a public client.",
+        "hint": "Check the alternatives for preventing or detecting replay.",
+        "choices": [
+          "Shorten access token lifetime and retain each refresh token",
+          "Constrain the sender or rotate refresh tokens",
+          "Restrict resource scope and keep a reusable bearer value"
+        ],
+        "reasons": [
+          "This change protects a different kind of token.",
+          "The guidance requires one of these protections for public clients.",
+          "Restricting scope alone cannot detect refresh token reuse."
+        ]
+      },
+      "ja": {
+        "stem": "発行した更新トークンに必要な保護はどれか",
+        "premise": "認可サーバーが公開クライアントに更新トークンを発行する.",
+        "hint": "再利用の防止や検出に使える選択肢を確認する.",
+        "choices": [
+          "アクセスの期限だけ短くし更新トークンは固定する",
+          "送信者を制限するか更新トークンを順次交換する",
+          "利用範囲を限定して同じ持参人用の値を残す"
+        ],
+        "reasons": [
+          "期限を変えた対象が異なり更新側の要件は満たされない.",
+          "公開クライアントではこのいずれかの対策が必須になる.",
+          "権限の範囲を狭めても更新トークンの再利用は判別できない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "2.2.1, 2.3",
+      "en": {
+        "stem": "What protection does this change add?",
+        "premise": "A resource server changes from ordinary bearer tokens to a profile requiring proof with a bound key.",
+        "hint": "Separate the presenter from the permitted privileges.",
+        "choices": [
+          "The presenter must demonstrate use of the key",
+          "The token's scope shrinks to one operation",
+          "The recipient can skip checking the audience"
+        ],
+        "reasons": [
+          "A token value by itself no longer suffices.",
+          "Scope limits require a separate authorization decision.",
+          "Sender and audience restrictions address different questions."
+        ]
+      },
+      "ja": {
+        "stem": "この変更で加わる保護は何か",
+        "premise": "リソースサーバーが通常の持参人用トークンから対応する鍵の証明を求める方式に変更する.",
+        "hint": "提示する側の条件と権限の範囲を分ける.",
+        "choices": [
+          "提示者が対応する鍵を使えると示す必要がある",
+          "トークンの権限が一つの操作に自動で絞られる",
+          "受信側は対象のサービスの確認を省ける"
+        ],
+        "reasons": [
+          "トークンの値を持っているだけでは利用できなくなる.",
+          "操作の範囲は別途認可の段階で制限する必要がある.",
+          "送信者の制約と宛先の制約は目的が異なる規則だ."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "2.1, 4.11",
+      "en": {
+        "stem": "Which redirect policy follows the guidance?",
+        "premise": "A client offers a return page with a choice of destinations after authorization.",
+        "hint": "Consider how much control the supplied value should grant.",
+        "choices": [
+          "Accept every external HTTPS destination",
+          "Allow arbitrary destinations after client login",
+          "Map a fixed set of choices to approved pages"
+        ],
+        "reasons": [
+          "Encryption alone does not limit where a user can be sent.",
+          "Being logged in does not remove the redirect restriction.",
+          "A fixed mapping avoids an unrestricted forwarding endpoint."
+        ]
+      },
+      "ja": {
+        "stem": "指針に従う転送方針はどれか",
+        "premise": "認可後の戻り先で複数の移動先を選べるようにしたい.",
+        "hint": "外から渡す値にどこまで選択を任せるか考える.",
+        "choices": [
+          "外部の HTTPS 宛先を全て許可する",
+          "ログイン後なら任意の移動先を許す",
+          "決めた候補を許可済みページに対応付ける"
+        ],
+        "reasons": [
+          "暗号化の有無だけでは意図した宛先に限定できない.",
+          "利用者が認証済みでも転送先の制約は残っている.",
+          "行き先を固定する設計なら任意の宛先への転送を防げる."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "2.1, 4.4",
+      "en": {
+        "stem": "Which alternative can distinguish authorization servers?",
+        "premise": "A client needs multiple issuers and cannot use any of the response issuer identification options.",
+        "hint": "Check the fallback based on the redirect endpoint.",
+        "choices": [
+          "Use one callback and select the fastest server",
+          "Match only the common domain of both servers",
+          "Assign distinct callbacks and verify the expected one",
+          "Use the issuer from the most recent completed flow"
+        ],
+        "reasons": [
+          "Timing cannot identify the intended authorization server.",
+          "A shared name cannot distinguish the two issuers.",
+          "The distinct URI option requires checking the transaction binding.",
+          "Concurrent or unrelated flows can have different issuers."
+        ]
+      },
+      "ja": {
+        "stem": "どの代替策なら認可サーバーを区別できるか",
+        "premise": "複数の発行者を扱う端末で応答の発行者識別を使う各方式を採用できない.",
+        "hint": "戻り先に基づく代替策を確認する.",
+        "choices": [
+          "共通の戻り先で応答が最も速い相手を選ぶ",
+          "両サーバーに共通のドメインだけを照合する",
+          "個別の戻り先を割り当て予定のものと照合する",
+          "直前に完了した取引の発行者を引き継ぐ"
+        ],
+        "reasons": [
+          "速度では認可を開始した相手を識別できない.",
+          "共通する文字列では二つの発行者を区別できない.",
+          "別の URI を使う代替策でも取引との対応を確かめる.",
+          "別の取引や同時進行の取引では相手が異なりうる."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "2.2.1, 4.9, 4.10",
+      "en": {
+        "stem": "Which plan addresses both exposure and unauthorized reuse?",
+        "premise": "A resource server is reviewing its diagnostic logging and considering key-bound access tokens.",
+        "hint": "Separate collection of sensitive data from proof at presentation.",
+        "choices": [
+          "Keep raw tokens in logs and reduce the log retention period",
+          "Restrict log access but continue recording reusable tokens",
+          "Exclude token values from logs and verify a sender proof",
+          "Add a unique log ID and permit unrestricted bearer use"
+        ],
+        "reasons": [
+          "A shorter period still leaves usable token values in records.",
+          "Access control alone adds no sender constraint.",
+          "The two measures address distinct risks of disclosure and reuse.",
+          "A diagnostic identifier supplies no proof of key possession."
+        ]
+      },
+      "ja": {
+        "stem": "露出と不正な再利用の両方を抑える方針はどれか",
+        "premise": "リソースサーバーが診断記録の扱いと鍵に結び付くアクセストークンの導入を検討する.",
+        "hint": "記録する情報と提示時に必要な証明を分ける.",
+        "choices": [
+          "生のトークンを記録し保存期間だけを短くする",
+          "閲覧権限だけを絞り再利用できる値の記録は続ける",
+          "値を記録から除外し提示時に送信者の証明を確認する",
+          "記録に固有 ID を加え提示者の制限は設けない"
+        ],
+        "reasons": [
+          "期間を絞っても利用できる値が記録に残る.",
+          "閲覧制限だけでは提示できる相手を制約できない.",
+          "記録の削減と提示者の制限は別々のリスクを抑える.",
+          "記録用の識別子では鍵の所持を証明できない."
+        ]
+      }
+    }
+  ]
+}

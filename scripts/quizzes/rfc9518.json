@@ -1,0 +1,248 @@
+{
+  "rfc": 9518,
+  "progress_version": 4,
+  "en": {
+    "subtitle": "Where control concentrates",
+    "description": "Use RFC 9518 as design guidance to assess who decides, who observes and whether users can switch."
+  },
+  "ja": {
+    "subtitle": "制御はどこに集中するか",
+    "description": "RFC 9518 の設計指針を使い決定権, 観測できる情報, 利用先の変更可能性を考えます."
+  },
+  "questions": [
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "2, 2.1",
+      "en": {
+        "stem": "Which risk remains despite regional redundancy?",
+        "premise": "A directory runs in five regions. One operator decides admissions, sets every policy and sees every lookup.",
+        "hint": "Separate physical placement from decision rights.",
+        "choices": [
+          "Independent policies can diverge in each region",
+          "One operator controls access and visibility",
+          "Each replica needs a separate admission contract",
+          "Replication prevents any global coordination"
+        ],
+        "reasons": [
+          "There is only one policy authority here.",
+          "Replication helps availability while leaving control concentrated.",
+          "The guidance imposes no such contract requirement.",
+          "Replicas can still follow shared rules."
+        ]
+      },
+      "ja": {
+        "stem": "地域ごとに冗長化してもどのリスクが残るか",
+        "premise": "名簿は五地域で動くが一社が登録の可否と全規則を決め全ての検索を観測する.",
+        "hint": "機器の配置と決定権の所在を分ける.",
+        "choices": [
+          "地域の運営者ごとに独立した規則が分裂する",
+          "一社に参加の決定権と観測が集中する",
+          "複製ごとに別の参加契約が必須になる",
+          "複製により全体の調整が一切できなくなる"
+        ],
+        "reasons": [
+          "今回の名簿では規則を決める主体は一つしかない.",
+          "複製は可用性に役立つが決定権の集中は残る.",
+          "この指針は複製ごとの個別契約を要求していない.",
+          "複製があっても共通の規則で運用することはできる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "d",
+      "section": "2.2, 3.1.3, 4.4",
+      "en": {
+        "stem": "Which review best addresses the trade-off?",
+        "premise": "A proposed global naming function prevents duplicate assignments but gives one body control of entry.",
+        "hint": "Compare coordination needs with accountability.",
+        "choices": [
+          "Count the machines without examining the governing body",
+          "Reject any coordination even if the names would collide",
+          "Assume a public document guarantees fair admission",
+          "Weigh uniqueness against oversight and ways to switch"
+        ],
+        "reasons": [
+          "Machine counts do not reveal who can deny entry.",
+          "Coordination can have benefits worth evaluating.",
+          "A public specification alone cannot ensure fair operation.",
+          "This evaluates the benefit and practical checks on power."
+        ]
+      },
+      "ja": {
+        "stem": "利点と不利益の両方を調べる審査はどれか",
+        "premise": "名前の重複を防ぐ世界共通の仕組みで一団体に登録の権限を集める案がある.",
+        "hint": "調整の必要性と説明責任を比べる.",
+        "choices": [
+          "運営組織を調べず機器の台数だけを数える",
+          "名前が重複しても全体の調整は一律に退ける",
+          "文書を公開すれば公平な登録が保証されると考える",
+          "一意性の利点と監督体制や移行手段を比べる"
+        ],
+        "reasons": [
+          "機器の数では参加を拒否できる主体が分からない.",
+          "共通の調整が有益な場合もあり評価が必要だ.",
+          "仕様の公開だけで公平な運営までは保証できない.",
+          "必要な利点と権限を抑える現実的な手段を評価できる."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "a",
+      "section": "3.1.1, 4.4",
+      "en": {
+        "stem": "What concentration should an interoperability test examine?",
+        "premise": "Anyone can host a messaging server, but all clients discover servers through a single provider.",
+        "hint": "Trace how a new independent server becomes reachable.",
+        "choices": [
+          "Whether discovery can exclude independent hosts",
+          "Whether servers can choose a storage backend",
+          "Whether hosts can deliver to an already known peer",
+          "Whether servers run in different geographic regions"
+        ],
+        "reasons": [
+          "A common discovery dependency can limit effective federation.",
+          "Storage choice does not test access to the discovery service.",
+          "An existing address bypasses the step where control can concentrate.",
+          "Geographic spread says little about control of listings."
+        ]
+      },
+      "ja": {
+        "stem": "相互運用試験でどこへの集中を調べるべきか",
+        "premise": "誰でもメッセージ用サーバーを運営できるが全端末が同じ事業者経由で相手を探す.",
+        "hint": "新しい独立サーバーに到達する手順を追う.",
+        "choices": [
+          "検索事業者が独立運営の接続先を除外できるか",
+          "保存用の仕組みを運営者が選べるか",
+          "既知の相手への配送に成功するか",
+          "サーバーの所在が複数の地域に分かれているか"
+        ],
+        "reasons": [
+          "共通の検索先への依存が連合の実効性を制限しうる.",
+          "保存手段の選択では検索への参加条件は試せない.",
+          "既知の宛先なら権限が集中しうる検索段階を試せない.",
+          "所在地の分散では誰が掲載を決めるか分からない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "4.5, 4.6",
+      "en": {
+        "stem": "Which design limits delegation to the requested function?",
+        "premise": "Users select a broker to queue messages and hide network addresses. It needs no authority over membership.",
+        "hint": "List the information and decisions the broker actually needs.",
+        "choices": [
+          "Let the broker approve all new members permanently",
+          "Keep complete histories for unrelated future decisions",
+          "Limit routing data and allow users to replace the broker",
+          "Hide broker selection behind an unchangeable default"
+        ],
+        "reasons": [
+          "Admission power exceeds the purpose of delivery.",
+          "Broad observation expands the role beyond the stated need.",
+          "This limits observation and preserves practical user choice.",
+          "An immutable default makes delegation difficult to change."
+        ]
+      },
+      "ja": {
+        "stem": "頼んだ機能に委任の範囲を限る設計はどれか",
+        "premise": "利用者が配送待ちとアドレス秘匿を仲介者に頼む. 会員の選定権は不要だ.",
+        "hint": "仲介者が本当に必要とする情報と判断を列挙する.",
+        "choices": [
+          "新規会員の承認を全て恒久的に仲介者に任せる",
+          "無関係な将来の判断用にも全履歴を保管する",
+          "配送用データを絞り仲介者を変更可能にする",
+          "仲介者の選択を変更できない既定値で隠す"
+        ],
+        "reasons": [
+          "入会の管理は配送のために委ねた目的を超える.",
+          "広い範囲の観測は依頼に必要な範囲を超える.",
+          "観測できる情報を抑え利用者の選択肢も残せる.",
+          "固定の既定値で委任先の変更が難しくなる."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "3.1.2, 3.1.3",
+      "en": {
+        "stem": "How should the system's distribution of power be described?",
+        "premise": "Many nodes agree on receipt order. One committee alone controls software updates and membership.",
+        "hint": "Compare agreement on data with governance of the software.",
+        "choices": [
+          "All powers are distributed because many nodes vote",
+          "Ordering is shared while governance remains concentrated",
+          "One committee makes the ordering votes meaningless",
+          "Consensus rules prohibit any membership committee"
+        ],
+        "reasons": [
+          "Voting on order does not distribute update rights.",
+          "Different functions can concentrate in different ways.",
+          "A governance concern does not erase distributed agreement.",
+          "The analysis sets no general prohibition on committees."
+        ]
+      },
+      "ja": {
+        "stem": "この仕組みの権限の分布をどう説明するか",
+        "premise": "多数のノードが受領順に合意するがソフトウェアの更新と参加は一つの委員会だけが管理する.",
+        "hint": "データへの合意とソフトウェアの運営を比べる.",
+        "choices": [
+          "多数の投票があるので全権限が分散している",
+          "順序の決定は分散し運営の権限は集中する",
+          "委員会が一つなら順序への投票自体が無意味だ",
+          "合意の規則は参加を扱う委員会を必ず禁じる"
+        ],
+        "reasons": [
+          "順序への投票だけでは更新権限まで分散しない.",
+          "機能ごとに権限が集まる度合いを分けて評価できる.",
+          "運営の問題があっても順序に対する合意は成立しうる.",
+          "この分析では委員会を一般的に禁止していない."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "d",
+      "section": "2.1, 2.2, 4.4",
+      "en": {
+        "stem": "Which experiment tests whether users have a practical choice?",
+        "premise": "An open directory speeds setup. Clients default to it and a second provider has become available.",
+        "hint": "Trace a user's complete move between providers.",
+        "choices": [
+          "Compare only the default provider's peak throughput",
+          "Confirm both providers publish the same interface",
+          "Check that the provider list shows both names",
+          "Switch providers and test loss of the original directory"
+        ],
+        "reasons": [
+          "Throughput cannot show the cost of switching.",
+          "Common documentation alone does not test migration.",
+          "A visible option can still depend on the original provider.",
+          "The test reveals hidden dependencies and actual exit costs."
+        ]
+      },
+      "ja": {
+        "stem": "利用者に現実的な選択肢があるか調べる試験はどれか",
+        "premise": "公開名簿により初期設定が速くなる. 端末に既定の名簿があり別の事業者も利用可能になった.",
+        "hint": "利用先を変える手順を最後までたどる.",
+        "choices": [
+          "既定事業者の最大処理量だけを比較する",
+          "両社が同じ接続仕様を公開することを確認する",
+          "候補の一覧で両方の事業者名を確認する",
+          "利用先を切り替え元の名簿なしで動作を試す"
+        ],
+        "reasons": [
+          "処理量だけでは利用先を変更する負担は分からない.",
+          "共通仕様の公開だけでは実際の移行を試せない.",
+          "選べるように見えても元の事業者への依存が残りうる.",
+          "見えにくい依存関係と変更時の実際の負担が分かる."
+        ]
+      }
+    }
+  ]
+}

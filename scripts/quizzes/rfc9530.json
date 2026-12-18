@@ -1,0 +1,248 @@
+{
+  "rfc": 9530,
+  "progress_version": 4,
+  "en": {
+    "subtitle": "HTTP digest fields",
+    "description": "Choose the bytes to check and assess how metadata and transformations affect integrity."
+  },
+  "ja": {
+    "subtitle": "HTTP のダイジェスト欄",
+    "description": "照合するバイト列を選び付帯情報や中継時の変換が完全性に及ぼす影響を考えます."
+  },
+  "questions": [
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "2, 3",
+      "en": {
+        "stem": "Which field should a client compare with each set of bytes?",
+        "premise": "A 206 response transfers one range of a large file. Both digest fields are present.",
+        "hint": "Separate message content from the complete selected representation.",
+        "choices": [
+          "Use both digests for the received range",
+          "Use both digests only after assembling the file",
+          "Use Content-Digest for the range and Repr-Digest for the whole",
+          "Use Repr-Digest for the range and Content-Digest for the whole"
+        ],
+        "reasons": [
+          "The representation digest accounts for the complete representation.",
+          "Content-Digest covers the actual partial content.",
+          "The fields deliberately distinguish the two scopes.",
+          "This reverses the defined scopes."
+        ]
+      },
+      "ja": {
+        "stem": "それぞれのバイト列にどの欄を照合するか",
+        "premise": "大きなファイルの一範囲を 206 で受け取り二種類のダイジェスト欄が付いている.",
+        "hint": "応答の内容と選択された表現全体を分ける.",
+        "choices": [
+          "受信した範囲だけに両方の値を照合する",
+          "ファイルを組み立ててから両方を全体と照合する",
+          "部分は Content-Digest で全体は Repr-Digest",
+          "部分は Repr-Digest で全体は Content-Digest"
+        ],
+        "reasons": [
+          "表現のダイジェストは選択された表現全体が対象だ.",
+          "Content-Digest は今回運ばれた部分を対象にする.",
+          "二つの欄は応答内容と表現の範囲を区別している.",
+          "実際の内容と表現全体の対応が逆になっている."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "4",
+      "en": {
+        "stem": "Does the omission violate the digest preference rules?",
+        "premise": "A client sends Want-Content-Digest and receives no digest. Its application needs one to accept a download.",
+        "hint": "Distinguish preference signaling from an application requirement.",
+        "choices": [
+          "Yes, a preference always obliges the server to reply in kind",
+          "No, specify the download requirement in the application",
+          "Yes, unless another algorithm is listed in the response",
+          "No, so the client must accept the result unconditionally"
+        ],
+        "reasons": [
+          "The receiver is allowed to ignore this hint.",
+          "The application can require a digest in addition to RFC 9530.",
+          "No integrity field need be supplied solely due to the hint.",
+          "Protocol permission does not override local acceptance rules."
+        ]
+      },
+      "ja": {
+        "stem": "この省略は希望を伝える規則への違反か",
+        "premise": "Want-Content-Digest を送ったが要約が付かなかった. アプリは受理に要約を必要とする.",
+        "hint": "希望の通知と利用側の必須条件を分ける.",
+        "choices": [
+          "違反になるのでサーバーは常に指定どおり返す必要がある",
+          "違反ではなく受理条件はアプリ側で明記する",
+          "別の方式の記載がなければ必ず違反になる",
+          "違反でないので受信側は必ず受理しなければならない"
+        ],
+        "reasons": [
+          "受信側はこの希望を無視することも認められている.",
+          "RFC の指示に加えてアプリで要約を必須にできる.",
+          "希望を受けたことだけを理由に欄を返す義務はない.",
+          "通信上の許可が利用側の受理条件を無効にすることはない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "d",
+      "section": "6.1, 6.3",
+      "en": {
+        "stem": "Which additional protection binds the intended interpretation?",
+        "premise": "The same bytes are interpreted differently by two media types. A signature covers only Content-Digest.",
+        "hint": "Identify the metadata used by the parser.",
+        "choices": [
+          "Use a larger hash output for the same body",
+          "Compute the same digest again after reception",
+          "Attach an unsigned copy of the media type",
+          "Also cover the governing Content-Type in the signature"
+        ],
+        "reasons": [
+          "A longer digest still omits the media type.",
+          "A repeated calculation has the same coverage.",
+          "An unsigned copy cannot authenticate the interpretation.",
+          "Signing relevant metadata protects the selection of a parser."
+        ]
+      },
+      "ja": {
+        "stem": "意図した解釈まで結び付ける追加の保護はどれか",
+        "premise": "同じバイト列でもメディア型で解釈が異なる. 署名は Content-Digest しか保護していない.",
+        "hint": "解析器が参照する付帯情報を特定する.",
+        "choices": [
+          "同じ本文で出力の長いハッシュ方式を使う",
+          "受信後に同じダイジェストをもう一度求める",
+          "メディア型を複写し署名の対象外に置く",
+          "解釈を決める Content-Type も署名に含める"
+        ],
+        "reasons": [
+          "要約を長くしてもメディア型は対象に入らない.",
+          "同じ計算を繰り返しても保護範囲は変わらない.",
+          "署名されない複製では解釈の根拠を認証できない.",
+          "解釈に使う欄も保護すれば解析方法の選択を裏付けられる."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "a",
+      "section": "3.1, 3.2",
+      "en": {
+        "stem": "What does Repr-Digest describe on each leg?",
+        "premise": "A PATCH sends a patch document and the response returns the updated target representation with its Content-Location.",
+        "hint": "Identify the representation described by each message.",
+        "choices": [
+          "The patch document, then the updated representation",
+          "The old representation, then only the changed bytes",
+          "The updated target in both directions",
+          "The patch document in both directions"
+        ],
+        "reasons": [
+          "The instruction document and the referenced resource have separate representations.",
+          "The request carries instructions rather than the old resource.",
+          "The request digest applies to the submitted patch document.",
+          "The response describes the updated target here."
+        ]
+      },
+      "ja": {
+        "stem": "往復で Repr-Digest はそれぞれ何を対象にするか",
+        "premise": "PATCH で変更指示の文書を送り応答は Content-Location を示して更新した対象の表現を返す.",
+        "hint": "各メッセージが何を表しているか調べる.",
+        "choices": [
+          "変更指示の文書と更新後の表現",
+          "更新前の全体と書き換えたバイト列だけ",
+          "往復とも更新後の対象全体",
+          "往復とも変更指示の文書だけ"
+        ],
+        "reasons": [
+          "変更指示自体の表現と更新後の対象の表現は異なる.",
+          "要求で送ったのは旧版のデータではなく変更指示だ.",
+          "要求側で要約を求めるのは送信した変更文書だ.",
+          "この応答が表しているのは変更を反映した対象だ."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "6.1, 6.2, 6.3",
+      "en": {
+        "stem": "What conclusion can the recipient draw?",
+        "premise": "A calculated content digest matches an unsigned field. Neither the bytes nor the field have a trusted origin binding.",
+        "hint": "Distinguish accidental corruption from origin authentication.",
+        "choices": [
+          "The origin's identity is established conclusively",
+          "Every header field is unchanged end to end",
+          "The bytes match the supplied checksum",
+          "The data stayed confidential during transfer"
+        ],
+        "reasons": [
+          "The digest has no authenticated signer.",
+          "The content digest excludes message metadata.",
+          "This can detect corruption without proving who supplied both.",
+          "A checksum does not encrypt transferred bytes."
+        ]
+      },
+      "ja": {
+        "stem": "受信側が導ける結論はどれか",
+        "premise": "計算結果が署名のない要約欄と一致した. 本文にも欄にも信頼できる送信元の保証がない.",
+        "hint": "偶発的な破損と送信元の認証を分ける.",
+        "choices": [
+          "配信元の身元が確実に認証された",
+          "全ての欄が経路上で変わっていない",
+          "バイト列は提示された要約と整合する",
+          "転送中の情報の秘匿が保たれた"
+        ],
+        "reasons": [
+          "この要約には認証された署名者が存在しない.",
+          "内容の要約はメッセージの付帯情報を含まない.",
+          "破損の検出には役立つが両方の提供者は証明できない.",
+          "要約は転送されるデータを暗号化しない."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "b",
+      "section": "6.2, 6.3, 6.5",
+      "en": {
+        "stem": "How can the converter preserve a clear integrity record?",
+        "premise": "A trusted proxy checks an incoming content digest and changes the content coding. The backend needs to validate the new bytes.",
+        "hint": "Identify the byte sequence at each verification point.",
+        "choices": [
+          "Reuse the original content digest after conversion",
+          "Record the first check and digest the converted bytes",
+          "Label the proxy's new digest as the origin's signature",
+          "Retain only the original uncompressed byte count"
+        ],
+        "reasons": [
+          "The content bytes changed with the coding.",
+          "Separate checks identify each scope and the proxy's role.",
+          "A newly calculated digest cannot speak for the origin.",
+          "A count cannot validate the new content bytes."
+        ]
+      },
+      "ja": {
+        "stem": "変換器はどうすれば完全性の確認範囲を明確に残せるか",
+        "premise": "信頼する中継者が内容の要約を確認後に符号化を変える. 後段で新たなバイト列を検査したい.",
+        "hint": "検証する地点ごとのバイト列を特定する.",
+        "choices": [
+          "変換した後も元の内容の要約をそのまま使う",
+          "元の検査を記録し変換後の内容も要約する",
+          "中継者が作る新たな要約を配信元の署名として扱う",
+          "元の圧縮前のバイト数だけを残して照合する"
+        ],
+        "reasons": [
+          "符号化に伴い実際に運ぶバイト列が変わっている.",
+          "別々に記録することで対象範囲と中継者の役割を区別できる.",
+          "中継者が計算した要約を元の送信者の署名とは扱えない.",
+          "長さだけでは変換された内容を照合できない."
+        ]
+      }
+    }
+  ]
+}
