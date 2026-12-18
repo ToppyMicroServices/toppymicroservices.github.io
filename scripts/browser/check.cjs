@@ -15,12 +15,17 @@ for (const name of readdirSync(quizDir).filter(n => /^rfc\d+\.json$/.test(n)).so
   }
 }
 
+const quizzes = readdirSync(root + "/education")
+  .filter(name => /^quiz_rfc\d+(?:_ja)?\.html$/.test(name))
+  .sort().map(name => "/education/" + name);
+for (const path of drills.keys()) assert.ok(quizzes.includes(path), path);
+
 async function candidates(page) {
   const policies = new Map();
   const hash = text => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";
   const names = ["index", "theory", "Economy_AI_ERA", "Economy_AI_ERA_ja",
     "education/rfc_quizzes", "education/rfc_quizzes_ja"];
-  for (const path of [...names.map(n => "/" + n + ".html"), ...drills.keys()]) {
+  for (const path of [...names.map(n => "/" + n + ".html"), ...quizzes]) {
     // Parse inert markup to preserve the whitespace and line endings Chrome
     // uses. These are trial hashes, never an automatic production allowlist.
     const blocks = await page.evaluate(html => {
@@ -29,14 +34,53 @@ async function candidates(page) {
       return {
         scripts: scripts.filter(s => !s.src && ["", "module", "application/javascript",
           "text/javascript"].includes(s.type)).map(s => s.textContent),
+        attributes: doc.querySelectorAll("[style]").length,
         styles: Array.from(doc.querySelectorAll("style"), s => s.textContent),
         analytics: scripts.some(s => s.src.startsWith("https://plausible.io/"))
       };
     }, readFileSync(root + path, "utf8"));
+    assert.equal(blocks.attributes, 0, "Inline style attribute in " + path);
     policies.set(path, policy({scripts:blocks.scripts.map(hash), styles:blocks.styles.map(hash),
       analytics:blocks.analytics}));
   }
   return policies;
+}
+
+// A separate page keeps the intentional violation out of the site measurements.
+async function checkReporter(context, origin) {
+  const probe = await context.newPage();
+  try {
+    assert.equal((await probe.goto(origin + "/index.html")).status(), 200);
+    assert.ok(await probe.evaluate(() => new Promise(resolve => {
+      const timer = setTimeout(() => resolve(false), 3000);
+      document.addEventListener("securitypolicyviolation", e => {
+        if (e.disposition !== "report" || e.effectiveDirective !== "style-src-attr") return;
+        clearTimeout(timer);
+        resolve(true);
+      });
+      const span = document.body.appendChild(document.createElement("span"));
+      span.setAttribute("style", "display:none");
+    })), "Style probe did not report");
+  } finally {
+    await probe.close();
+  }
+}
+
+// Older drills have different controls and can include free-text answers.
+async function checkLegacy(page, path) {
+  const result = await page.evaluate(() => {
+    const rows = document.querySelectorAll("article.q");
+    const single = document.querySelector('article.q[data-type="mc"]');
+    if (single) single.querySelector('input[value="' + single.dataset.answer + '"]').click();
+    const score = document.querySelector("#score-badge").textContent;
+    const reveal = document.querySelector("#bottomShowAnswers");
+    if (reveal) reveal.click();
+    const table = document.querySelector("#results-bottom table");
+    return {count:rows.length, single:!!single, score, visible:!reveal || !!table?.offsetWidth};
+  });
+  assert.ok(result.count > 0, path);
+  if (result.single) assert.equal(result.score, "1 / " + result.count, path);
+  assert.ok(result.visible, "Results hidden " + path);
 }
 
 async function exercise(page, url, count) {
@@ -133,6 +177,7 @@ async function check(browser) {
   const policies = await candidates(page);
   local = await serve(policies);
   try {
+    await checkReporter(context, local.origin);
     for (const path of policies.keys()) {
       if (drills.has(path)) continue;
       const response = await page.goto(local.origin + path);
@@ -141,14 +186,21 @@ async function check(browser) {
       if (!path.startsWith("/education/")) {
         assert.equal(await page.evaluate(() => navigator.serviceWorker.controller === null), true);
       }
+      if (quizzes.includes(path)) await checkLegacy(page, path);
       if (path === "/theory.html") {
         await page.evaluate(() => window.MathJax.startup.promise);
         const math = await page.locator("mjx-container").count();
         assert.ok(math > 0);
         assert.equal(await page.locator('mjx-merror,[data-mjx-error],[data-mml-node="merror"]').count(), 0);
         console.log(math, "MathJax containers, no math errors");
+        const css = await page.locator("style[id]").evaluateAll(nodes =>
+          nodes.map(node => [node.id, node.textContent]));
+        for (const [id, value] of css) {
+          console.log("Theory style", id, value.length, createHash("sha256").update(value).digest("base64"));
+        }
       }
     }
+    console.log(policies.size, "pages without static style attributes,", quizzes.length - drills.size, "legacy drills checked");
     assert.ok(drills.size > 0);
     const overflows = [];
     for (const [path, count] of drills) {
@@ -167,8 +219,10 @@ async function check(browser) {
     console.log("Report-only path counts by directive", JSON.stringify(summary));
     console.log("Theory directives", Array.from(reports.get("/theory.html") || []).sort());
     assert.equal(overflows.length, 0, "Wide pages " + JSON.stringify(overflows.slice(0, 5)));
-    assert.ok(summary["style-src-attr"] > 0, "Style probe did not report");
-    assert.deepEqual(Object.keys(summary).filter(d => !d.startsWith("style-src")), []);
+    for (const [path, directives] of reports) {
+      assert.equal(path, "/theory.html", "Unexpected report " + path);
+      assert.deepEqual([...directives], ["style-src-elem"]);
+    }
     assert.deepEqual(errors, []);
   } finally {
     local.close();

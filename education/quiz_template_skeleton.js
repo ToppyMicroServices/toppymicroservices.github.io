@@ -2414,7 +2414,7 @@ window.DRILL_SETTINGS = window.DRILL_SETTINGS || {
         '<th>'+DETAIL_TEXT.columns.score+'</th>'+
         '<th>'+DETAIL_TEXT.columns.explanation+'</th>'+
       '</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
-      box.innerHTML='<h4 style="margin:0 0 8px">'+scoreHeading+'</h4><p>'+summaryLabel+'</p>'+tableHTML;
+      box.innerHTML='<h4 class="results-heading">'+scoreHeading+'</h4><p>'+summaryLabel+'</p>'+tableHTML;
       box.style.display='block';
     }
   }
