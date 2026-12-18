@@ -18,7 +18,8 @@ test("local policies are page-specific and report-only", async t => {
     assert.match(await r.text(), /RFC 8470/);
   }
   for (const path of ["/education/quiz_rfc8470_ja", "/education/quiz-sw.js",
-      "/education/quiz.webmanifest", "/assets/mathjax-3.2.2/tex-svg.js"]) {
+      "/education/quiz.webmanifest", "/assets/mathjax-3.2.2/tex-svg.js",
+      "/favicon.ico", "/favicon-32.png", "/apple-touch-icon.png"]) {
     const r = await fetch(local.origin + path);
     assert.equal(r.status, 200);
     assert.equal(r.headers.get("content-security-policy-report-only"), null);

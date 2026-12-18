@@ -89,7 +89,7 @@ function send(url, method='GET', headers={}) {
   fail = true;
   assert.equal((await send('/education/rfc_quizzes_ja')).status, 200);
   assert.equal((await send('/education/quiz_rfc8470.html')).status, 200);
-  assert.equal((await send('/education/quiz.css?v=20260910-1')).status, 200);
+  assert.equal((await send('/education/quiz.css?v=20261218-2')).status, 200);
   assert.equal((await send('/education/quiz_rfc8446')).status, 200);
   assert.equal((await send('/education/quiz_rfc8447')).status, 503);
   fail = false;
