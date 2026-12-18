@@ -145,15 +145,16 @@ async function seedPreviousCache(page) {
 }
 
 async function checkCoreRefresh(page) {
-  await page.waitForFunction(async () => navigator.serviceWorker.controller !== null &&
-    !(await caches.keys()).includes("toppy-education-v1"));
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === "activated");
   // Neither drill has been opened online in this profile.
   const paths = ["/education/quiz.css", "/education/quiz_template_skeleton.js",
     "/education/quiz_rfc8470.html", "/education/quiz_rfc8470_ja.html"];
   const saved = await page.evaluate(async keys => {
     const names = await caches.keys();
     const current = names.filter(k => k.startsWith("toppy-education-"));
-    if (current.length !== 1) throw new Error("Unexpected education cache count");
+    if (current.length !== 1 || current[0] === "toppy-education-v1") {
+      throw new Error("Unexpected active quiz caches " + current.join(", "));
+    }
     const cache = await caches.open(current[0]);
     const files = await Promise.all(keys.map(async key => (await cache.match(key))?.text()));
     return {other:names.includes("unrelated-app"), files};
@@ -172,7 +173,7 @@ async function offline(context, page, local) {
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   assert.equal(await page.evaluate(async () => (await navigator.serviceWorker.ready).scope),
     local.origin + "/education/");
-  await page.waitForFunction(async key => !!await caches.match(key), path + ".html");
+  assert.ok(await page.evaluate(async key => !!await caches.match(key), path + ".html"));
   await page.goto("about:blank");
   local.disconnect();
   await context.setOffline(true);

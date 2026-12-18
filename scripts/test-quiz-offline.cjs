@@ -63,7 +63,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'education/quiz-sw.js'), 'utf
 function coreVersion(paths) {
   const digest = createHash('sha256');
   for (const key of [...paths].sort()) {
-    assert.match(key, /^\/(?:education|assets)\/[\w-]+\.[\w-]+$/);
+    assert.match(key, /^\/(?:education|assets)\/[\w-]+(?:\.[\w-]+)+$/);
     const file = fs.readFileSync(path.join(root, key));
     // Use the checkout's logical text on Windows as well as Unix.
     const content = key.endsWith('.png') ? file
