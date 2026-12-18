@@ -1,0 +1,372 @@
+{
+  "rfc": 9421,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "HTTP Message Signatures",
+    "description": "Build and verify signature inputs across application and proxy boundaries."
+  },
+  "ja": {
+    "subtitle": "HTTP メッセージ署名",
+    "description": "アプリケーションや中継地点で署名入力を組み立てて検証する条件を考えます."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "2.3, 2.5",
+      "en": {
+        "stem": "How should the verifier rebuild the signature base?",
+        "premise": "A signature lists two components in a chosen order and includes a creation time.",
+        "hint": "Check both ordering and the last line.",
+        "choices": [
+          "Sort the component names and omit the timestamp",
+          "Use listed order and append @signature-params",
+          "Copy all fields in their order on the network"
+        ],
+        "reasons": [
+          "Sorting or dropping a parameter changes the signed input.",
+          "The base covers the selected components and the serialized parameters.",
+          "The signer selects components independently of wire order."
+        ]
+      },
+      "ja": {
+        "stem": "検証側は署名の基礎となるデータをどう再現するか",
+        "premise": "署名の入力に順序を指定した二つの構成要素と作成時刻がある.",
+        "hint": "並び順と最後の行に注目する.",
+        "choices": [
+          "要素名で並べ替え作成時刻は省く",
+          "指定順の後に @signature-params",
+          "受信した順に全ての欄をそのまま複写する"
+        ],
+        "reasons": [
+          "順序を変えたり値を落としたりすると入力が変化する.",
+          "選択した構成要素と直列化した署名パラメーターが対象だ.",
+          "署名者の選択は通信路での全欄の並びとは独立している."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "3.2, 4",
+      "en": {
+        "stem": "How should the parser treat the two fields?",
+        "premise": "Signature-Input contains labels a and b while Signature contains only a.",
+        "hint": "Compare dictionary membership across the two fields.",
+        "choices": [
+          "Report an error for the unmatched label",
+          "Silently discard b and use the shorter list",
+          "Assign the signature for a to both labels"
+        ],
+        "reasons": [
+          "Both fields must contain the same set of labels.",
+          "Ignoring a mismatch would conceal the missing paired entry.",
+          "A verifier cannot supply an absent signature by copying another."
+        ]
+      },
+      "ja": {
+        "stem": "解析側は二つの欄をどう扱うか",
+        "premise": "Signature-Input には a と b があり Signature には a しかない.",
+        "hint": "両方の辞書にある項目の集合を比べる.",
+        "choices": [
+          "対応する項目のないラベルをエラーとする",
+          "b を黙って除き短い方の一覧を使う",
+          "a の署名値を両方のラベルに割り当てる"
+        ],
+        "reasons": [
+          "両方の欄でラベルの集合が一致する必要がある.",
+          "不一致を無視すると対応する項目の欠落を見逃す.",
+          "別の署名を複写して欠けた署名を補うことはできない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "7.2.8",
+      "en": {
+        "stem": "Which change adds integrity protection for the content?",
+        "premise": "A signed POST covers method and target only. The API must detect a changed body.",
+        "hint": "Trace how the bytes are related to a covered value.",
+        "choices": [
+          "Cover Content-Length and compare byte counts",
+          "Send a digest outside the signed components",
+          "Cover Content-Digest and verify it against the body"
+        ],
+        "reasons": [
+          "Different bodies can have the same size.",
+          "An unbound digest does not tie the content to the signer.",
+          "An authenticated digest links the checked bytes to the signature."
+        ]
+      },
+      "ja": {
+        "stem": "本文の完全性を確認できる変更はどれか",
+        "premise": "POST の署名対象はメソッドと要求先だけだ. API は本文の変更も検知したい.",
+        "hint": "本文のバイト列と署名対象の値の関係を追う.",
+        "choices": [
+          "Content-Length を署名し長さを比較する",
+          "署名対象から外したままダイジェストを送る",
+          "Content-Digest を署名し本文と照合する"
+        ],
+        "reasons": [
+          "異なる本文でもバイト数が同じになる場合がある.",
+          "保護されない要約では本文と署名者が結び付かない.",
+          "認証された要約と比較すれば本文を署名に結び付けられる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "2.2.1, 2.2.2, 7.2.3",
+      "en": {
+        "stem": "Which pair binds both the intended action and its destination?",
+        "premise": "An API supports different methods on the same path and serves several origins.",
+        "hint": "Consider the complete target, including authority.",
+        "choices": [
+          "@method and @target-uri",
+          "@method and @path",
+          "@authority and @path"
+        ],
+        "reasons": [
+          "These identify the chosen method and the complete target URI.",
+          "A path alone leaves the origin unspecified.",
+          "Neither value identifies the method."
+        ]
+      },
+      "ja": {
+        "stem": "操作と宛先の両方を結び付ける組はどれか",
+        "premise": "複数の配信元を扱う API で同じパスに異なるメソッドを使う.",
+        "hint": "宛先のホストなどを含む要求先全体を考える.",
+        "choices": [
+          "@method と @target-uri",
+          "@method と @path",
+          "@authority と @path"
+        ],
+        "reasons": [
+          "選ばれたメソッドと要求先の URI 全体を識別できる.",
+          "パスだけでは異なる配信元のどれかを特定できない.",
+          "この二つの値からは操作を示すメソッドが分からない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "2.3, 7.2.2",
+      "en": {
+        "stem": "What should a verifier do with these parameters?",
+        "premise": "A profile requires created, expires and a single-use nonce. The signature verifies.",
+        "hint": "Distinguish signing a value from enforcing a time or reuse rule.",
+        "choices": [
+          "Assume the cryptographic check proves freshness",
+          "Use the creation time as the signing key identifier",
+          "Check time bounds and reject repeated nonces"
+        ],
+        "reasons": [
+          "An old signed message can retain a valid signature.",
+          "Creation time describes the signature's age.",
+          "The signed inputs support enforcement of the profile's policy."
+        ]
+      },
+      "ja": {
+        "stem": "検証側はこれらの値をどう利用するか",
+        "premise": "仕様が created, expires と一度限りの nonce を求め署名の検証は成功した.",
+        "hint": "値の署名と時刻や再利用の制限を分ける.",
+        "choices": [
+          "署名の検証だけで新しさも確認済みとする",
+          "作成時刻を署名鍵の識別子として扱う",
+          "時刻の範囲を確認し使用済みの値を拒否する"
+        ],
+        "reasons": [
+          "古いメッセージでも署名そのものは有効な場合がある.",
+          "作成時刻は署名の経過時間の判断に使う情報だ.",
+          "署名された値を使って仕様の時刻と重複の規則を適用する."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "3.2.1",
+      "en": {
+        "stem": "What result should the application return?",
+        "premise": "A signature is cryptographically valid but omits @authority, which this profile explicitly requires as a covered component.",
+        "hint": "Compare required coverage with actual coverage.",
+        "choices": [
+          "Accept because the key is trusted",
+          "Fail the profile's signature check",
+          "Add the missing component after validation"
+        ],
+        "reasons": [
+          "Trust in a key does not supply missing coverage.",
+          "The application imposes requirements beyond signature arithmetic.",
+          "A verifier cannot expand an existing signature's scope."
+        ]
+      },
+      "ja": {
+        "stem": "アプリケーションはどの判定を返すか",
+        "premise": "署名の計算は正しいがこの仕様で署名対象として必須の @authority が欠けている.",
+        "hint": "必須の保護範囲と実際の署名対象を比較する.",
+        "choices": [
+          "鍵が信頼済みなので受理する",
+          "仕様に基づく署名検査を失敗とする",
+          "検証後に不足した対象を付け加える"
+        ],
+        "reasons": [
+          "鍵を信頼しても不足した署名対象が追加されるわけではない.",
+          "計算の正しさに加えて仕様で定めた保護範囲も必要だ.",
+          "検証側で既存の署名が保護する範囲を広げることはできない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "2.3, 3.2",
+      "en": {
+        "stem": "What conclusion does keyid alone support?",
+        "premise": "A verifier receives an unfamiliar identifier while preparing to verify a signature.",
+        "hint": "Separate finding key material from trusting it.",
+        "choices": [
+          "It proves ownership of the target origin",
+          "It identifies key material to look up",
+          "It names an algorithm every recipient must allow"
+        ],
+        "reasons": [
+          "An identifier cannot prove authority over an origin.",
+          "The method of resolving an identifier depends on the application.",
+          "Algorithm selection and permission require separate checks."
+        ]
+      },
+      "ja": {
+        "stem": "keyid だけから分かることは何か",
+        "premise": "署名を検証する準備中に初めて見る識別子を受け取った.",
+        "hint": "鍵を探すことと信頼の判断を分ける.",
+        "choices": [
+          "要求先の配信元を所有する証明になる",
+          "照会する鍵を特定する手掛かりになる",
+          "全受信者が許すべき暗号方式を指定する"
+        ],
+        "reasons": [
+          "識別子だけでは配信元への権限を証明できない.",
+          "識別子から鍵を得る方法はアプリケーションの定義による.",
+          "方式の選択と許可には識別子と別の確認が必要だ."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "c",
+      "section": "4, 4.3",
+      "en": {
+        "stem": "Which arrangement preserves both signatures?",
+        "premise": "A gateway adds its own signature to a message already signed by a client.",
+        "hint": "Track each signature across the two dictionaries.",
+        "choices": [
+          "Use label a twice in each field",
+          "Use a and b for inputs but c and d for values",
+          "Use labels a and b in both fields"
+        ],
+        "reasons": [
+          "Distinct signatures require distinct labels.",
+          "The labels fail to pair across the fields.",
+          "Each signature has a unique matched input and value."
+        ]
+      },
+      "ja": {
+        "stem": "両方の署名を保持できる形式はどれか",
+        "premise": "クライアントが署名済みのメッセージに中継者も署名を加える.",
+        "hint": "二つの辞書の間で各署名を追跡する.",
+        "choices": [
+          "各欄でラベル a を二度使う",
+          "入力には a と b で値には c と d を使う",
+          "両方の欄でラベル a と b を使う"
+        ],
+        "reasons": [
+          "別々の署名には相互に異なるラベルが必要になる.",
+          "二つの欄に共通するラベルがなく対応が取れない.",
+          "署名ごとに固有のラベルで入力と値を対応付けられる."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "1.3, 7.4.3",
+      "en": {
+        "stem": "What design lets the backend check the original target?",
+        "premise": "A reverse proxy rewrites a public URI before a backend verifies the client's signed @target-uri.",
+        "hint": "Identify the origin and integrity of reconstructed values.",
+        "choices": [
+          "Use the rewritten internal URI unchanged",
+          "Trust every incoming forwarded host field",
+          "Use the trusted proxy's protected original URI",
+          "Remove the target from the received input list"
+        ],
+        "reasons": [
+          "The internal destination differs from the signed target.",
+          "An unchecked source makes reconstruction unreliable.",
+          "A defined trust boundary can preserve the signed context.",
+          "Changing the list would change the signature base."
+        ]
+      },
+      "ja": {
+        "stem": "後段が元の要求先を検証できる設計はどれか",
+        "premise": "前段が公開 URI を内部向けに変更し後段が利用者の署名した @target-uri を検証する.",
+        "hint": "再構成する値の出所と完全性を確認する.",
+        "choices": [
+          "変換後の内部 URI をそのまま使う",
+          "届いた転送元ホスト欄を全て信頼する",
+          "信頼する中継者が保護して渡した元の URI を使う",
+          "受け取った署名入力の一覧から要求先を除く"
+        ],
+        "reasons": [
+          "内部の宛先は利用者が署名した要求先とは異なる.",
+          "出所の確認がなければ当初の要求先を信頼できない.",
+          "中継者との信頼関係を定めれば署名時の文脈を保てる.",
+          "一覧の変更で検証対象のデータそのものが変わる."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "3.2.1, 7.4.3, 7.4.4",
+      "en": {
+        "stem": "When may the backend rely on that decision?",
+        "premise": "A gateway verifies incoming signatures and sends the backend a decision instead of the original signature.",
+        "hint": "Check who vouches for which operation and how.",
+        "choices": [
+          "Whenever a field is named verified",
+          "When the gateway and client use the same label",
+          "With a trusted assertion bound to this request",
+          "Whenever the backend can parse the decision string"
+        ],
+        "reasons": [
+          "A field name does not identify its producer.",
+          "Labels are local to the message and convey no authority.",
+          "A protected assertion needs a defined application trust policy.",
+          "Parsing does not establish integrity or provenance."
+        ]
+      },
+      "ja": {
+        "stem": "後段がその判断に依拠できる条件はどれか",
+        "premise": "中継者が受信署名を検証し元の署名の代わりに判断結果を後段へ送る.",
+        "hint": "誰がどの操作をどんな方法で保証するか考える.",
+        "choices": [
+          "verified という名前の欄がある場合",
+          "中継者と利用者で署名ラベルが同じ場合",
+          "信頼する中継者の証明を保護し要求と結び付ける場合",
+          "後段が判断結果の文字列を読める場合"
+        ],
+        "reasons": [
+          "欄の名前だけでは誰が生成した情報か分からない.",
+          "ラベルはメッセージ内の識別用で権限を示さない.",
+          "保護された証明をどこまで信頼するか運用側で定める必要がある.",
+          "文字列の解析だけでは完全性や出所を確認できない."
+        ]
+      }
+    }
+  ]
+}

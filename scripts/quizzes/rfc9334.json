@@ -1,0 +1,372 @@
+{
+  "rfc": 9334,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "Remote attestation roles",
+    "description": "Follow Evidence to an Attestation Result and a relying service's decision."
+  },
+  "ja": {
+    "subtitle": "リモートアテステーションの役割",
+    "description": "証拠の提示から検証結果の発行と利用側の判断までを追います."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "4.1, 8.1",
+      "en": {
+        "stem": "Which role does the device play at this step?",
+        "premise": "A device collects claims about its software state and produces Evidence for appraisal.",
+        "hint": "Identify who produces the material to be assessed.",
+        "choices": [
+          "Attester",
+          "Verifier",
+          "Relying Party"
+        ],
+        "reasons": [
+          "This role produces Evidence about a target environment.",
+          "This role appraises the Evidence it receives.",
+          "This role acts on an assessment of the result."
+        ]
+      },
+      "ja": {
+        "stem": "この段階で端末が担う役割はどれか",
+        "premise": "端末がソフトウェアの状態に関する情報を集め評価用の証拠を作る.",
+        "hint": "評価を受ける資料を誰が用意するか確かめる.",
+        "choices": [
+          "証明者",
+          "検証者",
+          "依拠者"
+        ],
+        "reasons": [
+          "対象環境についての証拠を生成する側が証明者だ.",
+          "検証者の役割は受け取った証拠を評価することだ.",
+          "依拠者は検証結果を評価して次の行動を決定する."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "c",
+      "section": "4.2, 8.4",
+      "en": {
+        "stem": "What artifact does the service receive?",
+        "premise": "A Verifier evaluates device claims and sends its conclusion to an admission service.",
+        "hint": "Distinguish an appraisal input from its output.",
+        "choices": [
+          "Reference Values",
+          "Endorsements",
+          "Attestation Results"
+        ],
+        "reasons": [
+          "These supply a basis for evaluating claims.",
+          "These support trust in properties of the device.",
+          "The Verifier issues the outcome of its appraisal."
+        ]
+      },
+      "ja": {
+        "stem": "サービスが受け取る成果物はどれか",
+        "premise": "検証者が端末の主張を評価して得た結論を入場管理サービスに送る.",
+        "hint": "評価への入力と評価の出力を分ける.",
+        "choices": [
+          "参照値",
+          "裏付け情報",
+          "検証結果"
+        ],
+        "reasons": [
+          "参照値は主張を評価する際の比較の基準として使う.",
+          "裏付け情報は端末の性質などを信頼する根拠を与える.",
+          "証拠の評価を終えた検証者がその結果を発行する."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "4.1, 7.1",
+      "en": {
+        "stem": "Which role makes this access decision?",
+        "premise": "A storage service uses a Verifier's result and its own rules to decide on a download.",
+        "hint": "Identify the consumer of the appraisal result.",
+        "choices": [
+          "Reference Value Provider",
+          "Relying Party",
+          "Attester"
+        ],
+        "reasons": [
+          "It supplies comparison values to a Verifier.",
+          "It evaluates the result for the requested action.",
+          "It presents information about the environment."
+        ]
+      },
+      "ja": {
+        "stem": "アクセスを判断する役割はどれか",
+        "premise": "保管サービスが検証者の結果と自らの規則を使いダウンロードの可否を決める.",
+        "hint": "評価の結果を利用する側に注目する.",
+        "choices": [
+          "参照値提供者",
+          "依拠者",
+          "証明者"
+        ],
+        "reasons": [
+          "検証者が比較に使う値を提供することが役割だ.",
+          "依頼された処理に照らして検証結果を評価する.",
+          "対象の環境について情報を示すのが証明者の役割だ."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "7.1, 8.5",
+      "en": {
+        "stem": "How should the service decide?",
+        "premise": "A device meets its manufacturer's baseline. A hospital requires a more recent software release.",
+        "hint": "Identify which party owns the acceptance rule.",
+        "choices": [
+          "Accept because every positive result grants access",
+          "Replace the result with the desired software version",
+          "Apply the hospital's own result appraisal policy"
+        ],
+        "reasons": [
+          "A positive result can address a different policy.",
+          "Altering a result cannot establish an installed version.",
+          "The Relying Party decides whether the supplied result suffices."
+        ]
+      },
+      "ja": {
+        "stem": "サービスはどのように判断するか",
+        "premise": "端末が製造元の基準を満たしたが病院はもっと新しい版を必要としている.",
+        "hint": "最終的な受け入れ条件を誰が決めるか確認する.",
+        "choices": [
+          "肯定的な結果なら常に利用を許す",
+          "検証結果の版を必要な版に書き換える",
+          "病院側の検証結果の評価方針を適用する"
+        ],
+        "reasons": [
+          "肯定的でも病院とは異なる方針で評価された場合がある.",
+          "結果を書き換えても実際に導入された版は証明できない.",
+          "得た結果で十分かを依拠者自身の方針に従って判断する."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "5.1",
+      "en": {
+        "stem": "Which topology fits this flow?",
+        "premise": "A device obtains a signed assessment from a Verifier and later presents it at a service desk.",
+        "hint": "Track who carries the result to its consumer.",
+        "choices": [
+          "Background-check model",
+          "Passport model",
+          "Layered environment"
+        ],
+        "reasons": [
+          "That pattern has the Relying Party consult the Verifier.",
+          "The Attester takes the result to the Relying Party.",
+          "This describes internal layers rather than the result delivery path."
+        ]
+      },
+      "ja": {
+        "stem": "この流れに当てはまる構成はどれか",
+        "premise": "端末が検証者から署名済みの結果を受け取り後から窓口へ提示する.",
+        "hint": "誰が結果を利用者へ届けるかを追う.",
+        "choices": [
+          "身元照会型",
+          "パスポート型",
+          "階層化された環境"
+        ],
+        "reasons": [
+          "この型では依拠者の方から検証者に照会する.",
+          "証明者自身が検証結果を受け取り依拠者に届ける流れだ.",
+          "端末内部の階層を指し結果の受け渡し経路は表さない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "5.2",
+      "en": {
+        "stem": "Which participant asks the Verifier for an appraisal?",
+        "premise": "A door controller receives device Evidence and follows the background-check model.",
+        "hint": "Follow the Evidence after its first delivery.",
+        "choices": [
+          "The device acting as Attester",
+          "The manufacturer acting as Endorser",
+          "The controller acting as Relying Party"
+        ],
+        "reasons": [
+          "Obtaining a result first would fit the passport flow.",
+          "The Endorser supplies supporting claims in this architecture.",
+          "The controller relays Evidence and receives the result."
+        ]
+      },
+      "ja": {
+        "stem": "検証者に評価を依頼する参加者は誰か",
+        "premise": "入退室制御装置が端末の証拠を受け取り身元照会型の処理を進める.",
+        "hint": "最初に証拠が届いた後の流れをたどる.",
+        "choices": [
+          "証明者としての端末",
+          "裏付けを与える製造元",
+          "依拠者としての制御装置"
+        ],
+        "reasons": [
+          "端末が先に結果を取得するのはパスポート型の流れだ.",
+          "製造元の役割は評価の裏付けとなる主張を提供することだ.",
+          "制御装置が証拠を検証者に渡して結果を受け取る."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "8.3, 8.5",
+      "en": {
+        "stem": "How should the Verifier use this list?",
+        "premise": "A provider publishes expected measurements for approved software versions.",
+        "hint": "Separate expected measurements from device observations.",
+        "choices": [
+          "Treat it as a live reading from the device",
+          "Compare claims with it under the appraisal policy",
+          "Send it as a final authorization decision"
+        ],
+        "reasons": [
+          "Expected values do not reveal actual device state.",
+          "Reference Values help assess claims in Evidence.",
+          "The list does not decide access for the service."
+        ]
+      },
+      "ja": {
+        "stem": "検証者はこの一覧をどう使うか",
+        "premise": "承認済みソフトウェアの版ごとに想定測定値の一覧が提供された.",
+        "hint": "想定された値と端末の観測値を別々に考える.",
+        "choices": [
+          "端末から届いた現在の観測値とみなす",
+          "評価方針に従い主張と比較する基準にする",
+          "最終的な操作の許可として送信する"
+        ],
+        "reasons": [
+          "想定値を見ても端末の現在の状態は分からない.",
+          "参照値を証拠中の主張の評価に利用することができる.",
+          "この一覧だけでサービスの利用可否は決まらない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "10, 10.2",
+      "en": {
+        "stem": "What does this check help establish?",
+        "premise": "A Verifier supplies a fresh nonce and requires the protected Evidence to cover it.",
+        "hint": "Consider whether yesterday's response would still match.",
+        "choices": [
+          "Freshness relative to this challenge",
+          "An exact wall-clock time for every measurement",
+          "Approval of every installed software version"
+        ],
+        "reasons": [
+          "A matching nonce links the response to the current challenge.",
+          "A nonce alone gives no absolute measurement timestamp.",
+          "Acceptable versions remain an appraisal question."
+        ]
+      },
+      "ja": {
+        "stem": "この照合で何を確かめる助けになるか",
+        "premise": "検証者が毎回新たな乱数を送り保護された証拠にその値を含めるよう求める.",
+        "hint": "前日と同じ応答で今回も一致するか考える.",
+        "choices": [
+          "今回の要求に対する証拠の新しさ",
+          "各測定を行った正確な日時",
+          "導入された全てのソフトウェアの承認"
+        ],
+        "reasons": [
+          "一致する乱数で今回の要求と応答を結び付けられる.",
+          "乱数だけから個別の測定を行った絶対時刻は得られない.",
+          "各版を許可するかは別途評価方針で決める事項だ."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "7.2, 11",
+      "en": {
+        "stem": "Which disclosure plan best respects device privacy?",
+        "premise": "Evidence contains stable identifiers. The intended Verifier needs only a subset of claims.",
+        "hint": "Consider the recipient, necessary fields and confidentiality.",
+        "choices": [
+          "Publish every signed claim for later inspection",
+          "Send full records to any encrypted endpoint",
+          "Check the peer and send minimal encrypted claims",
+          "Remove timestamps and publish the remaining fields"
+        ],
+        "reasons": [
+          "Signatures do not conceal identifiers.",
+          "Encryption alone does not establish an authorized recipient.",
+          "The design limits both disclosure and exposure in transit.",
+          "Stable identifiers can still link observations."
+        ]
+      },
+      "ja": {
+        "stem": "端末のプライバシーに配慮した提供方法はどれか",
+        "premise": "証拠に固定識別子があり指定の検証者が必要とする主張は一部に限られる.",
+        "hint": "受信先, 必要な項目, 機密性を考える.",
+        "choices": [
+          "後の検査のため署名した全項目を公開する",
+          "暗号化できる相手なら全記録を渡す",
+          "相手を確認し必要な主張だけを保護して送る",
+          "時刻だけを外し残りの全ての項目を公開する"
+        ],
+        "reasons": [
+          "署名しても固定識別子の内容は隠されない.",
+          "暗号化だけでは開示を許した相手か分からない.",
+          "開示する情報量と転送中の露出の両方を抑えられる.",
+          "固定識別子が残れば複数回の観測を結び付けられる."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "7.1, 8.4, 8.5",
+      "en": {
+        "stem": "Which decision respects both policies?",
+        "premise": "A device meets the service's posture rules. The signed-in operator lacks permission to release a payment.",
+        "hint": "Separate device assessment from authority over an operation.",
+        "choices": [
+          "Release payment because the device passed",
+          "Repeat the assessment until payment is authorized",
+          "Accept device posture but deny the payment",
+          "Ask the Verifier to replace the operator's role"
+        ],
+        "reasons": [
+          "Device state gives the operator no additional rights.",
+          "Rechecking the device cannot grant an operator role.",
+          "The separate operation policy still excludes this operator.",
+          "The Verifier appraises Evidence without managing this account."
+        ]
+      },
+      "ja": {
+        "stem": "両方の方針を守る判断はどれか",
+        "premise": "端末の状態はサービスの条件に合うがログイン中の担当者に送金の承認権限がない.",
+        "hint": "端末の評価と個別の操作権限を分ける.",
+        "choices": [
+          "端末が合格したので送金を承認する",
+          "送金が許可されるまで端末の評価を繰り返す",
+          "端末の状態を認めた上で送金を拒否する",
+          "担当者の役割変更を検証者に依頼する"
+        ],
+        "reasons": [
+          "端末の状態から担当者の権限が増えることはない.",
+          "端末の再評価をしても担当者の役割は変わらない.",
+          "操作の方針ではこの担当者は許可対象に入らない.",
+          "検証者が扱うのは証拠の評価であり役割の管理ではない."
+        ]
+      }
+    }
+  ]
+}

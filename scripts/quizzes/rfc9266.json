@@ -1,0 +1,364 @@
+{
+  "rfc": 9266,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "TLS channel binding",
+    "description": "Check tls-exporter inputs, permitted uses and the lifetime of a bound connection."
+  },
+  "ja": {
+    "subtitle": "TLS のチャネルバインディング",
+    "description": "tls-exporter の入力, 許される用途, 接続の終了条件を確認します."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "c",
+      "section": "1, 2",
+      "en": {
+        "stem": "What can the comparison establish?",
+        "premise": "An authentication mechanism compares authenticated channel binding data at the two ends of a TLS connection.",
+        "hint": "Identify the lower-layer object being associated.",
+        "choices": [
+          "The user's role in a company directory",
+          "The freshness of every later business request",
+          "The association with a specific TLS connection"
+        ],
+        "reasons": [
+          "Directory roles need separate identity and policy data.",
+          "This binding does not provide a per-request timestamp.",
+          "The upper layer can bind its authentication to the same channel."
+        ]
+      },
+      "ja": {
+        "stem": "この照合で何を確かめられるか",
+        "premise": "認証方式が TLS 両端で得たチャネルバインディング値を認証した上で照合する.",
+        "hint": "何を下位層での対応付けに使うか考える.",
+        "choices": [
+          "組織の名簿にある利用者の役職",
+          "後から届く全ての業務要求の新鮮さ",
+          "特定の TLS 接続との対応関係"
+        ],
+        "reasons": [
+          "組織での役職には別の本人確認と権限の情報が必要だ.",
+          "接続への結び付けでは要求ごとの時刻は得られない.",
+          "上位層の認証が同じ通信路に結び付いているか確認できる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "2",
+      "en": {
+        "stem": "Which exporter inputs are specified?",
+        "premise": "Two libraries must produce interoperable tls-exporter values.",
+        "hint": "Check the label bytes, context and output size.",
+        "choices": [
+          "EXPORTER-Channel-Binding plus NUL, empty context, 32 bytes",
+          "EXPORTER-Channel-Binding, server name, 16 bytes",
+          "EXPORTER-Channel-Binding, empty context, 32 bytes"
+        ],
+        "reasons": [
+          "The ASCII label excludes a terminating NUL.",
+          "Both the context and requested length differ.",
+          "The context is zero length and the output is 32 octets."
+        ]
+      },
+      "ja": {
+        "stem": "規定されたエクスポーターへの入力はどれか",
+        "premise": "二つのライブラリで互換性のある tls-exporter 値を生成したい.",
+        "hint": "ラベルのバイト列, 文脈値, 出力長を確認する.",
+        "choices": [
+          "EXPORTER-Channel-Binding に末尾 NUL, 空の文脈, 32 バイト",
+          "EXPORTER-Channel-Binding, サーバー名, 16 バイト",
+          "EXPORTER-Channel-Binding, 空の文脈, 32 バイト"
+        ],
+        "reasons": [
+          "指定された ASCII ラベルには終端の NUL を含めない.",
+          "文脈値と要求する出力長の両方が規定と異なる.",
+          "長さゼロの文脈値で 32 オクテットの出力を求める."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "4",
+      "en": {
+        "stem": "Which use is permitted for these bytes?",
+        "premise": "A library exposes the binding value to its authentication layer.",
+        "hint": "Review the use restriction on the derived data.",
+        "choices": [
+          "Encrypt privileged application records",
+          "Bind authentication to the channel",
+          "Create a permanent account identifier"
+        ],
+        "reasons": [
+          "The binding must not serve as a secret encryption key.",
+          "The derived value is reserved for channel binding.",
+          "A durable identifier is outside the defined purpose."
+        ]
+      },
+      "ja": {
+        "stem": "このバイト列に認められた用途はどれか",
+        "premise": "ライブラリが認証層にバインディング値を渡す.",
+        "hint": "導出したデータの用途制限を調べる.",
+        "choices": [
+          "機密性の高いアプリの記録を暗号化する",
+          "認証をこの通信路に結び付ける",
+          "恒久的なアカウント識別子を作る"
+        ],
+        "reasons": [
+          "この値を暗号化用の秘密鍵として用いてはならない.",
+          "導出した値はチャネルバインディング専用と定められる.",
+          "長期に使う識別子の生成は定められた目的から外れる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "4.1",
+      "en": {
+        "stem": "Which scope of uniqueness does the binding provide?",
+        "premise": "A designer wants to distinguish several authentication exchanges within a single TLS session on one connection.",
+        "hint": "Compare a transport instance with an upper-layer instance.",
+        "choices": [
+          "The specific lower-layer connection",
+          "Each application request on that connection",
+          "Every authentication run on the same channel"
+        ],
+        "reasons": [
+          "Uniqueness applies to the TLS channel instance.",
+          "Requests do not cause this mechanism to derive fresh values.",
+          "Upper-layer instances lack this stronger guarantee."
+        ]
+      },
+      "ja": {
+        "stem": "この値が一意になる範囲はどれか",
+        "premise": "一つの TLS 接続で複数の認証処理を区別したい設計者がいる.",
+        "hint": "通信路と上位層の処理の単位を比べる.",
+        "choices": [
+          "下位層の特定の接続ごと",
+          "その接続に載るアプリの要求ごと",
+          "同じ通信路で認証を実行するたび"
+        ],
+        "reasons": [
+          "一意性が成立する単位は TLS 通信路のインスタンスだ.",
+          "要求のたびにこの仕組みが新しい値を導出するわけではない.",
+          "上位層での実行ごとに異なるという強い保証はない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "4.1",
+      "en": {
+        "stem": "How should the pool handle a second login?",
+        "premise": "One mechanism instance has used the binding. The upper-layer protocol now ends.",
+        "hint": "Check the boundary for connection reuse.",
+        "choices": [
+          "Retain the channel and change only the user name",
+          "Start another mechanism on a fresh application stream",
+          "Close now and use a new connection for the login"
+        ],
+        "reasons": [
+          "Changing users does not replace the TLS channel.",
+          "Separate streams share the same connection binding.",
+          "The binding is limited to one mechanism instance per connection."
+        ]
+      },
+      "ja": {
+        "stem": "接続プールは二度目のログインをどう扱うか",
+        "premise": "一つの認証処理で値を使い上位層のプロトコルが終了した.",
+        "hint": "接続を再利用できる範囲を調べる.",
+        "choices": [
+          "接続を残して利用者名だけを変える",
+          "アプリ内の別ストリームで次の認証を始める",
+          "直ちに閉じ次のログインには別の接続を使う"
+        ],
+        "reasons": [
+          "利用者を替えても TLS 接続そのものは同じままだ.",
+          "ストリームを変えても接続に結び付く値は共通だ.",
+          "同じ接続で値を使える認証処理は一回に限られる."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "3",
+      "en": {
+        "stem": "Which type must this implementation support?",
+        "premise": "A SCRAM implementation offers channel binding over TLS 1.3.",
+        "hint": "Distinguish mandatory implementation from mandatory use.",
+        "choices": [
+          "tls-unique",
+          "tls-exporter",
+          "tls-server-end-point"
+        ],
+        "reasons": [
+          "The earlier SCRAM default does not carry over to TLS 1.3.",
+          "Support is mandatory when offering channel binding over TLS 1.3.",
+          "This is not the mandatory type specified here."
+        ]
+      },
+      "ja": {
+        "stem": "この実装が対応すべき種類はどれか",
+        "premise": "SCRAM の実装が TLS 1.3 でチャネルバインディングを提供する.",
+        "hint": "実装の義務と利用の義務を区別する.",
+        "choices": [
+          "tls-unique",
+          "tls-exporter",
+          "tls-server-end-point"
+        ],
+        "reasons": [
+          "以前の SCRAM の既定値は TLS 1.3 には引き継がれない.",
+          "TLS 1.3 でこの機能を提供する実装には対応が必須だ.",
+          "この仕様で実装が義務付けられた種類には当たらない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "2, 4.2",
+      "en": {
+        "stem": "Which handshake property qualifies this connection?",
+        "premise": "A legacy deployment considers tls-exporter on TLS 1.2 with renegotiation disabled.",
+        "hint": "Check the guarantee supplied by the extended master secret extension.",
+        "choices": [
+          "An identical certificate chain on every connection",
+          "A unique master secret for the handshake",
+          "A new application user name after every handshake"
+        ],
+        "reasons": [
+          "Certificate reuse alone says nothing about secret uniqueness.",
+          "Using the extended master secret extension meets this condition.",
+          "An application name cannot provide a TLS key schedule property."
+        ]
+      },
+      "ja": {
+        "stem": "この接続で必要な交渉時の性質はどれか",
+        "premise": "再交渉を無効にした TLS 1.2 で tls-exporter の導入を検討する.",
+        "hint": "拡張マスターシークレットの機能を調べる.",
+        "choices": [
+          "全ての接続で同じ証明書列を使うこと",
+          "交渉で一意なマスターシークレットを得ること",
+          "交渉のたびにアプリの利用者名を変えること"
+        ],
+        "reasons": [
+          "証明書を共用しても秘密値の一意性は確認できない.",
+          "拡張マスターシークレットを使うことでこの条件を満たせる.",
+          "利用者名では TLS の鍵導出に必要な性質は得られない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "4.2",
+      "en": {
+        "stem": "What must the implementation do on this connection?",
+        "premise": "TLS 1.2 negotiates extended master secret but still allows renegotiation.",
+        "hint": "Check whether enabling the feature matters before it is exercised.",
+        "choices": [
+          "Disable support for tls-exporter here",
+          "Allow the binding with a longer exporter output",
+          "Allow the binding until the first renegotiation"
+        ],
+        "reasons": [
+          "The binding is undefined on connections allowing renegotiation.",
+          "A different length cannot resolve this restriction.",
+          "The restriction already applies when renegotiation is enabled."
+        ]
+      },
+      "ja": {
+        "stem": "この接続で実装に求められる対応はどれか",
+        "premise": "TLS 1.2 で拡張マスターシークレットを交渉したが再交渉は可能なままだ.",
+        "hint": "実際に再交渉する前から有効設定が影響するか考える.",
+        "choices": [
+          "この接続では提供しない",
+          "導出する値を長くして利用を許す",
+          "最初の再交渉まで利用を許す"
+        ],
+        "reasons": [
+          "再交渉が可能な接続ではこの方式は定義されていない.",
+          "出力長を変えてもこの制限を解消することはできない.",
+          "制限は再交渉が有効な時点から既に適用されている."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "1, 4.1",
+      "en": {
+        "stem": "What further decision remains for the service?",
+        "premise": "A user authenticates with channel binding and requests an administrator-only operation.",
+        "hint": "Identify what the binding actually relates.",
+        "choices": [
+          "Accept any operation after a successful binding",
+          "Check the user's permission for the operation",
+          "Grant the role if the binding is 32 bytes long"
+        ],
+        "reasons": [
+          "The binding does not define an access control policy.",
+          "Channel association supplies no administrator entitlement.",
+          "The length is common to all conforming outputs."
+        ]
+      },
+      "ja": {
+        "stem": "サービス側に残る判断はどれか",
+        "premise": "通信路に結び付けた認証を終えた利用者が管理者専用の操作を要求した.",
+        "hint": "バインディングが何と何を関連付けるか考える.",
+        "choices": [
+          "対応が確認できればどの操作も受け入れる",
+          "その操作を許す権限があるか調べる",
+          "値が 32 バイトなら管理者の役割を与える"
+        ],
+        "reasons": [
+          "バインディング自体はアクセス制御方針を規定しない.",
+          "通信路との対応を確認しても管理権限は付与されない.",
+          "出力長は規格を満たす全ての値に共通の性質だ."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "a",
+      "section": "4.1",
+      "en": {
+        "stem": "When does the specified immediate-close rule take effect?",
+        "premise": "One bound authentication succeeds and the same upper-layer protocol continues exchanging data.",
+        "hint": "Distinguish completion of a step from completion of the protocol.",
+        "choices": [
+          "When the upper-layer protocol concludes",
+          "When the first application byte arrives",
+          "When the pool's idle timer eventually expires"
+        ],
+        "reasons": [
+          "The connection must close immediately at that boundary.",
+          "The first byte need not end the upper-layer protocol.",
+          "Waiting after conclusion conflicts with immediate closure."
+        ]
+      },
+      "ja": {
+        "stem": "仕様の即時切断の規則が適用されるのはいつか",
+        "premise": "一度の認証に成功し同じ上位プロトコルが引き続きデータを交換している.",
+        "hint": "一段階の完了とプロトコル全体の終了を区別する.",
+        "choices": [
+          "上位層のプロトコルが終了した時",
+          "最初のアプリケーションデータが届いた時",
+          "プールの待機期限がいつか切れた時"
+        ],
+        "reasons": [
+          "その区切りで TLS 接続を直ちに閉じる必要がある.",
+          "最初の受信時点で上位層の処理が終わるとは限らない.",
+          "上位層の終了後に待機を続けると即時切断に反する."
+        ]
+      }
+    }
+  ]
+}

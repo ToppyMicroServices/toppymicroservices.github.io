@@ -1,0 +1,372 @@
+{
+  "rfc": 9457,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "Problem Details for HTTP APIs",
+    "description": "Use stable identifiers and structured error details without exposing internal state."
+  },
+  "ja": {
+    "subtitle": "HTTP API の問題詳細",
+    "description": "内部の状態を漏らさず安定した識別子と構造化したエラー情報を使います."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "c",
+      "section": "1, 4.2",
+      "en": {
+        "stem": "What guidance should the team use for its revision?",
+        "premise": "An API design guide still cites RFC 7807 and needs current guidance on registered problem types.",
+        "hint": "Check the relationship between the two RFCs.",
+        "choices": [
+          "Keep 7807 as the sole definition for JSON",
+          "Use 9457 only for non-HTTP transports",
+          "Use 9457, which supersedes 7807"
+        ],
+        "reasons": [
+          "The revised document defines the JSON object too.",
+          "The specification explicitly addresses HTTP APIs.",
+          "The revision adds a registry of common problem types."
+        ]
+      },
+      "ja": {
+        "stem": "改訂で採用する指針はどれか",
+        "premise": "API の設計書が RFC 7807 を参照しており登録済みの問題種別に関する指針を更新したい.",
+        "hint": "二つの RFC の関係を調べる.",
+        "choices": [
+          "JSON の定義は引き続き 7807 だけを使う",
+          "9457 は HTTP 以外の転送専用とする",
+          "7807 を置き換えた 9457 を使う"
+        ],
+        "reasons": [
+          "改訂文書にも JSON オブジェクトの定義が含まれる.",
+          "この仕様は HTTP API での利用を明示的に扱っている.",
+          "改訂により共通の問題種別の登録制度も加わった."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "3",
+      "en": {
+        "stem": "Which media type identifies the response document?",
+        "premise": "An API serializes a Problem Details object as JSON and wants clients to recognize that format directly.",
+        "hint": "Look for the registered type for this specific object.",
+        "choices": [
+          "application/json",
+          "application/problem+json",
+          "application/problem+xml"
+        ],
+        "reasons": [
+          "This denotes JSON without identifying Problem Details.",
+          "This is the defined type for the JSON representation.",
+          "This identifies a different serialization."
+        ]
+      },
+      "ja": {
+        "stem": "この応答文書を識別するメディア型はどれか",
+        "premise": "API が問題詳細を JSON で表し利用側が形式を直接識別できるようにする.",
+        "hint": "このオブジェクト用に登録された型を探す.",
+        "choices": [
+          "application/json",
+          "application/problem+json",
+          "application/problem+xml"
+        ],
+        "reasons": [
+          "JSON とは分かるが問題詳細の形式までは特定できない.",
+          "問題詳細の JSON 表現に定義されたメディア型だ.",
+          "これは同じ問題を別の形式で直列化する場合の型だ."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "3.1, 3.1.2",
+      "en": {
+        "stem": "How must the client process the object?",
+        "premise": "The status member is the string \"404\" and the rest of the object is valid.",
+        "hint": "Check the rule for a member whose JSON type is wrong.",
+        "choices": [
+          "Convert the string automatically to a number",
+          "Ignore status and process the other members",
+          "Reject the entire response as invalid JSON"
+        ],
+        "reasons": [
+          "The specified recovery is omission without coercion.",
+          "A wrong-type member is handled as absent.",
+          "A member type mismatch need not be a JSON syntax error."
+        ]
+      },
+      "ja": {
+        "stem": "クライアントはこのオブジェクトをどう処理するか",
+        "premise": "status が文字列の \"404\" で他の部分は妥当だ.",
+        "hint": "メンバーの JSON 型が異なる場合の規則を確認する.",
+        "choices": [
+          "文字列を自動的に数値へ変換して使う",
+          "status を無視して他の項目を処理する",
+          "応答全体を不正な JSON として拒否する"
+        ],
+        "reasons": [
+          "規定の対処は項目の無視であり自動変換ではない.",
+          "型の違う項目は存在しなかったものとして扱う必要がある.",
+          "項目の型が違っても JSON の文法自体は正しい場合がある."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "3.1.1, 4",
+      "en": {
+        "stem": "How should clients identify this problem across services?",
+        "premise": "Several services share a quota problem type and localize all text. Clients sometimes work offline.",
+        "hint": "Separate the identifier from its documentation.",
+        "choices": [
+          "Compare the stable absolute type URI",
+          "Compare the exact translated title strings",
+          "Fetch documentation on every error and compare it"
+        ],
+        "reasons": [
+          "The URI identifies the type without a required runtime lookup.",
+          "Translation can change text without changing the problem.",
+          "Consumers should not automatically dereference the URI."
+        ]
+      },
+      "ja": {
+        "stem": "複数のサービスで同じ問題をどう識別するか",
+        "premise": "複数サービスが上限超過の種別を共有し表示文は翻訳する. 利用側はオフラインの場合もある.",
+        "hint": "識別子とその説明文書を分ける.",
+        "choices": [
+          "安定した絶対 URI を type として照合する",
+          "翻訳された title の文字列を完全一致で比べる",
+          "毎回説明文書を取得して本文を比較する"
+        ],
+        "reasons": [
+          "実行時に文書を取得しなくても URI で種別を識別できる.",
+          "同じ問題でも言語によって見出しは変わりうる.",
+          "利用側が毎回自動的にその URI を開くことは推奨されない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "3.1.2",
+      "en": {
+        "stem": "Which status governs generic HTTP handling?",
+        "premise": "A proxy changes an HTTP response to 502 while the visible problem body still says status 503.",
+        "hint": "Distinguish protocol metadata from advisory content.",
+        "choices": [
+          "502 from the received HTTP response",
+          "500 because the two numbers conflict",
+          "503 because the body is more specific"
+        ],
+        "reasons": [
+          "Generic software uses the actual status despite a later mismatch.",
+          "The specification defines no replacement code for a mismatch.",
+          "The member may describe the original response but is advisory."
+        ]
+      },
+      "ja": {
+        "stem": "一般の HTTP 処理で使う状態コードはどれか",
+        "premise": "中継者が HTTP 応答を 502 に変更したが問題詳細の status には 503 が残った.",
+        "hint": "プロトコル上の情報と参考用の本文を区別する.",
+        "choices": [
+          "受信した HTTP 応答の 502",
+          "二つの数字が異なるので 500",
+          "本文の方が詳しいので 503"
+        ],
+        "reasons": [
+          "一般の処理は中継後の実際の応答コードに従う.",
+          "不一致を理由に別のコードを合成する規則はない.",
+          "本文が元の応答を示していてもその値は参考情報だ."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "3.1.3, 3.1.4",
+      "en": {
+        "stem": "How should the writer divide these messages?",
+        "premise": "A quota error has a common summary and advice about this customer's next step.",
+        "hint": "Consider what stays stable between occurrences.",
+        "choices": [
+          "Generate a new title for each remaining balance",
+          "Put the individual instructions in the type URI",
+          "Keep title stable per language and put advice in detail"
+        ],
+        "reasons": [
+          "The title should vary only for localization.",
+          "Changing the identifier would split a single problem type.",
+          "The title describes the type and detail addresses this occurrence."
+        ]
+      },
+      "ja": {
+        "stem": "二つの説明をどう分けるか",
+        "premise": "上限超過に共通する要約とこの利用者向けの対処案内がある.",
+        "hint": "発生ごとに変化しない内容を確認する.",
+        "choices": [
+          "残高の違いごとに新しい title を生成する",
+          "個別の手順を type の URI に埋め込む",
+          "言語ごとに title を保ち対処法を detail に置く"
+        ],
+        "reasons": [
+          "見出しは翻訳などの地域化を除いて一定に保つのが望ましい.",
+          "識別子を変えると同じ問題が別の種別に分かれてしまう.",
+          "見出しは種別の要約で詳細は今回の事象に対応する."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "3.1.4, 3.2",
+      "en": {
+        "stem": "Where should the API put machine-readable field paths?",
+        "premise": "A form must highlight invalid fields even when the human explanation changes language.",
+        "hint": "Keep the machine interface independent of prose.",
+        "choices": [
+          "In a sentence consumers split at spaces",
+          "In the translated title after a special prefix",
+          "In a documented extension with typed values"
+        ],
+        "reasons": [
+          "Parsing prose is fragile and discouraged.",
+          "Titles are human summaries and can be localized.",
+          "An extension supplies structured data alongside readable detail."
+        ]
+      },
+      "ja": {
+        "stem": "機械が処理する入力欄の位置をどこへ入れるか",
+        "premise": "説明の言語が変わっても入力フォームで誤りのある欄を強調したい.",
+        "hint": "機械向けの形式を説明文から独立させる.",
+        "choices": [
+          "空白で区切って解析する説明文",
+          "翻訳した見出しの特別な接頭辞の後",
+          "型を定めて文書化した拡張項目"
+        ],
+        "reasons": [
+          "説明文に頼る解析は壊れやすく推奨されていない.",
+          "見出しは人向けの要約で翻訳によって変化しうる.",
+          "読みやすい説明とは別に構造化した情報を渡せる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "3, 3.2",
+      "en": {
+        "stem": "Which response design follows the guidance?",
+        "premise": "One request has three validation errors of one type. Another encounters several unrelated problem types.",
+        "hint": "Compare grouping within a type with selection across types.",
+        "choices": [
+          "Always return an array as the top-level problem",
+          "Group like errors and prioritize unrelated ones",
+          "Combine unrelated types into a universal batch by default"
+        ],
+        "reasons": [
+          "The JSON representation defines a problem object.",
+          "An errors extension is possible and relevance guides mixed cases.",
+          "A generic batch maps poorly to HTTP semantics."
+        ]
+      },
+      "ja": {
+        "stem": "指針に沿った応答設計はどれか",
+        "premise": "ある要求では同種の入力違反が三件あり別の要求では無関係の種別が重なった.",
+        "hint": "同じ種別内の集約と異なる種別間の選択を比べる.",
+        "choices": [
+          "常に最上位の問題を配列で返す",
+          "同種は拡張でまとめ異種は重要なものを選ぶ",
+          "異なる種別も原則として汎用の一括問題にする"
+        ],
+        "reasons": [
+          "JSON 表現の最上位には問題オブジェクトが定義されている.",
+          "同種は拡張で扱え異種なら関連性や緊急性で選ぶのが推奨だ.",
+          "汎用の一括形式は HTTP の意味に対応させにくい."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "3.1.5, 4, 5",
+      "en": {
+        "stem": "Which design helps support without disclosing internals?",
+        "premise": "A service needs a stable error category and a way to identify one incident. Diagnostic records are private.",
+        "hint": "Separate the category from one occurrence.",
+        "choices": [
+          "Put full diagnostic records in detail for every user",
+          "Give each incident a new problem type and no reference",
+          "Use a fixed type and a safe opaque instance URI",
+          "Use the same instance for every unrelated incident"
+        ],
+        "reasons": [
+          "Internal records can expose sensitive implementation data.",
+          "Changing the category defeats stable classification.",
+          "A distinct reference identifies the incident without embedding diagnostics.",
+          "The repeated value cannot identify the particular occurrence."
+        ]
+      },
+      "ja": {
+        "stem": "内部情報を出さずに調査を助ける設計はどれか",
+        "premise": "安定したエラー分類と個別の発生を識別する方法が必要で診断記録は非公開だ.",
+        "hint": "種別と一回の発生を分ける.",
+        "choices": [
+          "全利用者の detail に診断記録をそのまま載せる",
+          "発生のたびに新しい種別を作り参照は付けない",
+          "種別は一定にし内部情報のない instance URI を付ける",
+          "異なる発生でも常に同じ instance を指定する"
+        ],
+        "reasons": [
+          "内部記録には公開できない実装情報が含まれうる.",
+          "発生ごとに種別を変えると分類の安定性が失われる.",
+          "個別の参照を使えば診断情報を埋め込まずに発生を識別できる.",
+          "値を使い回すとどの発生を指すか区別できなくなる."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "3.1.2, 3.2, 5",
+      "en": {
+        "stem": "Which adapter contract meets the requirements?",
+        "premise": "A gateway maps internal errors into Problem Details. Clients need stable fields and local policy forbids sensitive details in responses or logs.",
+        "hint": "Separate the format rules from local disclosure policy.",
+        "choices": [
+          "Always return 200 with the real status only in the body",
+          "Log raw details and redact only the visible response",
+          "Map stable fields and redact before logging or sending",
+          "Ask clients to infer the code from localized detail"
+        ],
+        "reasons": [
+          "A generator must align a supplied status member with the response.",
+          "Local policy covers diagnostic logs as well.",
+          "A defined mapping supports clients and early redaction meets local policy.",
+          "Machine logic should not depend on translated prose."
+        ]
+      },
+      "ja": {
+        "stem": "要件を満たす変換規則はどれか",
+        "premise": "中継者が内部エラーを問題詳細へ変換する. 安定した項目が必要で応答にもログにも機密情報を残せない.",
+        "hint": "形式の規則と運用上の開示方針を分ける.",
+        "choices": [
+          "HTTP は常に 200 にして本来の状態は本文だけに残す",
+          "元の詳細を記録し画面に返す応答だけを伏せる",
+          "項目の対応を定め記録と送信の前に機密情報を除く",
+          "翻訳した detail から利用側にコードを推定させる"
+        ],
+        "reasons": [
+          "生成側が status を付ける場合は実際の応答と一致させる.",
+          "この運用では診断用の記録も秘匿の対象に含まれる.",
+          "対応関係を定めた上で両方の出力前に方針を適用できる.",
+          "機械処理を翻訳された文章の解析に依存させない方がよい."
+        ]
+      }
+    }
+  ]
+}
