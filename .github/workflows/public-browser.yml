@@ -1,0 +1,34 @@
+name: Public browser checks
+on:
+  pull_request:
+    paths:
+      - .github/workflows/public-browser.yml
+      - scripts/browser/**
+      - scripts/quizzes/**
+      - education/**
+      - assets/**
+      - index.html
+      - theory.html
+      - Economy_AI_ERA*.html
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: scripts/browser
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Validate the loopback server
+        run: node --test server.test.cjs
+      - name: Install the browser driver from the lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Exercise page policies, quiz progress and offline navigation
+        run: node check.cjs
