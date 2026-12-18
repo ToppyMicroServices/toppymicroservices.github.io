@@ -1,0 +1,364 @@
+{
+  "rfc": 6973,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "Privacy in protocol design",
+    "description": "Follow identifiers and data through a service to evaluate privacy risks and design choices."
+  },
+  "ja": {
+    "subtitle": "プロトコル設計とプライバシー",
+    "description": "識別子とデータの流れを追いプライバシー上のリスクと設計の選択肢を考えます."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "2, 4",
+      "en": {
+        "stem": "Why should the protocol review examine privacy?",
+        "premise": "A notification service has no name field. It transmits stable device IDs and delivery times to an intermediary.",
+        "hint": "Follow information visible to each party.",
+        "choices": [
+          "Metadata can reveal patterns of personal activity",
+          "Only the display name can identify a user",
+          "Every delivery protocol has the same privacy impact"
+        ],
+        "reasons": [
+          "Repeated identifiers and times can reveal behavior across events.",
+          "Device identifiers can also link activity to an individual.",
+          "The data and parties involved affect the risk."
+        ]
+      },
+      "ja": {
+        "stem": "プロトコルの審査でプライバシーを検討する理由は何か",
+        "premise": "通知サービスに氏名欄はないが固定の端末 ID と配送時刻を中継者に渡す.",
+        "hint": "各参加者が観測できる情報を追う.",
+        "choices": [
+          "付帯情報から個人の活動が分かりうるから",
+          "利用者の識別に使えるのは表示名だけだから",
+          "どの配送方式でも個人への影響が同じだから"
+        ],
+        "reasons": [
+          "繰り返す識別子と時刻から複数の活動の関係が見えうる.",
+          "端末識別子からも個人と活動を結び付けられる場合がある.",
+          "扱う情報と関係者が変われば生じるリスクも異なる."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "5.2.1, 5.2.2",
+      "en": {
+        "stem": "Which risk arises even before a real name is learned?",
+        "premise": "Two services use the same pseudonym for one person and combine their activity records.",
+        "hint": "Distinguish linking events from learning a civil identity.",
+        "choices": [
+          "Misattribution of activity to a different person",
+          "Correlation of behavior across contexts",
+          "Loss of availability for stored activity records"
+        ],
+        "reasons": [
+          "Here the records correctly concern the same person.",
+          "A shared pseudonym can link separate observations.",
+          "The records remain available to both services."
+        ]
+      },
+      "ja": {
+        "stem": "実名が分かる前から生じるリスクはどれか",
+        "premise": "二つのサービスで同じ人に同じ仮名を使い活動記録を合わせる.",
+        "hint": "出来事の結び付けと実名の判明を区別する.",
+        "choices": [
+          "別の人の活動と誤って判断すること",
+          "別の場面にまたがる行動の関連付け",
+          "保存した活動記録を利用できなくなること"
+        ],
+        "reasons": [
+          "この例では同じ人の記録を正しく結び付けている.",
+          "共通の仮名を使えば別々の観測を結び付けられる.",
+          "両サービスで記録を利用できる状態に変化はない."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "c",
+      "section": "6.1, 7.1",
+      "en": {
+        "stem": "Which design minimizes the information collected?",
+        "premise": "A routing service needs a region for one request and has no use for a precise home address.",
+        "hint": "Consider the least precise input that meets the purpose.",
+        "choices": [
+          "Send exact coordinates and remove the name",
+          "Collect the full address and encrypt it at rest",
+          "Send just the region for this request"
+        ],
+        "reasons": [
+          "Precise location exceeds the stated routing need.",
+          "Protecting storage does not reduce the initial collection.",
+          "The purpose can be met without collecting a street address."
+        ]
+      },
+      "ja": {
+        "stem": "収集する情報を最も減らせる設計はどれか",
+        "premise": "経路案内で一回の要求に地域だけが必要で正確な自宅住所は使わない.",
+        "hint": "目的を満たす最小限の細かさを考える.",
+        "choices": [
+          "正確な座標を送り氏名だけを除く",
+          "住所全体を集めて暗号化して保存する",
+          "今回必要な地域だけを送る"
+        ],
+        "reasons": [
+          "正確な位置は今回の案内に必要な細かさを超えている.",
+          "保存を保護しても最初に収集する量は減らない.",
+          "番地を集めなくても必要な処理を実行できる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "5.1.2, 5.2.4, 7.1",
+      "en": {
+        "stem": "Which review directly addresses the new risk?",
+        "premise": "A relay that previously forwarded messages now archives them for a year.",
+        "hint": "Trace the new copy after delivery ends.",
+        "choices": [
+          "Measure latency and compare transmission speeds",
+          "Check only the cipher suite used during delivery",
+          "Assess retention, access and potential disclosure"
+        ],
+        "reasons": [
+          "Speed measurements do not address the retained copy.",
+          "Transport protection cannot govern every later access.",
+          "The archive creates a durable source of personal information."
+        ]
+      },
+      "ja": {
+        "stem": "新しいリスクを直接調べる審査はどれか",
+        "premise": "転送だけを行っていた中継者が一年間メッセージを保管するようになる.",
+        "hint": "配送後に残る新たな複製を追う.",
+        "choices": [
+          "遅延を測り転送速度を比較する",
+          "配送時に使う暗号スイートだけを調べる",
+          "保存期間と閲覧範囲と開示の可能性を調べる"
+        ],
+        "reasons": [
+          "速度を測っても保存した複製のリスクは分からない.",
+          "通信中の保護では保存後の閲覧を全て管理できない.",
+          "長期に残る保管先が新たな個人情報の集積場所になる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "5.1.1, 5.2.1, 6.3",
+      "en": {
+        "stem": "What privacy risk remains for the observer's view?",
+        "premise": "A service encrypts content. An observer can still see packet lengths, timing and communicating endpoints.",
+        "hint": "Identify information outside the protected payload.",
+        "choices": [
+          "Linking communication patterns over time",
+          "Automatic disclosure of every user's legal name",
+          "Direct reading of each encrypted message"
+        ],
+        "reasons": [
+          "Visible metadata can support correlation despite encryption.",
+          "Traffic observations need not identify a legal name.",
+          "The scenario grants no access to the plaintext."
+        ]
+      },
+      "ja": {
+        "stem": "観測者に見える範囲でどんなリスクが残るか",
+        "premise": "内容は暗号化されるが通信相手とパケットの長さや時刻は観測できる.",
+        "hint": "保護した本文の外に残る情報を探す.",
+        "choices": [
+          "時系列で通信の傾向を結び付けること",
+          "全利用者の実名が自動的に分かること",
+          "暗号化した各メッセージの直接の読み取り"
+        ],
+        "reasons": [
+          "内容を暗号化しても見える情報から関連を推定しうる.",
+          "通信の観測から必ず実名まで判明するわけではない.",
+          "この条件で観測者は平文の内容を読めない."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "c",
+      "section": "5.2.3",
+      "en": {
+        "stem": "Which threat best describes the change?",
+        "premise": "A provider collected trip histories for routing and reuses them for advertising without the travelers' consent.",
+        "hint": "Compare the initial and later purposes.",
+        "choices": [
+          "Stored data compromise",
+          "Misattribution",
+          "Secondary use"
+        ],
+        "reasons": [
+          "The provider itself repurposes the records without a stated breach.",
+          "The example gives no indication that records concern the wrong person.",
+          "The provider uses personal data for a different purpose without consent."
+        ]
+      },
+      "ja": {
+        "stem": "この変更を最もよく表す脅威は何か",
+        "premise": "経路案内のため集めた移動履歴を本人の同意なしに広告に使う.",
+        "hint": "最初と後の利用目的を比べる.",
+        "choices": [
+          "保存データの侵害",
+          "誤った帰属",
+          "二次利用"
+        ],
+        "reasons": [
+          "保管先の侵害を仮定せず提供者自身が用途を変えている.",
+          "履歴を別の人のものと誤認したという事情は示されていない.",
+          "本人の同意を得ず収集時と異なる目的に使っている."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "6.2, 7.2",
+      "en": {
+        "stem": "Which feature most directly supports user participation?",
+        "premise": "A calendar can share different details with several recipients. Users want control before disclosure.",
+        "hint": "Check when a user can act and which recipients are covered.",
+        "choices": [
+          "Display the number of recipients after sending",
+          "Let users select fields for each recipient",
+          "Keep all fields selected and hide recipient settings"
+        ],
+        "reasons": [
+          "A later count gives no control before sharing.",
+          "Recipient-specific choice enables control over disclosure.",
+          "Hidden defaults deny the requested choice."
+        ]
+      },
+      "ja": {
+        "stem": "利用者の関与を最も直接に支える機能はどれか",
+        "premise": "予定表の情報を複数の相手に共有でき利用者が開示前に範囲を決めたい.",
+        "hint": "選べる時点と相手の範囲を確認する.",
+        "choices": [
+          "送信後に受信者数を表示する",
+          "受信者ごとに共有する項目を選べるようにする",
+          "全項目を選択したまま宛先の設定を隠す"
+        ],
+        "reasons": [
+          "後から人数が分かっても開示前の選択はできない.",
+          "相手ごとの選択により開示する情報を制御できる.",
+          "設定が見えなければ希望する選択ができない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "7.1, 7.2, 7.4",
+      "en": {
+        "stem": "Which default best fits the privacy review criteria?",
+        "premise": "A service can function with brief local state. Longer identifiable histories are an optional convenience.",
+        "hint": "Compare amount, identifiability and persistence.",
+        "choices": [
+          "Enable permanent account history with an opt-out",
+          "Use brief local state and offer a history choice",
+          "Enable long-term histories with a common pseudonym"
+        ],
+        "reasons": [
+          "The default collects more persistent data than required.",
+          "This limits default collection while keeping a meaningful choice.",
+          "Stable pseudonyms can still link a long sequence of actions."
+        ]
+      },
+      "ja": {
+        "stem": "プライバシー審査の観点に最も合う既定値はどれか",
+        "premise": "短期の手元の状態で機能し個人を識別できる長期履歴は任意の便利機能だ.",
+        "hint": "情報量と識別のしやすさと残る期間を比べる.",
+        "choices": [
+          "恒久的な個人履歴を有効にし後から解除できるようにする",
+          "短期の手元の状態を使い履歴の利用は選択にする",
+          "共通の仮名を使った長期履歴を有効にする"
+        ],
+        "reasons": [
+          "既定の段階で必要以上に長く個人の情報が残る.",
+          "初期の収集を抑えながら利用者の選択肢を残せる.",
+          "同じ仮名でも長い期間にまたがる行動が結び付く."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "4, 7, 7.4",
+      "en": {
+        "stem": "How should the reviewer assess the combined privacy impact?",
+        "premise": "Discovery, authentication and delivery use different protocols. Two phases expose a common identifier.",
+        "hint": "Follow data across boundaries between phases.",
+        "choices": [
+          "Map each phase and then examine links across phases",
+          "Review the final payload without examining discovery",
+          "Check each protocol separately and discard the mapping"
+        ],
+        "reasons": [
+          "A combined view can reveal correlations missed in isolation.",
+          "Earlier phases can expose identifiers independently.",
+          "The shared identifier creates a cross-phase concern."
+        ]
+      },
+      "ja": {
+        "stem": "組み合わせた場合の影響をどう評価するか",
+        "premise": "検索と認証と配送で別のプロトコルを使い二つの段階で共通識別子が見える.",
+        "hint": "各段階をまたぐ情報の流れを追う.",
+        "choices": [
+          "各段階を整理した上で段階間の結び付きを調べる",
+          "検索は調べず最後の配送内容だけを評価する",
+          "個別のプロトコルだけを確認し対応関係を破棄する"
+        ],
+        "reasons": [
+          "個別の検査で見落とす関連付けも全体を通すと分かる.",
+          "前の段階でも独立して識別子が見える場合がある.",
+          "識別子が共通なので段階間の関係も評価する必要がある."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "a",
+      "section": "5.2.3, 6.1, 7.2",
+      "en": {
+        "stem": "Which plan addresses both purposes responsibly?",
+        "premise": "Incident logs record individual actions. A manager proposes using them for productivity rankings without prior consent.",
+        "hint": "Review purpose changes as well as collection and retention.",
+        "choices": [
+          "Limit incident data and evaluate the new use separately",
+          "Keep every detail indefinitely in case rankings are useful",
+          "Approve rankings automatically because collection was valid"
+        ],
+        "reasons": [
+          "This minimizes retention and exposes the need to address consent.",
+          "Future convenience alone does not justify broad retention.",
+          "The original purpose does not cover unrelated secondary use."
+        ]
+      },
+      "ja": {
+        "stem": "両方の目的を考慮した方針はどれか",
+        "premise": "障害調査の記録に個人の操作が残り管理者が本人の同意なしに生産性の順位付けにも使う案を出した.",
+        "hint": "収集と保存に加えて目的の変更を検討する.",
+        "choices": [
+          "調査記録を必要な範囲に絞り新たな用途は別途審査する",
+          "順位付けに備え全ての詳細を期限なしで保存する",
+          "収集時に正当なら順位付けも自動的に認める"
+        ],
+        "reasons": [
+          "保存を抑え新しい目的での同意を検討できる.",
+          "将来便利というだけでは広い範囲の長期保存を正当化できない.",
+          "当初の目的から別の二次利用の許可は導けない."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "rfc": 9711,
+  "progress_version": 4,
+  "en": {
+    "subtitle": "Entity Attestation Token",
+    "description": "Evaluate claims for a particular entity, transaction and relying service."
+  },
+  "ja": {
+    "subtitle": "エンティティ証明トークン",
+    "description": "どの対象, 取引, サービスに関する証明かを確認します."
+  },
+  "questions": [
+    {
+      "level": "L2",
+      "answer": "d",
+      "section": "1.1, 1.2, 6",
+      "en": {
+        "stem": "What should the EAT profile describe as the entity?",
+        "premise": "A cloud operator wants to attest specifically to the software state of one isolated execution environment.",
+        "hint": "Locate the target of the claims.",
+        "choices": [
+          "The company that rents the computing service",
+          "The service that will use the appraisal result",
+          "The organization that signs the verification result",
+          "The isolated environment under assessment"
+        ],
+        "reasons": [
+          "A customer identity does not identify the measured environment.",
+          "That service plays the relying role here.",
+          "The party issuing an assessment can differ from its target.",
+          "An entity is the target environment about which claims are made."
+        ]
+      },
+      "ja": {
+        "stem": "EAT のプロファイルで対象とするエンティティはどれか",
+        "premise": "クラウド運営者が一つの隔離実行環境に限りソフトウェアの状態を証明したい.",
+        "hint": "主張がどこについてのものかを特定する.",
+        "choices": [
+          "計算サービスを契約した会社",
+          "評価結果を受け取って使うサービス",
+          "検証結果に署名する組織",
+          "今回の評価を受ける隔離実行環境"
+        ],
+        "reasons": [
+          "契約者の身元だけでは測定した環境を特定できない.",
+          "そのサービスはここでは結果に依拠する側だ.",
+          "結果の発行者とその評価対象は異なる場合がある.",
+          "エンティティは主張の対象となる環境を指す."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "1.3, 2",
+      "en": {
+        "stem": "Which role decides whether to release the file?",
+        "premise": "A Verifier produces an assessment from Evidence. A file service receives the result and owns the download policy.",
+        "hint": "Separate evaluation of Evidence from the final use of the result.",
+        "choices": [
+          "The device producing the original Evidence",
+          "The file service as Relying Party",
+          "The Verifier solely because it signs the result",
+          "The issuer of the device manufacturer's certificate"
+        ],
+        "reasons": [
+          "Providing claims gives the device no control over release.",
+          "The service applies its own policy to the result.",
+          "Appraising Evidence does not confer the service's authority.",
+          "Certificate issuance is a different trust function."
+        ]
+      },
+      "ja": {
+        "stem": "ファイルを渡すか決める役割はどれか",
+        "premise": "検証者が証拠を評価し結果を送る. ファイルサービスが受け取り配布規則を管理する.",
+        "hint": "証拠の評価と結果に基づく処理を分ける.",
+        "choices": [
+          "当初の証拠を生成した端末",
+          "依拠者としてのファイルサービス",
+          "結果に署名するという理由で検証者",
+          "端末製造元の証明書の発行者"
+        ],
+        "reasons": [
+          "情報の提供だけでファイルの配布権限は得られない.",
+          "結果を受けてサービス自身が配布方針を適用する.",
+          "証拠を評価しても配布方針の決定権までは得ない.",
+          "証明書の発行は個別の配布判断とは別の役割だ."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "4.2.9, 4.2.18",
+      "en": {
+        "stem": "Does this satisfy the module-specific requirement?",
+        "premise": "A policy requires debug to be disabled for a trusted submodule. Only its parent reports dbgstat and no other evidence is available.",
+        "hint": "Check how claims cross submodule boundaries.",
+        "choices": [
+          "Yes, the parent status covers every descendant",
+          "Yes, omission means permanently disabled",
+          "No, this submodule lacks applicable evidence",
+          "No, because EAT forbids a parent debug claim"
+        ],
+        "reasons": [
+          "There is no automatic inheritance from the parent.",
+          "Omission leaves the status unreported.",
+          "The stated policy needs a separate claim for this target.",
+          "The parent can report its own state."
+        ]
+      },
+      "ja": {
+        "stem": "このモジュールの条件を満たすか",
+        "premise": "信頼対象の子モジュールでデバッグ無効を要する. 親だけが dbgstat を報告しほかに証拠はない.",
+        "hint": "モジュール間で主張が引き継がれるか確認する.",
+        "choices": [
+          "親の状態が全ての子孫に及ぶので満たす",
+          "省略は恒久的な無効を表すので満たす",
+          "子自身に適用できる情報が足りず満たせない",
+          "親での状態の報告は禁止されるので満たせない"
+        ],
+        "reasons": [
+          "親から子へ主張が自動的に継承されることはない.",
+          "項目がない場合に言えるのは未報告ということだけだ.",
+          "この条件を確かめるには子を対象とする主張が必要だ.",
+          "親が自身の状態を報告することは認められている."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "a",
+      "section": "4.1, 6.3.11",
+      "en": {
+        "stem": "How should the verifier treat this Evidence?",
+        "premise": "A transaction requires its exact eat_nonce. Signature and measurements validate but the received nonce is from an earlier challenge.",
+        "hint": "Check the freshness condition independently.",
+        "choices": [
+          "Reject it for the current transaction",
+          "Accept whenever measurements match the baseline",
+          "Accept if the certificate is still within its lifetime",
+          "Replace the old nonce locally before appraisal"
+        ],
+        "reasons": [
+          "The required link to the current challenge is missing.",
+          "Expected measurements alone cannot demonstrate freshness.",
+          "Certificate validity does not bind this request.",
+          "A verifier cannot alter the protected claims to obtain freshness."
+        ]
+      },
+      "ja": {
+        "stem": "検証者はこの証拠をどう扱うか",
+        "premise": "取引ごとに eat_nonce の一致が必要だ. 署名と測定値は正常だが応答の乱数は前回のものだ.",
+        "hint": "新しさに関する条件を個別に確認する.",
+        "choices": [
+          "今回の取引に使う証拠として拒否する",
+          "測定値が基準どおりなら受け入れる",
+          "証明書の期限内であれば受け入れる",
+          "評価の前に手元で乱数を今回の値に直す"
+        ],
+        "reasons": [
+          "今回の要求に結び付くという必須条件が欠けている.",
+          "測定値が正しくても今回取得したことは示せない.",
+          "証明書の有効期間では今回の要求に結び付かない.",
+          "保護された主張を直して新しさを証明することはできない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "d",
+      "section": "4.2.1, 8.1",
+      "en": {
+        "stem": "Which profile choice reduces correlation across services?",
+        "premise": "Several unrelated services need software posture but no lasting device identifier. The operator proposes a common UEID.",
+        "hint": "Ask what remains stable when other claims change.",
+        "choices": [
+          "Use the same UEID in every service and rotate timestamps",
+          "Send a common UEID over separate encrypted channels",
+          "Encode the same UEID in a different text alphabet",
+          "Omit UEID when the profile does not need it"
+        ],
+        "reasons": [
+          "The stable value still links appearances.",
+          "Each recipient can still read the same identifier.",
+          "Reversible encoding preserves the underlying identifier.",
+          "Omission removes a persistent cross-service link."
+        ]
+      },
+      "ja": {
+        "stem": "サービスをまたぐ関連付けを減らす選択はどれか",
+        "premise": "無関係な複数サービスでソフトウェア状態だけが必要だが共通の UEID を使う案がある.",
+        "hint": "他の値が変わっても同じまま残る情報を探す.",
+        "choices": [
+          "全サービスで同じ UEID を使い時刻だけを変える",
+          "共通の UEID を別々の暗号化経路で送る",
+          "同じ UEID の文字表現だけを変更する",
+          "必要のないプロファイルでは UEID を省く"
+        ],
+        "reasons": [
+          "時刻を変えても同じ識別子で対応付けられる.",
+          "受信者はそれぞれ同じ識別子を読み取れる.",
+          "元に戻せる変換では識別子そのものが残る.",
+          "省略すれば長期に共通する照合の手掛かりを減らせる."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "b",
+      "section": "1.3, 6, 6.3.11, 8",
+      "en": {
+        "stem": "Which handoff meets the backend's stated needs?",
+        "premise": "A backend relies on a gateway's assessment but must know its source, freshness and applicability while limiting disclosed claims.",
+        "hint": "Trace trust from the appraisal result to the requested action.",
+        "choices": [
+          "Forward every claim without identifying the evaluator",
+          "Verify a fresh, minimal scoped result against policy",
+          "Reuse an old signed result for any later operation",
+          "Use a bare pass flag from any reachable gateway"
+        ],
+        "reasons": [
+          "This exposes unnecessary data and leaves provenance unclear.",
+          "A profile can bind a fresh result to its source and intended use.",
+          "Signature validity alone cannot establish current applicability.",
+          "Reachability does not authenticate an appraisal or its scope."
+        ]
+      },
+      "ja": {
+        "stem": "後段の要件を満たす受け渡しはどれか",
+        "premise": "後段は中継者の評価に依拠しつつ開示を絞り出所と新しさと適用範囲を確かめる必要がある.",
+        "hint": "評価結果から個別の処理まで信頼のつながりを追う.",
+        "choices": [
+          "評価者を示さず全ての主張をそのまま転送する",
+          "範囲を示す最小限の新しい結果を認証し方針を確認する",
+          "以前の署名済み結果を全ての後続操作に流用する",
+          "到達できる中継者の合格表示だけを使用する"
+        ],
+        "reasons": [
+          "余分な情報が開示され評価の出所も確認できない.",
+          "新しい結果を出所や用途に結び付け運用側でも判断できる.",
+          "署名が正しくても現在の操作に適用できるとは限らない.",
+          "到達できるだけでは結果の出所や範囲は分からない."
+        ]
+      }
+    }
+  ]
+}

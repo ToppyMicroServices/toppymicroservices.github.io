@@ -1,0 +1,404 @@
+{
+  "rfc": 9728,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "OAuth protected resource metadata",
+    "description": "Check discovery URLs, identifier matches, optional values and issuer trust."
+  },
+  "ja": {
+    "subtitle": "OAuth 保護リソースのメタデータ",
+    "description": "取得先 URL, 識別子の一致, 省略できる値, 発行者の信頼を確認します."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "1, 2",
+      "en": {
+        "stem": "What can this document tell the client?",
+        "premise": "An OAuth client discovers a protected API before requesting access.",
+        "hint": "Distinguish service configuration from an access grant.",
+        "choices": [
+          "The current user's approved set of personal permissions",
+          "The resource ID and advertised OAuth capabilities",
+          "An access token ready to present to the resource",
+          "The client's registered secret for each issuer"
+        ],
+        "reasons": [
+          "Supported capabilities do not establish user grants.",
+          "The resource describes itself and may list authorization servers.",
+          "Metadata retrieval does not issue an access token.",
+          "The resource document supplies no client secrets."
+        ]
+      },
+      "ja": {
+        "stem": "この文書から利用側が得られる情報はどれか",
+        "premise": "OAuth クライアントがアクセスを求める前に保護された API を見つける.",
+        "hint": "サービスの設定情報とアクセス許可を分ける.",
+        "choices": [
+          "現在の利用者に承認された個別の権限一覧",
+          "リソースの識別子と公表された OAuth の機能",
+          "そのままリソースに提示できるアクセストークン",
+          "発行者ごとに登録されたクライアントの秘密値"
+        ],
+        "reasons": [
+          "対応する機能から個人への許可までは分からない.",
+          "リソース自身の情報に加え認可サーバーを示すこともできる.",
+          "設定情報を取得してもトークンは発行されない.",
+          "この文書はクライアントの秘密値を配布しない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a,d",
+      "section": "2",
+      "en": {
+        "stem": "Which statements describe a valid publication?",
+        "premise": "A resource works with an open-ended set of authorization servers and cannot list them all.",
+        "hint": "Check the presence requirements for each parameter.",
+        "choices": [
+          "The resource identifier is required",
+          "The server list must be complete whenever present",
+          "A public key set URL is always mandatory",
+          "The authorization server list may be omitted"
+        ],
+        "reasons": [
+          "The document must identify its protected resource.",
+          "A publisher may advertise a subset.",
+          "The jwks_uri parameter is optional.",
+          "A set that cannot be enumerated need not be listed."
+        ]
+      },
+      "ja": {
+        "stem": "妥当な公開内容について正しい記述はどれか",
+        "premise": "利用可能な認可サーバーの数が固定されず全てを列挙できない.",
+        "hint": "パラメーターごとに必須か任意かを確認する.",
+        "choices": [
+          "resource による対象の識別は必須だ",
+          "サーバー一覧は載せるなら必ず完全でなければならない",
+          "公開鍵の集合の URL は常に必須だ",
+          "authorization_servers の一覧は省略できる"
+        ],
+        "reasons": [
+          "どの保護リソースの文書かを明示する必要がある.",
+          "対応する相手の一部だけを公表することも認められる.",
+          "鍵の集合を示す jwks_uri は任意の項目だ.",
+          "列挙できない場合にはこの一覧を載せなくてよい."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "3, 3.1",
+      "en": {
+        "stem": "Which request path follows the default discovery rule?",
+        "premise": "The protected resource identifier is https://api.example/a2a and discovery uses the standard suffix.",
+        "hint": "Locate the insertion point relative to the authority.",
+        "choices": [
+          "/a2a/.well-known/oauth-protected-resource",
+          "/.well-known/oauth-authorization-server/a2a",
+          "/.well-known/oauth-protected-resource/a2a",
+          "/.well-known/oauth-protected-resource"
+        ],
+        "reasons": [
+          "The well-known portion precedes the resource path.",
+          "This suffix describes an authorization server.",
+          "The suffix follows the authority and preserves the path.",
+          "Dropping the path changes the identified resource."
+        ]
+      },
+      "ja": {
+        "stem": "既定の取得規則に従う要求パスはどれか",
+        "premise": "保護リソースが https://api.example/a2a で標準の接尾部を使って取得する.",
+        "hint": "ホストなどを表す部分のどこに追加するか考える.",
+        "choices": [
+          "/a2a/.well-known/oauth-protected-resource",
+          "/.well-known/oauth-authorization-server/a2a",
+          "/.well-known/oauth-protected-resource/a2a",
+          "/.well-known/oauth-protected-resource"
+        ],
+        "reasons": [
+          "既知の取得用の部分は元のパスよりも前に置く.",
+          "この接尾部は認可サーバーの情報を取得するためのものだ.",
+          "ホストの後に規定の部分を挿入して元のパスを残す.",
+          "元のパスを省くと識別するリソースが変わる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "3.3, 6",
+      "en": {
+        "stem": "What must the client do with the response data?",
+        "premise": "Discovery starts from https://api.example/a but the returned resource is https://api.example/b.",
+        "hint": "Compare the complete identifiers.",
+        "choices": [
+          "Discard the mismatched metadata",
+          "Accept because the origin is unchanged",
+          "Use only the authorization server list",
+          "Change the expected value to the returned one"
+        ],
+        "reasons": [
+          "A different identifier makes the response unusable.",
+          "The path is part of the identifier.",
+          "The rule excludes data from the entire response.",
+          "That removes the independent comparison."
+        ]
+      },
+      "ja": {
+        "stem": "取得した情報をどう扱う必要があるか",
+        "premise": "https://api.example/a から取得した文書の resource が https://api.example/b を示している.",
+        "hint": "識別子を全体で比べる.",
+        "choices": [
+          "一致しないメタデータは使用しない",
+          "配信元が同じなので受理する",
+          "認可サーバーの一覧だけを使用する",
+          "期待する値を返された値に変更する"
+        ],
+        "reasons": [
+          "識別子が異なる場合に応答の情報を使うことは禁止される.",
+          "パスも識別子の一部なのでホストだけでは足りない.",
+          "使用禁止の範囲は応答の情報全体に及ぶ.",
+          "期待値を置き換えると独立した照合ができない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "d",
+      "section": "5, 5.1",
+      "en": {
+        "stem": "What does the resource_metadata parameter identify?",
+        "premise": "An HTTP 401 response carries a Bearer challenge with this parameter.",
+        "hint": "Distinguish the discovery location from OAuth flow endpoints.",
+        "choices": [
+          "The endpoint that exchanges authorization codes",
+          "The callback registered by the requesting client",
+          "A public key for verifying all access tokens",
+          "A URL for the protected resource's metadata"
+        ],
+        "reasons": [
+          "The token endpoint belongs to the authorization server.",
+          "A client redirect has another role in the flow.",
+          "The parameter carries a URL and no key material.",
+          "The challenge directs the client to the metadata document."
+        ]
+      },
+      "ja": {
+        "stem": "resource_metadata が指すものはどれか",
+        "premise": "HTTP の 401 応答の Bearer チャレンジにこの項目がある.",
+        "hint": "設定の取得先と認可処理の各接続先を分ける.",
+        "choices": [
+          "認可コードを交換する接続先",
+          "要求元のクライアントが登録した戻り先",
+          "全アクセストークンを検証する公開鍵",
+          "保護リソースの情報を取得する URL"
+        ],
+        "reasons": [
+          "トークンの発行先は認可サーバーが扱う別の情報だ.",
+          "端末への戻り先は認可の流れで異なる役割を持つ.",
+          "この項目で受け取るのは URL で鍵そのものではない.",
+          "チャレンジから対象の設定文書を取得する場所が分かる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b,c",
+      "section": "2",
+      "en": {
+        "stem": "Which conclusions are justified by these omissions?",
+        "premise": "A document omits bearer_methods_supported and dpop_bound_access_tokens_required.",
+        "hint": "Check the defaults separately for each parameter.",
+        "choices": [
+          "Bearer use is explicitly unsupported",
+          "No default bearer presentation method is implied",
+          "The DPoP requirement defaults to false",
+          "Every request must carry a DPoP-bound token"
+        ],
+        "reasons": [
+          "An empty array can express this but omission does not.",
+          "The omission conveys no default or exclusion.",
+          "This Boolean has a defined fallback value.",
+          "Omission makes no such universal requirement."
+        ]
+      },
+      "ja": {
+        "stem": "省略から判断できることはどれか",
+        "premise": "文書に bearer_methods_supported も dpop_bound_access_tokens_required もない.",
+        "hint": "省略時の意味を各項目で個別に確認する.",
+        "choices": [
+          "Bearer は非対応と明示された",
+          "Bearer の提示方法の既定値は決まらない",
+          "DPoP 必須の指定は既定で false になる",
+          "全ての要求で DPoP 対応トークンが必須だ"
+        ],
+        "reasons": [
+          "非対応は空配列で示せるが省略だけでは決まらない.",
+          "省略からは既定の方式も非対応も導けない.",
+          "この真偽値には省略したときの値が規定されている.",
+          "省略しただけで常に必須とは判断できない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "a",
+      "section": "7.6, 7.7",
+      "en": {
+        "stem": "Which rule should govern the next metadata fetch?",
+        "premise": "A server-side client finds an unfamiliar issuer in a validated resource document.",
+        "hint": "Separate the resource match from permission to contact a destination.",
+        "choices": [
+          "Apply destination controls before fetching",
+          "Treat every listed URL as locally authorized",
+          "Apply the network policy only after receiving data",
+          "Use the issuer string as an access token"
+        ],
+        "reasons": [
+          "The RFC recommends precautions for issuer-directed requests.",
+          "A resource identifier match cannot grant network permission.",
+          "Post-fetch checks come too late to constrain a connection.",
+          "An identifier conveys no resource access grant."
+        ]
+      },
+      "ja": {
+        "stem": "次の設定情報を取得する際に適切な規則はどれか",
+        "premise": "サーバー側のクライアントが照合済みのリソース文書で未知の発行者を見つけた.",
+        "hint": "対象の一致確認と通信先の許可を分ける.",
+        "choices": [
+          "取得の前に通信先の制限を適用する",
+          "記載された全 URL を運用上の許可済みとする",
+          "情報を受け取った後にだけ通信方針を適用する",
+          "発行者の文字列をアクセストークンとして使う"
+        ],
+        "reasons": [
+          "発行者の情報に基づく通信にも事前の対策が推奨される.",
+          "対象の識別子が合っても通信先の許可は与えられない.",
+          "取得後の確認では接続そのものを制限できない.",
+          "識別子だけでリソース利用の権限は得られない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "4, 7.6",
+      "en": {
+        "stem": "What further check is appropriate?",
+        "premise": "A resource lists an authorization server. Both sides publish enumerable lists of their permitted counterparts.",
+        "hint": "Consider the association in both directions.",
+        "choices": [
+          "Assume the first listing grants all client permissions",
+          "Require the two services to use the same hostname",
+          "Cross-check the resource and authorization server lists",
+          "Replace the original resource with the issuer URI"
+        ],
+        "reasons": [
+          "Advertising a relationship does not grant scopes.",
+          "Separate hosts can be legitimate counterparts.",
+          "Mutual listing helps check the proposed association.",
+          "The issuer identifies a different role."
+        ]
+      },
+      "ja": {
+        "stem": "さらに行うべき確認はどれか",
+        "premise": "対象が認可サーバーを示し両側で利用可能な相手を列挙している.",
+        "hint": "両方向の対応を確かめる.",
+        "choices": [
+          "最初の一覧で端末への全権限が与えられたとみなす",
+          "二つのサービスに同じホスト名を要求する",
+          "リソース側と認可サーバー側の一覧を突き合わせる",
+          "元の対象を発行者の URI に置き換える"
+        ],
+        "reasons": [
+          "相手の掲載は利用範囲を許可する手続きではない.",
+          "別のホストでも適切な相手として対応しうる.",
+          "双方の記載から想定された組み合わせか確認できる.",
+          "発行者の識別子は別の役割を持つ相手を指す."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b,d",
+      "section": "2.2, 3.3",
+      "en": {
+        "stem": "Which steps apply to signed metadata?",
+        "premise": "A document contains a signed JWT and a conflicting unsigned value for the same parameter.",
+        "hint": "Check who signed before resolving overlapping values.",
+        "choices": [
+          "Trust any key supplied alongside the JWT",
+          "Validate signature and key ownership and assess issuer trust",
+          "Prefer the plain value because TLS protects delivery",
+          "Prefer the trusted signed claim for the shared parameter"
+        ],
+        "reasons": [
+          "A key must belong to the issuer.",
+          "The recipient needs a valid signature from a trusted issuer.",
+          "Transport protection does not change signed precedence.",
+          "The validated signed value takes precedence over its plain counterpart."
+        ]
+      },
+      "ja": {
+        "stem": "署名付きの設定情報で適用する処理はどれか",
+        "premise": "同じ項目について署名済み JWT と署名外の値が異なる.",
+        "hint": "重複項目を決める前に署名者を確認する.",
+        "choices": [
+          "JWT に添えられた鍵なら無条件に信頼する",
+          "署名と鍵の帰属を検証し発行者の信頼を判断する",
+          "TLS で届いたので署名外の値を優先する",
+          "信頼を確認した署名済みの項目を優先する"
+        ],
+        "reasons": [
+          "発行者に属する鍵であることを確かめる必要がある.",
+          "信頼できる発行者による正しい署名か検査する.",
+          "転送を保護しても署名済みの値の優先は変わらない.",
+          "照合した署名済みの値が対応する署名外の値に優先する."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "b",
+      "section": "2, 3.3, 7.6",
+      "en": {
+        "stem": "Which gateway policy preserves separate access checks?",
+        "premise": "An API publishes metadata. Its own profile also requires audience and proof validation and backend authorization.",
+        "hint": "Separate discovery from transaction enforcement.",
+        "choices": [
+          "Treat discovery success as the backend's grant",
+          "Validate metadata and enforce each local access rule",
+          "Skip proof validation when the resource URI matches",
+          "Trust the backend decision based on the issuer name alone"
+        ],
+        "reasons": [
+          "Discovery identifies the resource without approving a request.",
+          "The profile still requires token, proof and authorization checks.",
+          "The metadata match cannot authenticate the presenter.",
+          "The issuer name cannot bind a decision to this operation."
+        ]
+      },
+      "ja": {
+        "stem": "どの中継方針なら別々の利用条件を守れるか",
+        "premise": "API は設定を公開し独自の方針で宛先と証明の検証と後段での認可も求める.",
+        "hint": "設定の発見と取引ごとの検査を区別する.",
+        "choices": [
+          "設定の取得成功を後段の利用許可とする",
+          "設定の確認後に各利用条件を別途適用する",
+          "対象 URI が合えば証明の確認を省く",
+          "発行者の名前だけで後段の判断を信頼する"
+        ],
+        "reasons": [
+          "対象を把握しても個別の要求は承認されていない.",
+          "運用で求めたトークンと証明と認可の検査は残る.",
+          "設定の一致では実際の提示者を認証できない.",
+          "発行者名だけでは判断とこの操作を結び付けられない."
+        ]
+      }
+    }
+  ]
+}

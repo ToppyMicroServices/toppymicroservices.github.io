@@ -1,0 +1,248 @@
+{
+  "rfc": 9651,
+  "progress_version": 4,
+  "en": {
+    "subtitle": "Structured Fields for HTTP",
+    "description": "Review a field definition, parse failures and compatibility with existing readers."
+  },
+  "ja": {
+    "subtitle": "HTTP の構造化フィールド",
+    "description": "欄の仕様, 解析失敗時の扱い, 既存の読み手との互換性を確認します."
+  },
+  "questions": [
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "1, 2",
+      "en": {
+        "stem": "May a library silently change its parser for this field?",
+        "premise": "A legacy response field resembles a Dictionary but its definition supplies an independent grammar.",
+        "hint": "Identify who chooses the syntax for a field.",
+        "choices": [
+          "No, the field definition must adopt Structured Fields",
+          "Yes, any comma-separated value implicitly opts in",
+          "Yes, if one example parses with both grammars",
+          "No, an existing field can never adopt another syntax"
+        ],
+        "reasons": [
+          "An apparent resemblance does not change the agreed grammar.",
+          "Commas alone do not specify parsing rules.",
+          "Other valid legacy values might parse differently.",
+          "The issue is explicit specification and compatibility."
+        ]
+      },
+      "ja": {
+        "stem": "ライブラリがこの欄の解析方法を黙って変更してよいか",
+        "premise": "従来の応答欄は辞書に似ているが仕様に独自の文法がある.",
+        "hint": "欄の構文を誰が定めるか確認する.",
+        "choices": [
+          "欄の仕様が構造化フィールドの採用を明示する必要がある",
+          "コンマ区切りなら自動的に採用したことになる",
+          "一つの例が両方の文法で読めれば変更してよい",
+          "既存の欄は将来も別の構文を一切採用できない"
+        ],
+        "reasons": [
+          "見た目が似ていても合意された文法は変わらない.",
+          "区切り文字が同じだけでは解析の規則は決まらない.",
+          "別の有効な旧形式の値では解釈が異なる可能性がある.",
+          "採用の明示と互換性が問題で恒久的な禁止ではない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "d",
+      "section": "2, 3.3, 3.3.1",
+      "en": {
+        "stem": "Which definition is sufficiently precise?",
+        "premise": "A new response header reports a retry budget as one integer from zero through ten. The specification references RFC 9651.",
+        "hint": "Check the top-level type and behavior outside the range.",
+        "choices": [
+          "A top-level Integer for retries with no range rule",
+          "A List of retry counts with any number of members",
+          "A trailer Item with a number and no error behavior",
+          "A header Item with an Integer, ignoring values outside 0–10"
+        ],
+        "reasons": [
+          "An Integer is a bare value inside an Item.",
+          "This accepts multiple counts where only one is intended.",
+          "The location and constraint handling are wrong.",
+          "This gives placement, structure and consequences for the stated budget."
+        ]
+      },
+      "ja": {
+        "stem": "どの定義なら必要な内容がそろうか",
+        "premise": "応答ヘッダーで再試行の残数を 0 から 10 の整数一つで表す. 仕様は RFC 9651 を参照する.",
+        "hint": "最上位型と範囲を外れた場合の処理を調べる.",
+        "choices": [
+          "再試行数を最上位の Integer とし範囲は未指定",
+          "任意個の残数を並べた List をヘッダーに載せる",
+          "トレーラーの Item に数値を入れ違反時は未定とする",
+          "ヘッダーの Item に整数を入れ 0〜10 以外は欄を無視する"
+        ],
+        "reasons": [
+          "Integer は Item の中で使う値で最上位型ではない.",
+          "この定義では一つに限るはずの残数を複数許してしまう.",
+          "要求された位置と制約違反の扱いを満たしていない.",
+          "指定された残数の配置と型と範囲違反の扱いがそろう."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "1.1, 2.2, 4.2",
+      "en": {
+        "stem": "What must the generic parser do?",
+        "premise": "A List begins with valid Items and ends with an unterminated quoted String.",
+        "hint": "Distinguish syntax failure from an extra field constraint.",
+        "choices": [
+          "Keep the complete prefix and discard only the tail",
+          "Fail parsing and ignore the whole field",
+          "Append a closing quote and use the result",
+          "Allow the field definition to waive syntax errors"
+        ],
+        "reasons": [
+          "Returning a partial list changes the specified handling.",
+          "A generic parse failure invalidates the entire field.",
+          "Automatic repair can cause inconsistent interpretations.",
+          "Definitions cannot override generic parsing failure."
+        ]
+      },
+      "ja": {
+        "stem": "汎用の解析器はどう処理するか",
+        "premise": "List が正常な項目で始まり閉じられていない引用文字列で終わる.",
+        "hint": "構文エラーと欄独自の追加制約を分ける.",
+        "choices": [
+          "先頭の正常な部分を残し末尾だけを捨てる",
+          "解析を失敗とし欄全体を無視する",
+          "末尾に引用符を補って結果を使う",
+          "欄の定義により構文エラーを無視して復元する"
+        ],
+        "reasons": [
+          "途中までの一覧を返す処理は規定の扱いと異なる.",
+          "汎用の構文解析の失敗は欄全体に及ぶ規則だ.",
+          "自動修復すると実装ごとに解釈が分かれるおそれがある.",
+          "個別の定義では汎用の解析失敗の規則を上書きできない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "2.3, 3.2",
+      "en": {
+        "stem": "How does the older reader preserve compatibility?",
+        "premise": "A Dictionary specification explicitly says to ignore unknown keys. A future sender adds a well-formed key beside known values.",
+        "hint": "Check the field's own extension rule.",
+        "choices": [
+          "Reject the message because the key is unfamiliar",
+          "Reinterpret the new value as a known parameter",
+          "Process known members and skip the new key",
+          "Drop all known members but keep the new key"
+        ],
+        "reasons": [
+          "This contradicts the stated compatibility rule.",
+          "A new member has no implied mapping to existing parameters.",
+          "This is the forward-compatible behavior chosen for this field.",
+          "That reverses the definition's treatment of unknown keys."
+        ]
+      },
+      "ja": {
+        "stem": "旧版の読み手はどうすれば互換性を保てるか",
+        "premise": "辞書の仕様では未知のキーを無視すると明記する. 新版が既知の値に加え文法的に正しい新たなキーを送った.",
+        "hint": "この欄の拡張についての規則を読む.",
+        "choices": [
+          "キーが未知なのでメッセージ全体を拒否する",
+          "新しい値を既知のパラメーターとして読み替える",
+          "既知の項目を処理し新しいキーは読み飛ばす",
+          "既知の項目を全て捨て新しいキーだけを残す"
+        ],
+        "reasons": [
+          "この欄が指定した互換性のための規則に反する.",
+          "新たな項目と既存のパラメーターに暗黙の対応はない.",
+          "この欄の仕様が選んだ将来の拡張に対応する方法だ.",
+          "仕様が定める未知の項目の扱いとは逆の処理になる."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "a",
+      "section": "2.4, 3.3.7",
+      "en": {
+        "stem": "Can the extension use the new type without revising the base definition?",
+        "premise": "A field cites RFC 8941. Its proposed extension carries a Date introduced by RFC 9651.",
+        "hint": "Find which version controls the permitted data types.",
+        "choices": [
+          "No, update the referenced syntax and plan compatibility",
+          "Yes, new types apply to all published definitions",
+          "Yes, a new key hides its value from old parsers",
+          "No, Date is restricted to top-level HTTP fields"
+        ],
+        "reasons": [
+          "Extensions are limited to types in the referenced RFC.",
+          "An existing reference does not follow later versions implicitly.",
+          "The receiver must parse the value before ignoring a key.",
+          "The issue is version compatibility and not field placement."
+        ]
+      },
+      "ja": {
+        "stem": "基本定義を変更せず拡張で新しい型を使えるか",
+        "premise": "RFC 8941 を参照する欄に RFC 9651 で追加された Date を使う拡張案がある.",
+        "hint": "使えるデータ型を決める参照先を確認する.",
+        "choices": [
+          "構文の参照先を改訂し互換性を検討する必要がある",
+          "公開済みの全定義に新しい型も自動で適用される",
+          "新しいキーなら旧解析器に値が見えないため使える",
+          "Date は HTTP 欄の最上位専用なので使えない"
+        ],
+        "reasons": [
+          "拡張にも参照先の RFC で使える型という制限が及ぶ.",
+          "既存の参照先が暗黙のうちに新版に移ることはない.",
+          "未知のキーを無視する前に値の構文を解析する必要がある.",
+          "問題は型をどこに置くかでなく参照版の互換性にある."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "d",
+      "section": "2.2, 3.3",
+      "en": {
+        "stem": "Which behavior preserves both the general and local rules?",
+        "premise": "A field is an Item whose value must be an Integer. Its definition explicitly maps a well-formed String to an unavailable result.",
+        "hint": "Determine whether the generic parse succeeded.",
+        "choices": [
+          "Treat a malformed field as an unavailable String",
+          "Convert all numeric-looking Strings into Integers",
+          "Ignore the explicit rule for every well-formed String",
+          "Apply the local rule after successful Item parsing"
+        ],
+        "reasons": [
+          "Generic parsing failures must discard the entire field.",
+          "The local rule defines no such conversion.",
+          "Field definitions can specify handling for extra constraints.",
+          "A type constraint can be checked after parsing succeeds."
+        ]
+      },
+      "ja": {
+        "stem": "汎用の規則と個別の規則を両立する処理はどれか",
+        "premise": "Item に整数を求める欄で構文上正常な文字列なら利用不可とする規則を明記している.",
+        "hint": "構文の解析自体が成功したか確かめる.",
+        "choices": [
+          "構文の壊れた欄も利用不可の文字列として扱う",
+          "数に見える文字列は全て整数に変換して使う",
+          "正常な文字列でも個別の規則を全て無視する",
+          "Item を正常に解析できた場合に個別の規則を使う"
+        ],
+        "reasons": [
+          "汎用の構文解析に失敗すれば欄全体を無視する必要がある.",
+          "この欄の規則には数値への変換が定められていない.",
+          "欄固有の制約への違反には独自の扱いを指定できる.",
+          "値の型についての追加制約は構文の解析後に判定できる."
+        ]
+      }
+    }
+  ]
+}
