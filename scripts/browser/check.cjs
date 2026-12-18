@@ -21,9 +21,15 @@ const quizzes = readdirSync(root + "/education")
 for (const path of drills.keys()) assert.ok(quizzes.includes(path), path);
 
 const hash = text => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";
-// Exact MJX-SVG-styles output from the bundled MathJax 3.2.2 on theory.html.
-// Check it after typesetting too. Never derive a new exception from runtime CSS.
-const mathStyle = "'sha256-h5LOiLhk6wiJrGsG5ItM0KimwzWQH/yAcmoJDJL//bY='";
+// Per-page trial only. The bundled MathJax 3.2.2 inserts SVG rules and
+// three context-menu stylesheets, even with the menu render action disabled.
+// A dependency change requires reviewing the emitted CSS again.
+const mathStyles = [
+  "'sha256-h5LOiLhk6wiJrGsG5ItM0KimwzWQH/yAcmoJDJL//bY='", // MJX-SVG-styles
+  "'sha256-JLEjeN9e5dGsz5475WyRaoA4eQOdNPxDIeUhclnJDCE='", // .CtxtMenu_InfoClose
+  "'sha256-mQyxHEuwZJqpxCw3SLmc4YOySNKXunyu2Oiz1r3/wAE='", // .CtxtMenu_MenuClose
+  "'sha256-OCf+kv5Asiwp++8PIevKBYSgnNLNUZvxAp4a7wMLuKA='", // .CtxtMenu_Menu
+];
 
 async function candidates(page) {
   const policies = new Map();
@@ -45,7 +51,7 @@ async function candidates(page) {
     }, readFileSync(root + path, "utf8"));
     assert.equal(blocks.attributes, 0, "Inline style attribute in " + path);
     const styles = blocks.styles.map(hash);
-    if (path === "/theory.html") styles.push(mathStyle);
+    if (path === "/theory.html") styles.push(...mathStyles);
     policies.set(path, policy({scripts:blocks.scripts.map(hash), styles, analytics:blocks.analytics}));
   }
   return policies;
@@ -198,8 +204,12 @@ async function check(browser) {
         assert.ok(math > 0);
         assert.equal(await page.locator('mjx-merror,[data-mjx-error],[data-mml-node="merror"]').count(), 0);
         console.log(math, "MathJax containers, no math errors");
-        const css = await page.locator("style#MJX-SVG-styles").textContent();
-        assert.equal(hash(css), mathStyle, "Review the bundled MathJax SVG stylesheet");
+        const css = await page.locator("style").evaluateAll(nodes => nodes
+          .filter(n => n.id === "MJX-SVG-styles" || n.textContent.startsWith(".CtxtMenu_"))
+          .map(n => n.textContent));
+        assert.deepEqual(css.map(hash).sort(), [...mathStyles].sort(),
+          "Review the bundled MathJax stylesheets");
+        console.log(css.length, "MathJax stylesheet hashes verified");
       }
     }
     console.log(policies.size, "pages without static style attributes,", quizzes.length - drills.size, "legacy drills checked");
