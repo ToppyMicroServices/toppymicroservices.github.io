@@ -1,0 +1,248 @@
+{
+  "rfc": 9325,
+  "progress_version": 4,
+  "en": {
+    "subtitle": "TLS deployment guidance",
+    "description": "Apply RFC 9325 to version selection, strict transport, resumption and early data."
+  },
+  "ja": {
+    "subtitle": "TLS の導入指針",
+    "description": "RFC 9325 に沿って版の選択, 暗号化の徹底, 接続再開と早期データを考えます."
+  },
+  "questions": [
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "3.1.1",
+      "en": {
+        "stem": "Which version policy follows this guidance?",
+        "premise": "A new application protocol needs broad interoperability and uses ordinary TLS for channel encryption without changing its handshake or record layer.",
+        "hint": "Check the rule for protocols that reuse TLS unchanged.",
+        "choices": [
+          "Support 1.1 and 1.2 with a preference for 1.2",
+          "Support 1.2 and 1.3 with a preference for 1.2",
+          "Integrate 1.2 and 1.3 and prefer 1.3",
+          "Require 1.3 because the application is new"
+        ],
+        "reasons": [
+          "TLS 1.1 must not be negotiated.",
+          "Support for 1.3 entails preferring it.",
+          "This profile integrates both versions and prefers the newer.",
+          "Neither a TLS modification nor a limited interoperability scope applies."
+        ]
+      },
+      "ja": {
+        "stem": "この指針に沿う版の方針はどれか",
+        "premise": "広い相互運用性を必要とする新規プロトコルが交渉やレコード層を変更せず通常の TLS で通信路を暗号化する.",
+        "hint": "TLS を変更せず組み込む場合の規則を確認する.",
+        "choices": [
+          "1.1 と 1.2 を使い 1.2 を優先する",
+          "1.2 と 1.3 を使い 1.2 を優先する",
+          "1.2 と 1.3 に対応し 1.3 を優先する",
+          "新規なので必ず 1.3 だけに限定する"
+        ],
+        "reasons": [
+          "TLS 1.1 を交渉してはならないため条件に反する.",
+          "1.3 を実装した場合にはそちらの優先が必要だ.",
+          "両方に対応して新しい方を優先する条件に合う.",
+          "TLS 自体の変更も相互運用範囲を絞る例外もこの場合は当てはまらない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "3.2",
+      "en": {
+        "stem": "What must the implementation and administrator do?",
+        "premise": "A legacy protocol offers only a dynamic TLS upgrade. Negotiation can fail.",
+        "hint": "Check who provides the policy and who activates it.",
+        "choices": [
+          "Provide and enable a ban on plaintext fallback",
+          "Provide a strict option but leave it disabled",
+          "Continue in plaintext after displaying a warning",
+          "Require TLS only when a password is transmitted"
+        ],
+        "reasons": [
+          "Both providing and using strict local policy are required.",
+          "An unused option leaves the deployment obligation unmet.",
+          "A warning still permits unprotected communication.",
+          "The policy concerns the channel beyond just passwords."
+        ]
+      },
+      "ja": {
+        "stem": "実装側と管理者に必要な措置はどれか",
+        "premise": "従来のプロトコルは通信中に TLS へ移行する方式だけに対応し交渉が失敗する場合がある.",
+        "hint": "方針を用意する側と有効にする側を確認する.",
+        "choices": [
+          "平文への移行を禁止する設定を用意し有効にする",
+          "厳格な設定を用意し無効のまま残す",
+          "警告を表示してから平文で継続する",
+          "パスワードを送るときだけ TLS を必須にする"
+        ],
+        "reasons": [
+          "厳格な設定の提供と管理者による使用の両方が必要だ.",
+          "設定を使わなければ管理者の要件が満たされない.",
+          "警告だけでは保護されない通信が許されてしまう.",
+          "制限の対象はパスワードの送信時だけではない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "d",
+      "section": "3.4, 7.3",
+      "en": {
+        "stem": "Which plan satisfies the ticket rules?",
+        "premise": "A service uses stateless resumption and already encrypts and authenticates tickets with a sufficiently strong cipher.",
+        "hint": "Check key retirement as well as ticket expiry.",
+        "choices": [
+          "Rotate keys weekly and retain old keys indefinitely",
+          "Use short tickets and keep one permanent encryption key",
+          "Rotate and destroy keys but give tickets no expiry",
+          "Rotate keys, retire them on expiry and limit tickets"
+        ],
+        "reasons": [
+          "Retired keys must be destroyed when validity ends.",
+          "Short ticket life cannot replace regular key changes.",
+          "Ticket validity also needs a reasonable limit.",
+          "These controls bound both lifetimes without imposing one fixed interval."
+        ]
+      },
+      "ja": {
+        "stem": "チケットの規則に合う運用案はどれか",
+        "premise": "十分強い暗号でチケットを暗号化し認証して状態を保存せず接続を再開する.",
+        "hint": "チケットの期限に加え鍵の廃棄時期を確認する.",
+        "choices": [
+          "毎週鍵を交換して古い鍵を永久に保管する",
+          "短期チケットを使い暗号鍵は一つに固定する",
+          "鍵を交換し廃棄するがチケットは無期限にする",
+          "定期交換と期限時の鍵廃棄を行いチケットにも期限を設ける"
+        ],
+        "reasons": [
+          "有効期間の終了時には古い鍵を廃棄する必要がある.",
+          "短いチケット期限では定期的な鍵交換を代替できない.",
+          "チケット自体の有効期間にも妥当な制限が必要だ.",
+          "両方の期間を制限でき特定の日数を一律に課す必要はない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "3.10",
+      "en": {
+        "stem": "May the service start sending early data now?",
+        "premise": "Engineers believe a query tolerates repetition. The application protocol says nothing about 0-RTT.",
+        "hint": "Look for a protocol-level statement of safe use.",
+        "choices": [
+          "Yes, because the query seems read-only",
+          "No, first specify when use is safe",
+          "Yes, once a session ticket is available",
+          "No, only an IETF standard can permit use"
+        ],
+        "reasons": [
+          "An informal assessment cannot replace an explicit specification.",
+          "Applications must avoid 0-RTT until such rules exist.",
+          "A ticket enables resumption without defining application effects.",
+          "A documented nonstandard protocol can also specify the rules."
+        ]
+      },
+      "ja": {
+        "stem": "この時点で早期データの送信を始めてよいか",
+        "premise": "問い合わせは反復可能と考えているがアプリケーション仕様に 0-RTT の記載がない.",
+        "hint": "プロトコルで安全な利用条件が明文化されているか確認する.",
+        "choices": [
+          "読み取り専用に見えるので使える",
+          "安全に使える条件を先に規定する",
+          "接続再開用チケットがあれば使える",
+          "IETF の標準が出るまで使えない"
+        ],
+        "reasons": [
+          "担当者の推測だけでは明示的な仕様の代わりにならない.",
+          "利用条件を明記した仕様がないうちは使用を避ける必要がある.",
+          "チケットは再開用で処理の効果までは定義しない.",
+          "標準外のプロトコルでも文書で条件を定義できる."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "5, 7.1",
+      "en": {
+        "stem": "What else is needed to rely on the original user identity?",
+        "premise": "A gateway terminates client TLS and opens its own TLS channel to an internal API.",
+        "hint": "Identify the authenticated peer on the second channel.",
+        "choices": [
+          "Use the same cipher suite on both connections",
+          "Increase the lifetime of the gateway certificate",
+          "Specify how the gateway vouches for the user",
+          "Treat the internal TLS peer as the end user"
+        ],
+        "reasons": [
+          "Equal algorithms cannot identify the original client.",
+          "A longer lifetime conveys no user identity.",
+          "The application must define trust across this termination point.",
+          "The direct peer in this case is the gateway."
+        ]
+      },
+      "ja": {
+        "stem": "元の利用者情報を信頼するためにさらに何が必要か",
+        "premise": "ゲートウェイが利用者の TLS を終端し内部 API へ別の TLS 接続を張る.",
+        "hint": "後段の通信路で認証される相手を特定する.",
+        "choices": [
+          "両方の接続で暗号スイートを同じにする",
+          "ゲートウェイ証明書の有効期間を延ばす",
+          "中継者が利用者情報を保証する規則を定める",
+          "内部 TLS 接続の相手を利用者本人として扱う"
+        ],
+        "reasons": [
+          "暗号方式をそろえても元の利用者を識別できない.",
+          "証明書の期限を延長しても利用者の情報は伝わらない.",
+          "終端をまたぐ信頼関係の定義はアプリ側の設計に属する.",
+          "内部の通信路で直接認証する相手は中継者だ."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "a",
+      "section": "3.4, 7.3",
+      "en": {
+        "stem": "Which choice follows the forward secrecy recommendation?",
+        "premise": "A TLS 1.3 server can resume using a PSK with or without a fresh ephemeral key exchange. The client offered both modes and a suitable share.",
+        "hint": "Look for a fresh contribution in addition to the PSK.",
+        "choices": [
+          "Choose psk_dhe_ke and return a key share",
+          "Choose psk_ke and omit a new share",
+          "Use psk_ke and issue more tickets",
+          "Require 0-RTT instead of a fresh share"
+        ],
+        "reasons": [
+          "This recommended mode adds ephemeral key exchange.",
+          "PSK-only resumption lacks that fresh exchange.",
+          "More tickets do not add a fresh ephemeral exchange.",
+          "Early data does not supply the missing exchange."
+        ]
+      },
+      "ja": {
+        "stem": "前方秘匿性のための推奨に沿う選択はどれか",
+        "premise": "TLS 1.3 再開時に一時鍵交換の有無を選べる. 端末は両方式と利用可能な鍵共有値を提示した.",
+        "hint": "事前共有鍵に加えて新しい寄与があるか確認する.",
+        "choices": [
+          "psk_dhe_ke を選び鍵共有値を返す",
+          "psk_ke を選び新しい鍵共有値を省く",
+          "psk_ke を選びチケットの発行数を増やす",
+          "新しい鍵共有値の代わりに 0-RTT を求める"
+        ],
+        "reasons": [
+          "推奨されるこの方式では一時鍵による交換が加わる.",
+          "事前共有鍵だけの再開では新たな鍵交換がない.",
+          "発行数を増やしても一時鍵交換は加わらない.",
+          "早期データを使っても不足した鍵交換は補えない."
+        ]
+      }
+    }
+  ]
+}

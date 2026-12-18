@@ -1,0 +1,380 @@
+{
+  "rfc": 9261,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "Exported Authenticators in TLS",
+    "description": "Separate proof of a certificate identity from application decisions about that identity."
+  },
+  "ja": {
+    "subtitle": "TLS の Exported Authenticator",
+    "description": "証明書の所持に基づく認証とその結果を使うアプリケーションの判断を区別します."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "1, 5",
+      "en": {
+        "stem": "What can an exported authenticator establish?",
+        "premise": "A server with an established TLS connection wants to demonstrate control of a second certificate identity.",
+        "hint": "Identify the key involved and the connection to which proof is bound.",
+        "choices": [
+          "A new cipher suite for the existing connection",
+          "Possession of the matching key on this connection",
+          "Permission to access every tenant on the service"
+        ],
+        "reasons": [
+          "The mechanism leaves the negotiated cipher suite unchanged.",
+          "The signature and connection inputs bind the proof to this channel.",
+          "Local authorization rules decide access for each identity."
+        ]
+      },
+      "ja": {
+        "stem": "Exported Authenticator で何を示せるか",
+        "premise": "TLS 接続を確立したサーバーが追加の証明書に対応する本人性を示したい.",
+        "hint": "どの鍵を使いどの接続に証明を結び付けるか考える.",
+        "choices": [
+          "既存の接続に新しい暗号スイートを設定したこと",
+          "この接続で対応する秘密鍵を所持していること",
+          "サービスの全組織へのアクセス許可を得たこと"
+        ],
+        "reasons": [
+          "この仕組みで交渉済みの暗号スイートは変わらない.",
+          "署名と接続由来の値により所持の証明がこの通信路に結び付く.",
+          "組織ごとのアクセス可否は運用側の認可規則が決める."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a,c,d",
+      "section": "5, 7.4, 9",
+      "en": {
+        "stem": "Which decisions remain with the application?",
+        "premise": "An API has validated an authenticator and must decide whether to run a tenant's job.",
+        "hint": "Separate protocol verification from the meaning of the result.",
+        "choices": [
+          "Map the identity to a tenant",
+          "Choose whether Finished can be skipped",
+          "Check permission for this specific job",
+          "Track how long the result may be used"
+        ],
+        "reasons": [
+          "The RFC defines no tenant directory.",
+          "Verification requires a matching Finished.",
+          "A certificate alone grants no job privileges.",
+          "TLS provides no timestamp for authenticator creation."
+        ]
+      },
+      "ja": {
+        "stem": "アプリケーション側に残る判断はどれか",
+        "premise": "認証情報の検証を終えた API で特定の組織のジョブを実行するか判断する.",
+        "hint": "プロトコルの検証と結果の意味付けを分ける.",
+        "choices": [
+          "認証した主体を組織に対応付ける",
+          "Finished の検証を省いてよいか決める",
+          "このジョブを実行する権限を調べる",
+          "結果を使ってよい期間を管理する"
+        ],
+        "reasons": [
+          "組織との対応表はこの RFC には定義されない.",
+          "正しい認証には Finished の一致が必要になる.",
+          "証明書だけでは個別の実行権限は与えられない.",
+          "TLS は認証情報を作った時刻を通知しない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a,c,d",
+      "section": "4, 5.2.1",
+      "en": {
+        "stem": "Which rules apply to certificate_request_context?",
+        "premise": "A requester issues several authenticator requests on one connection and receives nonempty replies.",
+        "hint": "Distinguish a requirement from a recommendation.",
+        "choices": [
+          "The reply echoes the request context",
+          "Every connection must use a global counter",
+          "Each request must use a distinct value",
+          "The peer should find the value unpredictable"
+        ],
+        "reasons": [
+          "The value ties the response to the request.",
+          "The scope of uniqueness is one connection.",
+          "Reuse in one connection violates the uniqueness rule.",
+          "Unpredictability is recommended in addition to uniqueness."
+        ]
+      },
+      "ja": {
+        "stem": "certificate_request_context に当てはまる規則はどれか",
+        "premise": "同じ接続で複数回認証を求め空でない応答を受け取る.",
+        "hint": "必須条件と推奨事項を区別する.",
+        "choices": [
+          "応答には要求の値をそのまま入れる",
+          "全接続に共通の通し番号を必ず使う",
+          "各要求には異なる値を使う必要がある",
+          "相手が予測しにくい値が推奨される"
+        ],
+        "reasons": [
+          "応答がどの要求に対応するかをこの値で識別する.",
+          "一意性を求める範囲は一つの接続の中に限られる.",
+          "同じ接続内での使い回しは一意性の要件に反する.",
+          "一意であることに加えて予測困難性が推奨される."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "5.2.1, 5.2.2, 5.2.3, 5.2.4",
+      "en": {
+        "stem": "Which sequence forms the nonempty reply?",
+        "premise": "A library serializes one identity and the required proof as TLS handshake messages.",
+        "hint": "Consider which messages contribute to the final MAC.",
+        "choices": [
+          "Certificate, Finished, CertificateVerify",
+          "Certificate, CertificateVerify, Finished",
+          "CertificateRequest, Certificate, Finished"
+        ],
+        "reasons": [
+          "Finished covers the preceding CertificateVerify.",
+          "This order carries the chain, signature and final MAC.",
+          "The request cannot replace the signature on the transcript."
+        ]
+      },
+      "ja": {
+        "stem": "空でない応答を構成する順序はどれか",
+        "premise": "ライブラリが一つの識別情報と証明を TLS ハンドシェイクメッセージに直列化する.",
+        "hint": "最後の MAC の計算に含まれるメッセージを考える.",
+        "choices": [
+          "Certificate, Finished, CertificateVerify",
+          "Certificate, CertificateVerify, Finished",
+          "CertificateRequest, Certificate, Finished"
+        ],
+        "reasons": [
+          "Finished の入力に先行する CertificateVerify が必要だ.",
+          "証明書列に続いて署名を置き最後に MAC を付ける順序だ.",
+          "要求はそれまでの記録への署名に置き換えられない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "5.1, 5.2.2",
+      "en": {
+        "stem": "Why does signature validation fail at the backend?",
+        "premise": "A proxy terminates TLS and opens a separate connection. The backend validates the unchanged proof using its own connection.",
+        "hint": "Compare the exporter inputs for the two connections.",
+        "choices": [
+          "The derived Handshake Context differs",
+          "An authenticator can only travel in TLS records",
+          "The proxy changes the certificate's expiry date"
+        ],
+        "reasons": [
+          "The signed transcript includes a connection-specific value.",
+          "The application can use other suitable secure transport.",
+          "No change to the certificate is assumed here."
+        ]
+      },
+      "ja": {
+        "stem": "後段で署名の検証に失敗する理由は何か",
+        "premise": "中継器で TLS を終端し別の接続を張る. 後段は転送された元の証明を自身の接続で検証する.",
+        "hint": "二つの接続のエクスポーター入力を比較する.",
+        "choices": [
+          "導出される Handshake Context が異なるから",
+          "認証情報を TLS レコード内でしか運べないから",
+          "中継器が証明書の期限を変更したから"
+        ],
+        "reasons": [
+          "署名対象の記録には接続に固有の値が含まれている.",
+          "アプリケーションは適切な別の保護経路でも運べる.",
+          "この例では証明書自体に変更は加えられていない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "6, 7.4",
+      "en": {
+        "stem": "What result belongs at the identity API?",
+        "premise": "A peer declines to provide a certificate. The Finished-only response has a valid refusal MAC.",
+        "hint": "Distinguish integrity of the reply from proof of identity.",
+        "choices": [
+          "A broken TLS channel requiring immediate closure",
+          "A verified identity with an empty certificate chain",
+          "An authenticated refusal with no valid identity"
+        ],
+        "reasons": [
+          "The protocol defines a well-formed refusal.",
+          "The peer supplied no certificate or signature proof.",
+          "An empty authenticator is invalid as an identity result."
+        ]
+      },
+      "ja": {
+        "stem": "本人性を判定する API はどの結果を返すか",
+        "premise": "相手は証明書の提示を断った. Finished だけの応答で拒否の MAC は正しい.",
+        "hint": "応答の完全性と本人性の立証を区別する.",
+        "choices": [
+          "TLS 自体の破損のため直ちに接続を終了",
+          "証明書列が空のまま本人性の確認に成功",
+          "拒否の真正性は確認できたが本人性は未確認"
+        ],
+        "reasons": [
+          "規定された正常な拒否なので通信路の破損は示さない.",
+          "相手は証明書も秘密鍵を用いた署名も提示していない.",
+          "空の認証応答は本人性については無効として返される."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a,b,d",
+      "section": "6, 7.4, 9",
+      "en": {
+        "stem": "Which API choices enforce this service's policy?",
+        "premise": "A tenant requires a verified workload identity and a separate attestation decision for every job.",
+        "hint": "Trace what the caller learns when an identity is absent.",
+        "choices": [
+          "Deny the job after an empty reply",
+          "Report attestation independently of parsing",
+          "Use a completed TLS handshake as the decision",
+          "Expose a distinct no-identity outcome"
+        ],
+        "reasons": [
+          "A mandatory identity is missing.",
+          "Parsing success says nothing about attestation policy.",
+          "The original handshake cannot supply the separate decision.",
+          "The caller can enforce its required-identity rule."
+        ]
+      },
+      "ja": {
+        "stem": "サービスの方針を守る API 設計はどれか",
+        "premise": "各ジョブで実行主体の認証と別途の証明判定を必須にする組織がある.",
+        "hint": "本人性を確認できない場合に呼び出し側へ何が伝わるか考える.",
+        "choices": [
+          "空の応答ならジョブを許可しない",
+          "形式の解析と証明の判定を分けて返す",
+          "TLS 接続が確立したら判定を成功とする",
+          "識別情報なしという結果を明示する"
+        ],
+        "reasons": [
+          "必須とされた実行主体の情報が得られていない.",
+          "解析の成功だけでは証明方針を満たすか分からない.",
+          "当初の交渉だけでは別途必要な判定が得られない.",
+          "呼び出し側で本人性が必須という条件を適用できる."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "5.2.2, 5.2.3, 7.4",
+      "en": {
+        "stem": "How should the result be reported?",
+        "premise": "A model checks the signature but omits Finished and certificate-chain validation.",
+        "hint": "Compare the model boundary with the validation procedure.",
+        "choices": [
+          "Complete validation for every implementation",
+          "A violation demonstrated in the TLS specification",
+          "Evidence limited to the modeled signature step"
+        ],
+        "reasons": [
+          "Two required checks are outside this model.",
+          "An omission in a model is not a protocol counterexample.",
+          "The omitted steps still require their own evidence."
+        ]
+      },
+      "ja": {
+        "stem": "この結果をどう報告するのが適切か",
+        "premise": "モデルでは署名だけを確認し Finished と証明書列の検証を省いている.",
+        "hint": "モデルの範囲と検証に必要な手順を比較する.",
+        "choices": [
+          "全ての実装について検証が完了した",
+          "TLS 仕様に違反があることを実証した",
+          "モデル化した署名段階に限る根拠が得られた"
+        ],
+        "reasons": [
+          "必要な検証のうち二つがモデルの対象から外れている.",
+          "モデル上の省略だけで規約への反例にはならない.",
+          "省いた処理については別の検証根拠が引き続き必要になる."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "5.1, 8.2",
+      "en": {
+        "stem": "Which derivation conforms to the RFC?",
+        "premise": "A TLS 1.3 service implements both sender roles and must derive a context and a Finished MAC key.",
+        "hint": "Check the base secret and the labels for each purpose.",
+        "choices": [
+          "Use the early exporter and role-specific labels",
+          "Use the regular exporter and distinct labels",
+          "Use the regular exporter with one shared label"
+        ],
+        "reasons": [
+          "The early exporter secret is excluded for this use.",
+          "The exporter master secret and four defined labels separate the values.",
+          "Labels distinguish purposes and sender roles."
+        ]
+      },
+      "ja": {
+        "stem": "RFC に従う導出方法はどれか",
+        "premise": "TLS 1.3 の両送信役を実装し文脈値と Finished の MAC 鍵を導出する.",
+        "hint": "元になる秘密値と用途別のラベルを確認する.",
+        "choices": [
+          "早期エクスポーターと役割別ラベルを使う",
+          "通常のエクスポーターと役割や用途に応じたラベルを使う",
+          "通常のエクスポーターで共通ラベルを一つ使う"
+        ],
+        "reasons": [
+          "この用途で早期のエクスポーター秘密値は使用できない.",
+          "通常の秘密値と四つの規定ラベルで各値を分離する.",
+          "ラベルは導出の目的と送信する側の役割を区別する."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "9",
+      "en": {
+        "stem": "What must the server do before processing the authenticator?",
+        "premise": "A TLS 1.3 server has sent its Finished and is about to process a received exported authenticator.",
+        "hint": "Consider agreement on completion at both ends.",
+        "choices": [
+          "Perform a full second TLS handshake",
+          "Wait for a second application request",
+          "Verify the client's Finished"
+        ],
+        "reasons": [
+          "The mechanism works with the established connection.",
+          "Counting requests provides no such handshake check.",
+          "The server must establish this before sending or processing an authenticator."
+        ]
+      },
+      "ja": {
+        "stem": "サーバーは認証情報を処理する前に何を行う必要があるか",
+        "premise": "TLS 1.3 サーバーは自身の Finished を送信し受け取った追加の認証情報を処理しようとしている.",
+        "hint": "両端で交渉完了の認識がそろっているか考える.",
+        "choices": [
+          "二度目の TLS 交渉を最初から行う",
+          "二つ目のアプリケーション要求を待つ",
+          "クライアントの Finished を検証する"
+        ],
+        "reasons": [
+          "この方式は確立済みの接続上で追加認証を行える.",
+          "要求の数を数えても交渉に必要な確認はできない.",
+          "サーバーが追加認証を送る前にも処理する前にも検証が必要だ."
+        ]
+      }
+    }
+  ],
+  "related": [
+    8446,
+    5705
+  ]
+}

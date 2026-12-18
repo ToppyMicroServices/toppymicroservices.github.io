@@ -1,0 +1,364 @@
+{
+  "rfc": 9449,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "DPoP in OAuth 2.0",
+    "description": "Check proof, token and request bindings at an OAuth resource server."
+  },
+  "ja": {
+    "subtitle": "OAuth 2.0 の DPoP",
+    "description": "OAuth のリソースサーバーで証明, トークン, 要求の対応を確認します."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "2, 3",
+      "en": {
+        "stem": "What extra property does the server check?",
+        "premise": "A client presents a sender-constrained access token and a DPoP proof.",
+        "hint": "Identify what the token is bound to.",
+        "choices": [
+          "Ownership of the server's TLS certificate",
+          "Possession of the token-bound private key",
+          "A permanent address for the client network"
+        ],
+        "reasons": [
+          "The proof concerns a client-held key.",
+          "The signed proof demonstrates use of the associated key.",
+          "The binding does not rely on a permanent network address."
+        ]
+      },
+      "ja": {
+        "stem": "サーバーは追加で何を確認するか",
+        "premise": "送信者を制限したアクセストークンと DPoP 証明が届いた.",
+        "hint": "トークンの結び付き先を確認する.",
+        "choices": [
+          "サーバーの TLS 証明書を保有すること",
+          "トークンに対応する秘密鍵を所持すること",
+          "端末のネットワークアドレスが固定であること"
+        ],
+        "reasons": [
+          "証明の対象はクライアント側が保持する鍵だ.",
+          "署名を検証して結び付いた鍵の使用を確認する.",
+          "この結び付けは固定のネットワークアドレスには依存しない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "3, 5",
+      "en": {
+        "stem": "Does a valid proof alone satisfy that requirement?",
+        "premise": "An authorization server requires a confidential client to authenticate at its token endpoint.",
+        "hint": "Separate key possession from registered client identity.",
+        "choices": [
+          "Yes, any correctly signed proof authenticates the client",
+          "No, apply the required client authentication too",
+          "Yes, if the proof contains a new identifier"
+        ],
+        "reasons": [
+          "Proof of a key alone cannot identify the registered client.",
+          "DPoP is designed to coexist with client authentication.",
+          "A proof identifier helps distinguish proofs."
+        ]
+      },
+      "ja": {
+        "stem": "正しい証明だけで要件を満たすか",
+        "premise": "認可サーバーがトークン発行時に機密クライアントの認証を要求する.",
+        "hint": "鍵の所持と登録されたクライアントの認証を区別する.",
+        "choices": [
+          "署名が正しければクライアント認証も完了する",
+          "別途要求されたクライアント認証も行う",
+          "新しい識別子を含めば認証も完了する"
+        ],
+        "reasons": [
+          "鍵の所持だけでは登録されたクライアントを認証できない.",
+          "DPoP はクライアント認証と併用できる設計になっている.",
+          "証明の識別子は証明同士を区別するために使う."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "4.2, 4.3",
+      "en": {
+        "stem": "Which signing algorithm is eligible?",
+        "premise": "A verifier checks the alg header of a proof before validating its signature.",
+        "hint": "Check registration, key type and local acceptance.",
+        "choices": [
+          "A registered and allowed asymmetric algorithm",
+          "A registered symmetric MAC using a shared secret",
+          "The none value over a protected TLS connection"
+        ],
+        "reasons": [
+          "Both the asymmetric signature and policy checks apply.",
+          "Shared-secret algorithms do not meet the asymmetric requirement.",
+          "Transport security does not waive the proof signature."
+        ]
+      },
+      "ja": {
+        "stem": "候補にできる署名方式はどれか",
+        "premise": "検証側が証明の署名を確認する前に alg ヘッダーを調べる.",
+        "hint": "登録の有無, 鍵の種類, 運用側の許可を確認する.",
+        "choices": [
+          "登録済みで許可された非対称署名方式",
+          "登録された共通鍵によるメッセージ認証方式",
+          "TLS で保護した接続なら none を指定する"
+        ],
+        "reasons": [
+          "非対称署名であることと運用側の許可の両方が必要だ.",
+          "共通鍵方式は非対称署名という条件を満たさない.",
+          "通信路を保護しても証明自体の署名は省略できない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "4.2, 4.3",
+      "en": {
+        "stem": "Which method and URI should the verifier compare?",
+        "premise": "A client requests GET https://api.example/items?page=2 and the server checks htm and htu.",
+        "hint": "Check treatment of query components in htu.",
+        "choices": [
+          "GET and https://api.example/items",
+          "GET and https://api.example/items?page=2",
+          "POST and https://api.example/items"
+        ],
+        "reasons": [
+          "The method matches and the comparison omits query and fragment.",
+          "The proof URI excludes the query.",
+          "The method differs from the actual request."
+        ]
+      },
+      "ja": {
+        "stem": "検証側はどのメソッドと URI を照合するか",
+        "premise": "端末が GET https://api.example/items?page=2 を送りサーバーが htm と htu を調べる.",
+        "hint": "htu でクエリをどう扱うか確認する.",
+        "choices": [
+          "GET と https://api.example/items",
+          "GET と https://api.example/items?page=2",
+          "POST と https://api.example/items"
+        ],
+        "reasons": [
+          "メソッドを一致させクエリとフラグメントは除外して比べる.",
+          "証明で照合する URI にはクエリ部分を含めない.",
+          "実際の要求で使われているメソッドと一致しない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "4.2, 4.3",
+      "en": {
+        "stem": "What should the server expect of ath?",
+        "premise": "A resource request contains an access token. The client later substitutes a different token bound to the same key.",
+        "hint": "Find which exact value contributes to the hash.",
+        "choices": [
+          "It is constant for all tokens for the same key",
+          "It hashes the public key carried by the proof",
+          "It must match the presented token's hash"
+        ],
+        "reasons": [
+          "This would describe a key-specific value.",
+          "Key confirmation and token hashing serve different checks.",
+          "The verifier checks the encoded SHA-256 hash of that token."
+        ]
+      },
+      "ja": {
+        "stem": "サーバーは ath に何を期待するか",
+        "premise": "リソース要求のトークンを後から同じ鍵に対応する別のアクセストークンに替える.",
+        "hint": "ハッシュ計算の対象を確認する.",
+        "choices": [
+          "同じ鍵に結び付いた全トークンで共通だ",
+          "証明が運ぶ公開鍵のハッシュ値になる",
+          "実際に提示したトークンのハッシュと一致する"
+        ],
+        "reasons": [
+          "その性質は鍵に固有の値であってトークンの要約とは異なる.",
+          "鍵の確認とトークンのハッシュ照合は別の検査だ.",
+          "提示された値の SHA-256 を規定の形式にして照合する."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "4.3, 6.1, 7",
+      "en": {
+        "stem": "Which check is still necessary?",
+        "premise": "A resource server has validated the token, proof signature, time, nonce, method, URI and ath but has not linked the two keys.",
+        "hint": "Inspect what the token's confirmation data identifies.",
+        "choices": [
+          "Compare token length with the public key size",
+          "Compare the proof ID with the token string",
+          "Match the proof key to the token binding"
+        ],
+        "reasons": [
+          "Size comparison cannot establish key identity.",
+          "Those values identify different objects.",
+          "The proof must use the public key bound to the access token."
+        ]
+      },
+      "ja": {
+        "stem": "まだ必要な検査はどれか",
+        "premise": "トークン, 署名, 時刻, nonce, メソッド, URI, ath を確認したが二つの鍵の対応は未確認だ.",
+        "hint": "トークンの確認情報が何を指すか調べる.",
+        "choices": [
+          "トークン長と公開鍵の大きさを比較する",
+          "証明の ID をトークン自体と比較する",
+          "証明の鍵とトークンの結び付きを照合する"
+        ],
+        "reasons": [
+          "長さの比較だけでは鍵の同一性を確かめられない.",
+          "二つは別々の対象を識別する値で一致を求めない.",
+          "トークンに結び付いた公開鍵で証明を確認する必要がある."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "4.3, 8",
+      "en": {
+        "stem": "How should the client respond to this challenge?",
+        "premise": "The token endpoint returns use_dpop_nonce with a fresh DPoP-Nonce field.",
+        "hint": "Trace the server value into the next signed proof.",
+        "choices": [
+          "Reuse the old proof with the nonce in the URL",
+          "Create a new proof with the matching nonce claim",
+          "Replace jti with a client-selected random nonce"
+        ],
+        "reasons": [
+          "A query parameter cannot supply the required signed claim.",
+          "The server compares the signed claim with its challenge.",
+          "A fresh identifier does not echo the server's nonce."
+        ]
+      },
+      "ja": {
+        "stem": "クライアントはこの要求にどう応じるか",
+        "premise": "トークン発行先から新しい DPoP-Nonce と use_dpop_nonce が返った.",
+        "hint": "サーバーの値を次の署名対象にどう渡すか考える.",
+        "choices": [
+          "以前の証明を使い URL に値を加える",
+          "指定された nonce を含む証明を作り直す",
+          "jti を端末が選んだ乱数で置き換える"
+        ],
+        "reasons": [
+          "クエリへの追加では署名された主張として値を渡せない.",
+          "サーバーは署名された値と自らの指定値を比較する.",
+          "識別子を新しくしてもサーバーが求めた値は伝わらない."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "2, 11.7",
+      "en": {
+        "stem": "Which transport should the deployment use?",
+        "premise": "A team has signed DPoP proofs and wants to deliver confidential resource responses.",
+        "hint": "Determine what parts of the exchange a proof protects.",
+        "choices": [
+          "HTTPS in addition to DPoP",
+          "Plain HTTP if the token has a short lifetime",
+          "Plain HTTP if the server checks every nonce"
+        ],
+        "reasons": [
+          "DPoP requires HTTPS and has limited message coverage.",
+          "A short lifetime cannot protect the channel.",
+          "A nonce does not encrypt a response."
+        ]
+      },
+      "ja": {
+        "stem": "どの通信方式で運用するか",
+        "premise": "署名済みの DPoP 証明を使い機密性のあるリソース応答を届けたい.",
+        "hint": "証明が保護する範囲を確認する.",
+        "choices": [
+          "DPoP と合わせて HTTPS",
+          "トークンが短期間なら平文 HTTP",
+          "毎回 nonce を調べれば平文 HTTP"
+        ],
+        "reasons": [
+          "DPoP の保護範囲は限定され HTTPS との併用が必要だ.",
+          "利用期間を短くしても通信路そのものは保護されない.",
+          "乱数を照合しても応答本文は暗号化されない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "7.2",
+      "en": {
+        "stem": "How must the resource server handle this presentation?",
+        "premise": "A server supports both schemes. An access token confirmed as DPoP-bound arrives under Bearer.",
+        "hint": "Check compatibility rules for mixed deployments.",
+        "choices": [
+          "Reject this use under Bearer",
+          "Accept if the token signature verifies",
+          "Accept for requests with no body"
+        ],
+        "reasons": [
+          "Dual support must preserve the token's sender constraint.",
+          "A token signature alone does not prove sender key possession.",
+          "The presentation rule has no body-based exemption."
+        ]
+      },
+      "ja": {
+        "stem": "リソースサーバーはこの提示をどう扱う必要があるか",
+        "premise": "両方式に対応するサーバーに DPoP との結び付きが確認されたトークンが Bearer として届いた.",
+        "hint": "両方を扱う運用での互換性の規則を調べる.",
+        "choices": [
+          "Bearer としての利用を拒否する",
+          "トークン署名が正しければ受理する",
+          "本文を伴わない要求なら受理する"
+        ],
+        "reasons": [
+          "両方式に対応しても送信者の制限を維持する必要がある.",
+          "トークン署名だけでは送信者の鍵の所持が分からない.",
+          "本文の有無を理由にした提示規則の例外はない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "11.4",
+      "en": {
+        "stem": "What limitation should the design record?",
+        "premise": "A browser stores a non-exportable private key and also runs application scripts that may become untrusted.",
+        "hint": "Distinguish extracting a key from using it in place.",
+        "choices": [
+          "A non-exportable key prevents every unwanted use",
+          "DPoP automatically isolates browser scripts",
+          "Code in the client context may still use the key"
+        ],
+        "reasons": [
+          "Non-exportability constrains extraction only.",
+          "Script isolation is outside this proof protocol.",
+          "The client environment remains a trust boundary."
+        ]
+      },
+      "ja": {
+        "stem": "設計上どの限界を記録すべきか",
+        "premise": "ブラウザーが取り出せない秘密鍵を保管する一方でアプリのスクリプトに信頼できないものが混じる可能性がある.",
+        "hint": "鍵の取り出しとその場での利用を区別する.",
+        "choices": [
+          "取り出せない鍵なら意図しない使用も全て防げる",
+          "DPoP がブラウザーのスクリプトを自動で隔離する",
+          "端末の実行環境内のコードが鍵を使える場合がある"
+        ],
+        "reasons": [
+          "取り出しの制限だけでは鍵の利用まで全て制限できない.",
+          "スクリプトを隔離する仕組みは証明方式の範囲外だ.",
+          "秘密鍵を利用する環境自体にも保護が必要だ."
+        ]
+      }
+    }
+  ]
+}
