@@ -46,7 +46,7 @@
 
     <section class="card scope" aria-labelledby="refs-h">
       <h3 id="refs-h">一次資料</h3>
-      <p>CBOR representation、COSE processing、claim validation、creator trust、downstream authorizationを分けて扱います。Section番号はRFC 8392を指します。</p>
+      <p>CBOR representation, COSE processing, claim validation, creator trust, downstream authorizationを分けて扱います. Section番号はRFC 8392を指します.</p>
       <ul><li><a href="https://www.rfc-editor.org/rfc/rfc8392" target="_blank" rel="noopener noreferrer">RFC 8392: CBOR Web Token (CWT)</a></li></ul>
     </section>
 
@@ -154,52 +154,52 @@ C: RFC processingとcomposition policyを分離します.gatewayを明示的な�
 D: RFC 8392はCWT processingを定義しますが,trusted gateway architectureを禁止しません.profileがtrustとauthorization boundaryを定義します.</div>
         </div>
       </article>
-      <article class="q card" data-id="Q7" data-type="mc" data-answer="b" data-difficulty="L3" data-hint="date claimはすでにvalue representationを定義しています。追加CBOR tagが許されるか確認してください。">
+      <article class="q card" data-id="Q7" data-type="mc" data-answer="b" data-difficulty="L3" data-hint="date claimはすでにvalue representationを定義しています. 追加CBOR tagが許されるか確認してください.">
         <header><h4>Q7: issuerはこのexp valueへepoch-date tagを残してよいか？</h4><span class="type">単一選択</span></header>
         <div class="body">
-          <p class="question-premise">汎用CBOR libraryがexp claimをepoch numberへCBOR tag 1を付けてencodeする。CWT profileが必要なのは新規claimではなく、RFC 8392の標準exp claimである。</p>
+          <p class="question-premise">汎用CBOR libraryがexp claimをepoch numberへCBOR tag 1を付けてencodeする. CWT profileが必要なのは新規claimではなく, RFC 8392の標準exp claimである.</p>
           <fieldset class="choices">
             <label class="choice"><input type="radio" name="Q7" value="a"> A. すべてのNumericDateにCBOR tag 1が必須なので残す</label>
-            <label class="choice"><input type="radio" name="Q7" value="b"> B. 残さず、このclaimのnumberをvalue tagなしでencodeする</label>
+            <label class="choice"><input type="radio" name="Q7" value="b"> B. 残さず, このclaimのnumberをvalue tagなしでencodeする</label>
             <label class="choice"><input type="radio" name="Q7" value="c"> C. 外側のCWT tag 61を省略する場合だけ残す</label>
             <label class="choice"><input type="radio" name="Q7" value="d"> D. CWTはfloating-point expirationを禁止するため残さない</label>
-          </fieldset><div class="explain">A: Section 5はRFC 8392が定義するclaim valueへCBOR tagをprefixしてはならないとします。B: expはintegerまたはfloating-point NumericDateとしてすでに表現が決まり、追加tagは情報を加えません。C: 外側のCWT tagとclaim-value tagは独立です。D: Sections 2と4はexpへintegerとfloating-point numberの両方を許します。将来のclaim定義はtagを要求できますが、この標準exp claimは要求しません。</div>
+          </fieldset><div class="explain">A: Section 5はRFC 8392が定義するclaim valueへCBOR tagをprefixしてはならないとします. B: expはintegerまたはfloating-point NumericDateとしてすでに表現が決まり, 追加tagは情報を加えません. C: 外側のCWT tagとclaim-value tagは独立です. D: Sections 2と4はexpへintegerとfloating-point numberの両方を許します. 将来のclaim定義はtagを要求できますが, この標準exp claimは要求しません.</div>
         </div>
       </article>
-      <article class="q card" data-id="Q8" data-type="mc" data-answer="d" data-difficulty="L3" data-hint="human-readable identifierと、registered claimへ割り当てられたCBOR typeを比べてください。">
+      <article class="q card" data-id="Q8" data-type="mc" data-answer="d" data-difficulty="L3" data-hint="human-readable identifierと, registered claimへ割り当てられたCBOR typeを比べてください.">
         <header><h4>Q8: validatorはこのcti representationをどう扱うべきか？</h4><span class="type">単一選択</span></header>
         <div class="body">
-          <p class="question-premise">producerはclaim key 7をCBOR text string "token-123"としてencodeする。receiverはregistered cti claimを想定し、replay-state lookupへ使う。</p>
+          <p class="question-premise">producerはclaim key 7をCBOR text string "token-123"としてencodeする. receiverはregistered cti claimを想定し, replay-state lookupへ使う.</p>
           <fieldset class="choices">
             <label class="choice"><input type="radio" name="Q8" value="a"> A. identifierはすべてStringOrURIなのでacceptする</label>
             <label class="choice"><input type="radio" name="Q8" value="b"> B. replay lookup後にtextをbyte stringへ変換する</label>
             <label class="choice"><input type="radio" name="Q8" value="c"> C. key 7をapplication-defined text claimとして扱う</label>
             <label class="choice"><input type="radio" name="Q8" value="d"> D. registered ctiのvalue typeと異なるためrejectする</label>
-          </fieldset><div class="explain">A: StringOrURIはissやsubなどへ適用され、ctiには適用されません。B: lookup後のcoercionでは、validation前に異なるencodingがsecurity stateへ到達します。C: Claim key 7はcti用に登録され、一方的にremapできません。D: Section 3.1.7とTable 1はctiをbyte stringと定義します。applicationはそのbyteをreplay databaseへmapする方法を定義できますが、まずregistered representationを検証します。</div>
+          </fieldset><div class="explain">A: StringOrURIはissやsubなどへ適用され, ctiには適用されません. B: lookup後のcoercionでは, validation前に異なるencodingがsecurity stateへ到達します. C: Claim key 7はcti用に登録され, 一方的にremapできません. D: Section 3.1.7とTable 1はctiをbyte stringと定義します. applicationはそのbyteをreplay databaseへmapする方法を定義できますが, まずregistered representationを検証します.</div>
         </div>
       </article>
-      <article class="q card" data-id="Q9" data-type="mc" data-answer="a" data-difficulty="L3" data-hint="outer COSEが成功しても、そのpayloadが別のtagged CWTならvalidationは終わりません。">
+      <article class="q card" data-id="Q9" data-type="mc" data-answer="a" data-difficulty="L3" data-hint="outer COSEが成功しても, そのpayloadが別のtagged CWTならvalidationは終わりません.">
         <header><h4>Q9: このnested CWTはouter decryptionだけで十分か？</h4><span class="type">単一選択</span></header>
         <div class="body">
-          <p class="question-premise">recipientはCOSE_Encrypt0 CWTのdecryptionに成功した。plaintextはCOSE_Sign1 tagで始まるが、実装はinner signatureを検証せず、そのpayloadをclaimsとしてauthorizeする。</p>
+          <p class="question-premise">recipientはCOSE_Encrypt0 CWTのdecryptionに成功した. plaintextはCOSE_Sign1 tagで始まるが, 実装はinner signatureを検証せず, そのpayloadをclaimsとしてauthorizeする.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q9" value="a"> A. 不十分。inner tagged CWTについてvalidation stepへ戻る</label>
-            <label class="choice"><input type="radio" name="Q9" value="b"> B. 十分。confidentialityがinner origin authenticationを代替する</label>
-            <label class="choice"><input type="radio" name="Q9" value="c"> C. 十分。検証できるのはoutermost COSE operationだけである</label>
-            <label class="choice"><input type="radio" name="Q9" value="d"> D. 不十分。nested CWTは一律に禁止されている</label>
-          </fieldset><div class="explain">A: RFC 8392 Section 7.2 Step 6は、得られたMessageがCOSE CBOR tagで始まる場合、それをnested CWTとしてMessageを使いStep 1へ戻るよう定めます。B: decryptionとsignature verificationは異なるpropertyを与えます。C: Section 7.2はnested operationを再帰的に検証します。D: nested CWTはsupportされており、問題はinner validationを飛ばしたことです。</div>
+            <label class="choice"><input type="radio" name="Q9" value="a"> A. 不十分. inner tagged CWTについてvalidation stepへ戻る</label>
+            <label class="choice"><input type="radio" name="Q9" value="b"> B. 十分. confidentialityがinner origin authenticationを代替する</label>
+            <label class="choice"><input type="radio" name="Q9" value="c"> C. 十分. 検証できるのはoutermost COSE operationだけである</label>
+            <label class="choice"><input type="radio" name="Q9" value="d"> D. 不十分. nested CWTは一律に禁止されている</label>
+          </fieldset><div class="explain">A: RFC 8392 Section 7.2 Step 6は, 得られたMessageがCOSE CBOR tagで始まる場合, それをnested CWTとしてMessageを使いStep 1へ戻るよう定めます. B: decryptionとsignature verificationは異なるpropertyを与えます. C: Section 7.2はnested operationを再帰的に検証します. D: nested CWTはsupportされており, 問題はinner validationを飛ばしたことです.</div>
         </div>
       </article>
-      <article class="q card" data-id="Q10" data-type="mc" data-answer="c" data-difficulty="L3" data-hint="理由を持つsecurity recommendationと、absolute construction ruleを分けてください。">
+      <article class="q card" data-id="Q10" data-type="mc" data-answer="c" data-difficulty="L3" data-hint="理由を持つsecurity recommendationと, absolute construction ruleを分けてください.">
         <header><h4>Q10: profileはsigningとencryptionの順序をどう規定すべきか？</h4><span class="type">単一選択</span></header>
         <div class="body">
-          <p class="question-premise">A2A profileはsigner privacyと、nested CWTからsignatureをstripする攻撃への保護を必要とする。editorはRFC 8392が1つのnesting orderを一律にmandateすると主張する。</p>
+          <p class="question-premise">A2A profileはsigner privacyと, nested CWTからsignatureをstripする攻撃への保護を必要とする. editorはRFC 8392が1つのnesting orderを一律にmandateすると主張する.</p>
           <fieldset class="choices">
             <label class="choice"><input type="radio" name="Q10" value="a"> A. encrypt-then-signだけがvalid syntaxなので必須にする</label>
             <label class="choice"><input type="radio" name="Q10" value="b"> B. RFCにsecurity guidanceがないため順序を未定義にする</label>
-            <label class="choice"><input type="radio" name="Q10" value="c"> C. この目的にはsign-then-encryptを選び、profile ruleとして明記する</label>
+            <label class="choice"><input type="radio" name="Q10" value="c"> C. この目的にはsign-then-encryptを選び, profile ruleとして明記する</label>
             <label class="choice"><input type="radio" name="Q10" value="d"> D. どちらも同一security propertyなので任意にする</label>
-          </fieldset><div class="explain">A: Section 8はnested operationをsyntax上どの順序でも可能とし、encrypt-then-signだけをvalidにしません。B: Section 8は通常signしてからencryptするよう勧めます。C: この順序はsignatureを隠し、signature strippingの防止に役立つため、指定された目的に合います。mandatoryにするのはprofileの判断です。D: RFCはsecurityとprivacy propertyが異なる理由を説明します。このrecommendationは一律のRFC MUSTではありません。</div>
+          </fieldset><div class="explain">A: Section 8はnested operationをsyntax上どの順序でも可能とし, encrypt-then-signだけをvalidにしません. B: Section 8は通常signしてからencryptするよう勧めます. C: この順序はsignatureを隠し, signature strippingの防止に役立つため, 指定された目的に合います. mandatoryにするのはprofileの判断です. D: RFCはsecurityとprivacy propertyが異なる理由を説明します. このrecommendationは一律のRFC MUSTではありません.</div>
         </div>
       </article>
     </section>

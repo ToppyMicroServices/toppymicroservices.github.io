@@ -119,7 +119,7 @@ window.DRILL_SETTINGS = window.DRILL_SETTINGS || {
     const pathname = window.location.pathname || '';
     const slash = pathname.lastIndexOf('/');
     const filename = pathname.slice(slash + 1);
-    const match = filename.match(/^(quiz_[A-Za-z0-9_-]+?)(?:_(?:ja|en))?\.html$/i);
+    const match = filename.match(/^(quiz_[A-Za-z0-9_-]+?)(?:_(?:ja|en))?(?:\.html)?$/i);
     if(!match) return null;
 
     const slug = match[1].toLowerCase();
@@ -2568,3 +2568,10 @@ window.DRILL_SETTINGS = window.DRILL_SETTINGS || {
 	  if(restoredProgressCount > 0) setProgressStorageStatus(UI_TEXT.storageRestored);
 	  const y=new Date().getFullYear(); const b=window.DRILL_SETTINGS?.BRAND_NAME||'ToppyMicroServices'; const c=$('#copyright'); if(c){ c.textContent='© '+y+' '+b+'. All rights reserved.'; }
 	})();
+
+// Keep the rendered exercise independent of offline registration.
+if (location.pathname.startsWith("/education/") && !document.querySelector('script[src$="quiz-pwa.js"]')) {
+  const offline = document.createElement("script");
+  offline.src = "/education/quiz-pwa.js";
+  document.head.append(offline);
+}

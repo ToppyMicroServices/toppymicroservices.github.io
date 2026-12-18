@@ -46,7 +46,7 @@
 
     <section class="card scope" aria-labelledby="refs-h">
       <h3 id="refs-h">一次資料</h3>
-      <p>決定的な鍵識別と、鍵の出所、所持証明、鍵属性、認可を分けて扱います。Section番号はRFC 7638を指します。</p>
+      <p>決定的な鍵識別と, 鍵の出所, 所持証明, 鍵属性, 認可を分けて扱います. Section番号はRFC 7638を指します.</p>
       <ul><li><a href="https://www.rfc-editor.org/rfc/rfc7638" target="_blank" rel="noopener noreferrer">RFC 7638: JSON Web Key (JWK) Thumbprint</a></li></ul>
     </section>
 
@@ -62,34 +62,34 @@
         <header><h4>Q1: JWK Thumbprintとは何か？</h4><span class="type">Multiple Choice</span></header>
         <div class="body">
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q1" value="a"> A. JSON stringにencodeされたcertificate-path判断.</label>
-            <label class="choice"><input type="radio" name="Q1" value="b"> B. public keyから導出されるauthorization grant.</label>
-            <label class="choice"><input type="radio" name="Q1" value="c"> C. 定義済みJWK key表現から計算するdigest.</label>
-            <label class="choice"><input type="radio" name="Q1" value="d"> D. key ownerがrequestを承認したことを示すsignature.</label>
+            <label class="choice"><input type="radio" name="Q1" value="a"> A. JSON stringにencodeされたcertificate-path判断</label>
+            <label class="choice"><input type="radio" name="Q1" value="b"> B. public keyから導出されるauthorization grant</label>
+            <label class="choice"><input type="radio" name="Q1" value="c"> C. 定義済みJWK key表現から計算するdigest</label>
+            <label class="choice"><input type="radio" name="Q1" value="d"> D. key ownerがrequestを承認したことを示すsignature</label>
           </fieldset><div class="explain">RFC 7638 Section 2と3は,JWK Thumbprintを厳密に構成したJWK表現のdigestと定義します.この計算が識別するのはkey materialであり,certificate path,key possession,ownerの承認,authorizationを証明しません.identifierにそれらの意味を与えるのは,thumbprintを利用する後続protocolです.</div>
         </div>
       </article>
       <article class="q card" data-id="Q2" data-type="ms" data-answer="b,d" data-difficulty="L2" data-hint="digestのencode方法や用途を考える前に,hash inputを構成してください.">
         <header><h4>Q2: この実装をRFC 7638の計算へ合わせる2つの変更はどれか？</h4><span class="type">Multi-Select</span></header>
         <div class="body">
-          <p class="question-premise">2つのagentが、member順、whitespace、optional metadataの異なる、意味的には等価なJWKを受信する。現在の実装は受信JSONをそのままhashするため、同じkeyに異なるidentifierを生成している。</p>
+          <p class="question-premise">2つのagentが, member順, whitespace, optional metadataの異なる, 意味的には等価なJWKを受信する. 現在の実装は受信JSONをそのままhashするため, 同じkeyに異なるidentifierを生成している.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="checkbox" name="Q2" value="a"> A. metadataを失わないよう,すべてのoptional JWK memberを含める.</label>
-            <label class="choice"><input type="checkbox" name="Q2" value="b"> B. required memberだけを残し,nameを辞書順に並べ,whitespaceを除く.</label>
-            <label class="choice"><input type="checkbox" name="Q2" value="c"> C. serialization前にすべてのUnicode stringをNFC normalizeする.</label>
-            <label class="choice"><input type="checkbox" name="Q2" value="d"> D. 得られたJSON objectのUTF-8 octetを選択したhash functionでhashする.</label>
+            <label class="choice"><input type="checkbox" name="Q2" value="a"> A. metadataを失わないよう,すべてのoptional JWK memberを含める</label>
+            <label class="choice"><input type="checkbox" name="Q2" value="b"> B. required memberだけを残し,nameを辞書順に並べ,whitespaceを除く</label>
+            <label class="choice"><input type="checkbox" name="Q2" value="c"> C. serialization前にすべてのUnicode stringをNFC normalizeする</label>
+            <label class="choice"><input type="checkbox" name="Q2" value="d"> D. 得られたJSON objectのUTF-8 octetを選択したhash functionでhashする</label>
           </fieldset><div class="explain">RFC 7638 Section 3はrequired memberだけのJSON objectを構成し,nameを辞書順に並べ,whitespaceなしでUTF-8 encodeしたoctetをhashします.Section 3.2.2はoptional memberを意図的に除外し,Section 3.3と4もUnicode normalizationを追加しません.interoperabilityには,hash前のmember,character,順序,octetがすべて一致する必要があります.</div>
         </div>
       </article>
       <article class="q card" data-id="Q3" data-type="mc" data-answer="a" data-difficulty="L2" data-hint="このkey typeを表すためのrequired memberだけを辞書順で選んでください.">
         <header><h4>Q3: verifierがRSA thumbprint inputへ入れるmember setはどれか？</h4><span class="type">Multiple Choice</span></header>
         <div class="body">
-          <p class="question-premise">verifierはalg、e、kid、kty、n、use、x5cを含むRSA public JWKを受信した。peerが使うRFC 7638 thumbprintを再計算する必要がある。</p>
+          <p class="question-premise">verifierはalg, e, kid, kty, n, use, x5cを含むRSA public JWKを受信した. peerが使うRFC 7638 thumbprintを再計算する必要がある.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q3" value="a"> A. e,kty,n.</label>
-            <label class="choice"><input type="radio" name="Q3" value="b"> B. alg,e,kid,kty,n.</label>
-            <label class="choice"><input type="radio" name="Q3" value="c"> C. kty,n,use,x5c.</label>
-            <label class="choice"><input type="radio" name="Q3" value="d"> D. 受信JWKに存在するすべてのmember.</label>
+            <label class="choice"><input type="radio" name="Q3" value="a"> A. e,kty,n</label>
+            <label class="choice"><input type="radio" name="Q3" value="b"> B. alg,e,kid,kty,n</label>
+            <label class="choice"><input type="radio" name="Q3" value="c"> C. kty,n,use,x5c</label>
+            <label class="choice"><input type="radio" name="Q3" value="d"> D. 受信JWKに存在するすべてのmember</label>
           </fieldset><div class="explain">RFC 7638 Section 3.2は,RSA public-key thumbprintへ`e`,`kty`,`n`をこの辞書順で使います.`alg`,`kid`,`use`,`x5c`はoptional metadataであり,Section 3.2.2が意図的に除外します.hash inputは到着した全memberではなく,key typeに必要な表現から決めます.</div>
         </div>
       </article>
@@ -97,34 +97,34 @@
         <header><h4>Q4: JWKのkid,use,algが変わり,required key memberは同一である.thumbprintはどうなるか？</h4><span class="type">Multiple Choice</span></header>
         <div class="body">
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q4" value="a"> A. kidは常にhash inputに入るため変化する.</label>
-            <label class="choice"><input type="radio" name="Q4" value="b"> B. すべてのsemantic restrictionをhashするため変化する.</label>
-            <label class="choice"><input type="radio" name="Q4" value="c"> C. optional fieldをすべて除去するまでundefinedになる.</label>
-            <label class="choice"><input type="radio" name="Q4" value="d"> D. optional memberは除外されるため同じ値を保つ.</label>
+            <label class="choice"><input type="radio" name="Q4" value="a"> A. kidは常にhash inputに入るため変化する</label>
+            <label class="choice"><input type="radio" name="Q4" value="b"> B. すべてのsemantic restrictionをhashするため変化する</label>
+            <label class="choice"><input type="radio" name="Q4" value="c"> C. optional fieldをすべて除去するまでundefinedになる</label>
+            <label class="choice"><input type="radio" name="Q4" value="d"> D. optional memberは除外されるため同じ値を保つ</label>
           </fieldset><div class="explain">RFC 7638 Section 3.2.2は,同じkeyの等価な表現から同じthumbprintを得るためoptional memberを除外します.`kid`,`use`,`alg`はJWKに残せますが,hash inputにはcopyされません.そのためthumbprintはmetadata変更に対して安定する一方,それらの値をkeyへbindしません.</div>
         </div>
       </article>
       <article class="q card" data-id="Q5" data-type="mc" data-answer="b" data-difficulty="L2" data-hint="両方のholderが再現するidentifierへprivate parameterが必要かを考えてください.">
         <header><h4>Q5: 両componentが共有key-pair identifierへ使う計算はどれか？</h4><span class="type">Multiple Choice</span></header>
         <div class="body">
-          <p class="question-premise">signing serviceはprivate RSA JWKを保持し、verifierは対応するpublic JWKだけを保持する。private parameterを公開せず、双方が同じRFC 7638 identifierを独立に導出する必要がある。</p>
+          <p class="question-premise">signing serviceはprivate RSA JWKを保持し, verifierは対応するpublic JWKだけを保持する. private parameterを公開せず, 双方が同じRFC 7638 identifierを独立に導出する必要がある.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q5" value="a"> A. private parameterをすべてhashし,private-key holderだけが識別できるようにする.</label>
-            <label class="choice"><input type="radio" name="Q5" value="b"> B. 対応するpublic-key JWK表現のthumbprintを計算する.</label>
-            <label class="choice"><input type="radio" name="Q5" value="c"> C. encryption metadataを含むencrypted private JWKをhashする.</label>
-            <label class="choice"><input type="radio" name="Q5" value="d"> D. RFC 7638はprivate-key JWKのthumbprintを定義しない.</label>
+            <label class="choice"><input type="radio" name="Q5" value="a"> A. private parameterをすべてhashし,private-key holderだけが識別できるようにする</label>
+            <label class="choice"><input type="radio" name="Q5" value="b"> B. 対応するpublic-key JWK表現のthumbprintを計算する</label>
+            <label class="choice"><input type="radio" name="Q5" value="c"> C. encryption metadataを含むencrypted private JWKをhashする</label>
+            <label class="choice"><input type="radio" name="Q5" value="d"> D. RFC 7638はprivate-key JWKのthumbprintを定義しない</label>
           </fieldset><div class="explain">RFC 7638 Section 3.2.1は,private keyのthumbprintを対応するpublic keyのthumbprintとして定義します.これにより,private parameterや無関係なencryption metadataをhashせず,双方のholderが同じkey pairを参照できます.identifierはpublic表現を通じてpairを指すため,publicかprivateかはapplication contextで区別します.</div>
         </div>
       </article>
       <article class="q card" data-id="Q6" data-type="ms" data-answer="a,c" data-difficulty="L2" data-hint="producerが作るopaque identifierと,複数partyが独立に再計算する値を分けてください.">
         <header><h4>Q6: opaque lookupと再計算を正しく分けるreview結論はどれか.2つ選べ.</h4><span class="type">Multi-Select</span></header>
         <div class="body">
-          <p class="question-premise">Profile Pはagent間でthumbprintを独立に再計算する。Profile Qはproducerが作ったthumbprintをopaqueなkid lookup値として運ぶだけである。どちらもhash functionを明記していない。</p>
+          <p class="question-premise">Profile Pはagent間でthumbprintを独立に再計算する. Profile Qはproducerが作ったthumbprintをopaqueなkid lookup値として運ぶだけである. どちらもhash functionを明記していない.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="checkbox" name="Q6" value="a"> A. applicationがhash functionを選び,再計算するpartyは同じものへ合意する.</label>
-            <label class="choice"><input type="checkbox" name="Q6" value="b"> B. RFC 7638はすべてのapplicationへ永続的にSHA-256を固定する.</label>
-            <label class="choice"><input type="checkbox" name="Q6" value="c"> C. thumbprintをkidとして受け取るconsumerはopaque selectorとして扱える.</label>
-            <label class="choice"><input type="checkbox" name="Q6" value="d"> D. verifierはencode後の長さからhash algorithmを常に推定できる.</label>
+            <label class="choice"><input type="checkbox" name="Q6" value="a"> A. applicationがhash functionを選び,再計算するpartyは同じものへ合意する</label>
+            <label class="choice"><input type="checkbox" name="Q6" value="b"> B. RFC 7638はすべてのapplicationへ永続的にSHA-256を固定する</label>
+            <label class="choice"><input type="checkbox" name="Q6" value="c"> C. thumbprintをkidとして受け取るconsumerはopaque selectorとして扱える</label>
+            <label class="choice"><input type="checkbox" name="Q6" value="d"> D. verifierはencode後の長さからhash algorithmを常に推定できる</label>
           </fieldset><div class="explain">RFC 7638 Section 3.4はhash選択をapplicationへ任せ,thumbprintを再計算するparty間で同じfunctionを使うよう求めます.SHA-256は発行時点のよいdefaultであって永続的な一律要件ではなく,長さからalgorithmを推定する規則もありません.`kid`値をopaqueなlookupとして使うconsumerは再計算不要ですが,計算結果を比較するprofileはalgorithmを特定する必要があります.</div>
         </div>
       </article>
@@ -133,10 +133,10 @@
         <div class="body">
           <p class="question-premise">Library AはJSON.stringify(receivedJwk)をhashし,入力順序とalgを保持する.Library Bはrequired memberだけの新しいobjectを作り,member nameをUnicode code point順に並べ,whitespaceなしでUTF-8 byteをhashする.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q7" value="a"> A. senderの元JSONを保持することが常にcanonicalなのでLibrary A.</label>
-            <label class="choice"><input type="radio" name="Q7" value="b"> B. algをすべてのkey identifierへbindする必要があるのでLibrary A.</label>
-            <label class="choice"><input type="radio" name="Q7" value="c"> C. semanticに等価なJSONは常に同じbyteへhashされるので両方.</label>
-            <label class="choice"><input type="radio" name="Q7" value="d"> D. RFC 7638が新しい決定的hash inputを定義するのでLibrary B.</label>
+            <label class="choice"><input type="radio" name="Q7" value="a"> A. senderの元JSONを保持することが常にcanonicalなのでLibrary A</label>
+            <label class="choice"><input type="radio" name="Q7" value="b"> B. algをすべてのkey identifierへbindする必要があるのでLibrary A</label>
+            <label class="choice"><input type="radio" name="Q7" value="c"> C. semanticに等価なJSONは常に同じbyteへhashされるので両方</label>
+            <label class="choice"><input type="radio" name="Q7" value="d"> D. RFC 7638が新しい決定的hash inputを定義するのでLibrary B</label>
           </fieldset><div class="explain">RFC 7638 Section 3と3.3はrequired memberだけを選び,nameを辞書順にし,whitespaceなしのUTF-8 octetをhashするよう求めます.Section 3.2.2はoptionalな`alg`を除外し,Section 4はgenericなJSON.stringifyがsortを保証しないと警告します.semanticに等価なJSONでもbyte列は異なり得るため,digestより先に構成octetを確認します.</div>
         </div>
       </article>
@@ -145,23 +145,23 @@
         <div class="body">
           <p class="question-premise">Agent Cardはpublic keyのthumbprint Tを記録する.後で得たJWKもprofile合意済みSHA-256規則によりTとなったが,card自体はuntrusted directoryから取得した.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q8" value="a"> A. cryptographic digestが一致したためdirectoryはtrustedである.</label>
-            <label class="choice"><input type="radio" name="Q8" value="b"> B. JWKは識別対象key表現と一致するが,cardのtrustとauthorizationは未解決である.</label>
-            <label class="choice"><input type="radio" name="Q8" value="c"> C. holderは現在requestについてprivate key possessionを証明した.</label>
-            <label class="choice"><input type="radio" name="Q8" value="d"> D. card内のすべてのoptional JWK属性がTによって暗号的にbindされた.</label>
+            <label class="choice"><input type="radio" name="Q8" value="a"> A. cryptographic digestが一致したためdirectoryはtrustedである</label>
+            <label class="choice"><input type="radio" name="Q8" value="b"> B. JWKは識別対象key表現と一致するが,cardのtrustとauthorizationは未解決である</label>
+            <label class="choice"><input type="radio" name="Q8" value="c"> C. holderは現在requestについてprivate key possessionを証明した</label>
+            <label class="choice"><input type="radio" name="Q8" value="d"> D. card内のすべてのoptional JWK属性がTによって暗号的にbindされた</label>
           </fieldset><div class="explain">RFC 7638 Section 3と3.2.2は,thumbprintをrequired key materialのidentifierとし,関連属性を除外します.一致から分かるのは,計算規則の下で2つの表現が同じkeyを指すことです.source provenance,除外metadata,fresh possession,authorizationは認証できないため,それぞれ別のprotocol checkが必要です.</div>
         </div>
       </article>
       <article class="q card" data-id="Q9" data-type="ms" data-answer="c,d" data-difficulty="L3" data-hint="symmetric materialの漏えいと,受理する表現のuniqueness assumptionを確認してください.">
-        <header><h4>Q9: Section 7の下で、このsecurity利用を正当化できなくする2つのfindingはどれか？</h4><span class="type">Multi-Select</span></header>
+        <header><h4>Q9: Section 7の下で, このsecurity利用を正当化できなくする2つのfindingはどれか？</h4><span class="type">Multi-Select</span></header>
         <div class="body">
           <p class="question-premise">serviceはlow-entropy symmetric keyのSHA-256 thumbprintをlogで公開する.さらにnon-canonicalなRSA encodingを受理し,thumbprint不一致をbanned keyのblacklistとして使う.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="checkbox" name="Q9" value="a"> A. digestはone-wayなのでsymmetric-key thumbprintの公開は常に安全である.</label>
-            <label class="choice"><input type="checkbox" name="Q9" value="b"> B. thumbprint不一致はtransformed keyが全banned keyと無関係だと確実に示す.</label>
-            <label class="choice"><input type="checkbox" name="Q9" value="c"> C. hashとkey entropyが漏えいへ十分強いと確認できなければsymmetric-key thumbprintを隠す.</label>
-            <label class="choice"><input type="checkbox" name="Q9" value="d"> D. thumbprintのuniquenessを利用する前に,受理するkey表現をvalidationする.</label>
-          </fieldset><div class="explain">RFC 7638 Section 7は、application contextとhashが漏えいに対して十分な保護を与える場合を除き、symmetric-key thumbprintを通常は隠すべきだと述べます。これは条件付きの推奨であり、公開を一律に禁じる要件ではありません。同Sectionはthumbprint比較をkey blacklistとして信頼できないとし、uniquenessを検証済みで曖昧でないJWK表現に依存させます。この例では、明示された低entropyが公開の正当化を崩し、non-canonical encodingの受理がblacklistの前提を崩します。</div>
+            <label class="choice"><input type="checkbox" name="Q9" value="a"> A. digestはone-wayなのでsymmetric-key thumbprintの公開は常に安全である</label>
+            <label class="choice"><input type="checkbox" name="Q9" value="b"> B. thumbprint不一致はtransformed keyが全banned keyと無関係だと確実に示す</label>
+            <label class="choice"><input type="checkbox" name="Q9" value="c"> C. hashとkey entropyが漏えいへ十分強いと確認できなければsymmetric-key thumbprintを隠す</label>
+            <label class="choice"><input type="checkbox" name="Q9" value="d"> D. thumbprintのuniquenessを利用する前に,受理するkey表現をvalidationする</label>
+          </fieldset><div class="explain">RFC 7638 Section 7は, application contextとhashが漏えいに対して十分な保護を与える場合を除き, symmetric-key thumbprintを通常は隠すべきだと述べます. これは条件付きの推奨であり, 公開を一律に禁じる要件ではありません. 同Sectionはthumbprint比較をkey blacklistとして信頼できないとし, uniquenessを検証済みで曖昧でないJWK表現に依存させます. この例では, 明示された低entropyが公開の正当化を崩し, non-canonical encodingの受理がblacklistの前提を崩します.</div>
         </div>
       </article>
       <article class="q card" data-id="Q10" data-type="mc" data-answer="a" data-difficulty="L4" data-hint="keyを識別するstep,possessionを示すstep,resource actionをauthorizeするstepを追ってください.">
@@ -169,10 +169,10 @@
         <div class="body">
           <p class="question-premise">OAuth tokenはJWK Thumbprint Tを示す.A2A gatewayはTになるJWKで作られたfresh proofを検証し,X-Key-Thumbprint: Tだけをauthorization担当backendへ転送する.このheaderはほかのinternal callerから改変可能である.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q10" value="a"> A. gatewayはkey一致とpossessionを検証できる.backendには保護されたassertionとpolicyが必要である.</label>
-            <label class="choice"><input type="radio" name="Q10" value="b"> B. T自体がfresh proofを運ぶため,headerを再送するcallerも検証済みsessionを継承する.</label>
-            <label class="choice"><input type="radio" name="Q10" value="c"> C. RFC 7638によりbackendはmatching keyに関連する全OAuth claimを信頼できる.</label>
-            <label class="choice"><input type="radio" name="Q10" value="d"> D. backendがheader stringからTを再hashすれば元のproof of possessionが再現される.</label>
+            <label class="choice"><input type="radio" name="Q10" value="a"> A. gatewayはkey一致とpossessionを検証できる.backendには保護されたassertionとpolicyが必要である</label>
+            <label class="choice"><input type="radio" name="Q10" value="b"> B. T自体がfresh proofを運ぶため,headerを再送するcallerも検証済みsessionを継承する</label>
+            <label class="choice"><input type="radio" name="Q10" value="c"> C. RFC 7638によりbackendはmatching keyに関連する全OAuth claimを信頼できる</label>
+            <label class="choice"><input type="radio" name="Q10" value="d"> D. backendがheader stringからTを再hashすれば元のproof of possessionが再現される</label>
           </fieldset><div class="explain">RFC 7638 Section 3と3.2.2が与えるのは,Section 7のrepresentation limitを伴うstableなkey識別です.thumbprintにはnonce,request,channel bindingがないためfresh possessionを代替できず,再hashしてもsignatureは再現しません.OAuth claim trust,hop間で派生assertionを守るintegrity,backendの最終authorizationは,別々のverifierを持つ独立した保証です.</div>
         </div>
       </article>

@@ -409,6 +409,13 @@ def check_file(path: Path) -> FileReport:
     questions: list[QuestionReport] = []
     for qid, qtype, hint_text, answer_text, body in articles:
         question_results = _check_hint(hint_text)
+        if is_ja and re.fullmatch(r"quiz_rfc[0-9]+_ja\.html", path.name):
+            prose = re.sub(r"<!--.*?-->", "", body, flags=re.S)
+            if re.search("[。、]", html.unescape(hint_text + prose)):
+                question_results.append(CheckResult(
+                    False, "FAIL_RFC_JA_PUNCTUATION",
+                    "Use a period and comma in Japanese RFC question content.",
+                ))
         question_results += _check_question_shape(
             body=body,
             is_ja=is_ja,
