@@ -65,7 +65,7 @@ Write for a busy human reader. Start with what the work does, use short headline
 
 For articles, check the order by reading the headline and first paragraph alone: readers should know what happened or what is available now. Put supporting facts before background and plans. News briefs should name the project and its main change before listing technical details. Tutorials, reference pages, and policies should keep the structure their readers need. Automated checks do not establish that prose meets this editorial standard.
 
-The YOLOZU HTML docs include a site-level editorial pass over the exported introductions and headings. Commands, schemas, and source provenance remain from the upstream export. Preserve these wording changes when refreshing the export, or carry them into the upstream generator first.
+The [YOLOZU source revision](https://github.com/ToppyMicroServices/YOLOZU/tree/6b1315e9a54cfb4c873d8abf5418aac00f0c7617) generates all 20 files in `yolozu/docs/`, including the mobile command-card layout, introductions and search summaries. Run `python3 tools/generate_web_docs.py --check --json` in the upstream checkout. Copy the complete `docs/generated/web_docs/` bundle and verify every file against that checkout. Update the revision link on the next refresh. Keep wording and CSS changes upstream.
 
 ## AI-readable Context
 
