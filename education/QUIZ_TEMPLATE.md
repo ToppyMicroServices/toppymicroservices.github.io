@@ -1,5 +1,27 @@
 # Quiz Template (JA/EN)
 
+## RFC 教材の共通テンプレート
+
+新しい単一選択式の教材は `scripts/quizzes/rfc8470.json` を見本にする. 英語版と日本語版で設問 ID, 正解位置, 難易度, 参照節を共有し, 問いと選択肢, ヒント, 理由はそれぞれの言語で書く. 選択肢の末尾に終止符を付けない. 日本語の RFC ドリル本文には半角のピリオドとカンマを使う. 金融用語など他の教材は従来の句読点を使ってよい.
+
+1. 1問につき具体的な判断の場面と判定条件を用意する. 一次資料で規範の強さを照合し, 正解の根拠と誤答ごとの誤りを説明する. 正解だけが長くならないようにする.
+2. データはプレーンテキストで記述する. `page.html.in` とレンダラーが HTML を生成する. 既存ページを移行するときは以前の設問 ID, 解答順, 進捗バージョンを照合する. 正解の意味や位置が変わる場合は `progress_version` を上げる.
+3. リポジトリ直下で次のコマンドを実行する. 新規教材は両言語の一覧とサイトマップにも加える.
+
+```sh
+python3 scripts/render_quizzes.py
+python3 scripts/render_quizzes.py --check
+python3 scripts/quiz_policy_check.py --strict --paths education/quiz_rfc8470*.html
+python3 scripts/rfc_quiz_audit.py
+python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+4. 日英の同じ設問を人が読み比べ, 引用節と判断の根拠を確認する. 公開後に両 URL を開いて採点と解説を確認する. 自動テストの合格は意味の確認や公開の証明にはならない.
+
+既存の形式を使うページは少しずつ移行する. JSON と生成後の HTML は同じ変更に含める. オフラインで常に使う教材や静的ファイルを変更する場合は `quiz-sw.js` のキャッシュ版を更新する.
+
+## 従来形式
+
 このテンプレートは、`education/quiz_template_skeleton.html` をコピーして、任意テーマのクイズページを作成するためのガイドです。既存のクイズと同じ回答、採点、解説表示を使えます。
 
 ## 使い方（最短）
