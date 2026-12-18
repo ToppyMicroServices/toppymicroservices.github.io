@@ -111,6 +111,18 @@ These quizzes are not designed for certifications or rote memorization. Their pu
   - (7) Related topics / adjacent concepts to connect the learning (briefly)
 - Author the question and explanation blocks so Markdown-like formatting is safely/consistently rendered by the quiz template.
 
+### Bilingual drill maintenance
+
+The RFC drill pages use ASCII periods and commas in Japanese questions, hints, choices and explanations. The convention is limited to `education/quiz_rfc*_ja.html`. Other quiz families, page metadata and Japanese navigation can retain their normal typography. Use natural Japanese and preserve literal protocol values.
+
+New multiple-choice drills use paired sources under `scripts/quizzes/`. The shared template produces complete HTML for indexing, offline use and readers without JavaScript. The existing quiz runtime still handles scoring and optional progress storage. See [the authoring guide](education/QUIZ_TEMPLATE.md) for migration, review and rebuild steps. A change to the meaning or order of a stored answer requires a progress-version change in both languages.
+
+### Offline quizzes
+
+Open either course index online before installing the quiz app in a supporting browser. The worker is limited to `/education/`. It keeps the two indexes, the RFC 8470 pair and required static files for offline use, plus up to 32 recently fetched public quiz pages. The first visit to another quiz needs a connection. A failed connection falls back to the saved copy. Server errors remain visible. Reload online to refresh a page.
+
+The app manifest is `education/quiz.webmanifest`. The root `manifest.json` describes authoring policy. The worker stores static resources only. It excludes external sites, authorization headers, range requests, non-GET traffic, private responses and unknown query parameters. The separate, opt-in progress control manages answers. Clear browser site data to remove local copies. No service worker is registered for the root site.
+
 ## Research References
 Some pages reference external research outputs associated with ToppyMicroServices.
 
@@ -144,15 +156,28 @@ tidy -qe Economy_AI_ERA.html
 ```
 
 ## Deployment
-The site is deployed automatically using GitHub Actions and GitHub Pages.
 
-Automated via GitHub Actions (`.github/workflows/static.yml`). Workflow:
-1. Trigger: push to `main` or manual dispatch.
-2. Steps: checkout → prepare a publish-only `_site/` directory → configure Pages → upload artifact → deploy.
-3. Concurrency group `pages` ensures serialized deployments without canceling in-progress.
-4. Internal-only files such as `.github/`, `.beads/`, scripts, and repository metadata are excluded from the publish artifact.
+Both `.github/workflows/static.yml` (GitHub Pages) and `.github/workflows/cloudflare-pages.yml` (www) run the following command before they package a deployment.
 
-Custom domain configured via `CNAME` (`www.toppymicros.com`). Keep `www` as the canonical host and redirect the apex domain there at the DNS/CDN edge.
+```sh
+python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+The suite checks public HTML structure, IDs, local file and fragment references, stylesheet assets, paired quiz sources, the offline worker and the RFC corpus. It uses Python 3 and Node 22. Run `python3 scripts/validate_public.py` for a quick links and markup check. Static checks cover this repository's published paths. Separately assembled research and distribution files have their own build checks. External URL checks run independently in `links.yml`.
+
+The www job publishes the checked artifact only from the main branch. See [the publishing runbook](scripts/cloudflare/README.md) for source verification and edge responsibilities. The GitHub Pages job cancels obsolete runs on the same ref. Keep `www.toppymicros.com` canonical. Verify the permanent redirect from the apex, including an existing path and query string.
+
+### Launch and release records
+
+1. **Prepare the change.** For a new product page or material launch, include the intended audience, user-visible change, supported versions, limitations, public URL, primary source and rollback revision in the PR. Link the product repository's immutable release tag or package digest where one exists. A page edit does not create a product version.
+2. **Review the evidence.** Record the source reviewer and the owner who approved any proposed News copy. Keep the stable ID and primary link aligned with the approved set in `scripts/test_homepage.py`. A launch can proceed without a News item. Leave routine edits and unpublished claims in the PR.
+3. **Publish the reviewed revision.** Require the relevant checks to pass before merge. Use the merged commit and deployment run URL as the site release identifier. Keep product tags in the product repository. An independently versioned site launch can use an owner-approved annotated tag of the form `site-YYYY-MM-DD-N` on the verified merged revision.
+4. **Check the public result.** Record the UTC check time, final canonical URL, main task on the page, language links, linked artifact version and deployment outcome in the launch record. Include mobile and keyboard checks for new interactions. Do not mark publication complete from a successful build alone.
+5. **Recover and document.** If the public check fails, identify the affected revision, revert only that change through a reviewed PR or restore the previously verified artifact, and repeat the public checks. Keep the failure and recovery evidence with the original launch. A separate announcement requires explicit approval of the destination and final copy.
+
+### Local equation rendering
+
+The theory page loads the unmodified `es5/tex-svg.js` from the npm package `mathjax@3.2.2` under `assets/mathjax-3.2.2/`, together with the upstream Apache 2.0 license. On upgrade, obtain the package with lifecycle scripts disabled, verify the registry integrity, update the versioned path, license and SHA-256 test together, and compare all displayed formulas with the preceding revision while external resources are blocked. The proof and economy pages use local font stacks.
 
 ## Contact
 For inquiries: **info@toppymicros.com**

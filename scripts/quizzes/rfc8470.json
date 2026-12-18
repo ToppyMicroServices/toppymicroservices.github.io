@@ -1,0 +1,424 @@
+{
+  "rfc": 8470,
+  "progress_version": 1,
+  "en": {
+    "subtitle": "Using Early Data in HTTP",
+    "description": "Decide when an HTTP request can use 0-RTT, how to carry replay context across proxies and when to retry after 425."
+  },
+  "ja": {
+    "subtitle": "HTTP の早期データと再試行",
+    "description": "0-RTT で送れる操作, プロキシで引き継ぐ情報, HTTP 425 を受けた後の再試行を具体例から考えます."
+  },
+  "questions": [
+    {
+      "answer": "b",
+      "level": "L1",
+      "section": "4",
+      "en": {
+        "stem": "Which request may the client start before the handshake completes?",
+        "premise": "A mobile app can resume TLS. It has no resource-specific information about replays. It needs a read-only catalog lookup, a purchase, and a new method whose safety is undocumented.",
+        "hint": "Consider the default rule for a client that knows only the method semantics.",
+        "lesson": "A **safe method** asks for an operation intended to be read-only. When choosing a first flight, distinguish permission to send from the origin's decision to act.",
+        "choices": [
+          "Send the purchase POST because its body is small",
+          "Send the catalog GET and hold the other requests",
+          "Send the new method with a unique request ID",
+          "Send all three after validating the session ticket"
+        ],
+        "reasons": [
+          "Size affects the transport budget but does not establish safety for a purchase.",
+          "The safe lookup is eligible by default. Hold unsafe and unknown methods for a completed handshake.",
+          "An identifier does not demonstrate that the server will recognize repeats of an undocumented operation.",
+          "Resumption enables early transmission but leaves the application responsible for replay effects."
+        ]
+      },
+      "ja": {
+        "stem": "接続の確立を待たずに送り始めてもよいのはどれか",
+        "premise": "モバイルアプリが TLS 接続を再開する. 商品一覧の読み取り, 購入, 安全性が未定義の独自メソッドを使う. 再送時の挙動について個別の取り決めはない.",
+        "hint": "クライアントがメソッドの性質だけを知っている場合の既定の扱いを考える.",
+        "lesson": "**安全なメソッド**は読み取りを意図した操作を求める. 最初に何を送れるかと, サーバーがいつ処理できるかを分けて判断する.",
+        "choices": [
+          "本文の短い購入用 POST を先に送る",
+          "一覧の GET を先に送り, 残りは待つ",
+          "識別子を付けて独自メソッドを先に送る",
+          "再開チケットの確認後に全部を送る"
+        ],
+        "reasons": [
+          "データ量が小さくても, 購入操作を繰り返してよい根拠にはならない.",
+          "読み取りは既定で送信が許される. 安全でない操作と安全性が不明な操作は接続確立を待つ.",
+          "識別子を付けるだけでは, サーバーが重複を判定できる保証がない.",
+          "チケットで接続を再開できても, 操作の重複が及ぼす影響は別途考える必要がある."
+        ]
+      }
+    },
+    {
+      "answer": "d",
+      "level": "L2",
+      "section": "3",
+      "en": {
+        "stem": "Which default protects the resource before an exception is configured?",
+        "premise": "An origin receives a GET in early data. This legacy route consumes a single-use download credit. The application has no explicit early-data policy and the request has no Early-Data field.",
+        "hint": "Look at the effect of a second execution on the same account.",
+        "lesson": "**Replay** can repeat an application effect even when the method name suggests a read. An origin needs a default for resources whose behavior has not been reviewed.",
+        "choices": [
+          "Count the download immediately because the method is safe",
+          "Act immediately once a valid session cookie is present",
+          "Charge now and confirm the response after the handshake",
+          "Reject early data or defer the debit until TLS completes"
+        ],
+        "reasons": [
+          "A GET can have a real side effect on this route. The method alone does not settle the origin's decision.",
+          "A cookie identifies a session but cannot show whether this is the only execution.",
+          "Delaying the response leaves the earlier change to the account in place.",
+          "Without explicit resource information the origin must reject early data or prevent premature processing. A per-resource policy is recommended."
+        ]
+      },
+      "ja": {
+        "stem": "例外を設定するまで, どの扱いなら利用枠を守れるか",
+        "premise": "あるダウンロード用 GET は旧仕様のため, 実行すると利用枠を1回分消費する. 配信元はこのリクエストを早期データで受け取った. 個別の設定も Early-Data ヘッダーもない.",
+        "hint": "同じアカウントで処理が重複したときに何が変わるかを考える.",
+        "lesson": "**リプレイ**によって, 読み取りに見える要求でもアプリ側の処理が重複し得る. 動作を確認していない経路にどんな初期設定を適用するかが焦点となる.",
+        "choices": [
+          "安全なメソッドなので直ちに利用枠を減らす",
+          "有効なセッション Cookie を確認したら枠を減らす",
+          "枠を先に減らし, 応答の送信だけを接続確立後にする",
+          "早期データを拒否するか, TLS 確立まで引き落としを待つ"
+        ],
+        "reasons": [
+          "この経路の GET は実際に利用枠を変える. メソッド名だけで処理開始を決められない.",
+          "セッションを識別できても, 同じ操作が一度しか実行されない証明にはならない.",
+          "応答を遅らせても, 既に行った残高の変更は取り消せない.",
+          "個別の情報がなければ早期データを拒むか, 確立前の処理を防ぐ必要がある. 経路別の設定も推奨される."
+        ]
+      }
+    },
+    {
+      "answer": "a",
+      "level": "L2",
+      "section": "3",
+      "en": {
+        "stem": "Which work can the origin do while it waits for the remaining bytes?",
+        "premise": "Headers arrive in early data. The body will finish after the handshake. Routing is a pure lookup, but reserving stock or publishing an event changes shared state. Repeated reservations are unacceptable.",
+        "hint": "Identify the first externally visible effect.",
+        "lesson": "With a **partial request**, the significant boundary is the first action on its contents. Parsing can be separated from committing effects in a request pipeline.",
+        "choices": [
+          "Parse headers and look up the route without reserving stock",
+          "Reserve stock because the last byte arrives after the handshake",
+          "Publish the reservation event but delay writing the order",
+          "Apply the reservation upon reading an authenticated header"
+        ],
+        "reasons": [
+          "A pure lookup has no application side effect. The actual reservation can wait for the completed handshake and request.",
+          "The timing of a later byte cannot protect a reservation already made.",
+          "A downstream consumer can act on that event before the order is written.",
+          "Header authentication does not make repeated changes harmless."
+        ]
+      },
+      "ja": {
+        "stem": "残りのデータを待つ間にどの作業まで進められるか",
+        "premise": "ヘッダーは早期データで届き, 本文は接続確立後に届き終わる. 経路の検索では状態を変えない. 在庫の確保とイベントの発行は共有状態を変え, 二重確保は許されない.",
+        "hint": "外部から観測できる変化が最初に起きる時点を探す.",
+        "lesson": "**部分的なリクエスト**では, 内容に基づいて最初に行動する時点が重要になる. 処理を設計する際には解析と状態変更を分けられる.",
+        "choices": [
+          "在庫を確保せずヘッダーの解析と経路検索を行う",
+          "最後のバイトが接続確立後に届くので在庫を確保する",
+          "注文の書き込みは待つが, 確保イベントは先に発行する",
+          "認証済みヘッダーを読み取った段階で在庫を引き当てる"
+        ],
+        "reasons": [
+          "ここでの検索には副作用がない. 在庫の確保は接続の確立と要求の受信完了を待てる.",
+          "後続データの到着時点では, 先に行った確保を保護できない.",
+          "別のサービスがイベントを受け取ると, 注文の記録前に処理が進んでしまう.",
+          "ヘッダーが正当でも, 同じ変更を繰り返したときの影響は残る."
+        ]
+      }
+    },
+    {
+      "answer": "c",
+      "level": "L2",
+      "section": "4",
+      "en": {
+        "stem": "What should the client do with the outstanding request after TLS rejection?",
+        "premise": "A client optimistically sent a catalog request using HTTP/2 framing. TLS rejects early data and negotiates a different application protocol. The client still needs the result.",
+        "hint": "Separate rejection by the transport from a response produced by HTTP.",
+        "lesson": "**TLS early-data rejection** means the initial bytes were not accepted as application input. The negotiated protocol determines how a fresh request is encoded.",
+        "choices": [
+          "Wait for a 425 response before sending anything else",
+          "Replay the old frames unchanged on the established connection",
+          "Start anew using the protocol the handshake actually selected",
+          "Resume the old request from the first unacknowledged frame"
+        ],
+        "reasons": [
+          "The TLS layer rejected the bytes. No HTTP response to that request is required.",
+          "The negotiated protocol may require a different message format.",
+          "The client still wants the result, so it resends the request using the newly negotiated protocol.",
+          "TLS rejection leaves no accepted HTTP request prefix on which to resume."
+        ]
+      },
+      "ja": {
+        "stem": "TLS が拒否した後も必要な要求をどう扱うか",
+        "premise": "クライアントは HTTP/2 を想定して商品一覧の要求を先に送った. TLS は早期データを拒否し, 別のアプリケーションプロトコルを選択した. 一覧の取得は続けたい.",
+        "hint": "トランスポート層での拒否と HTTP の応答を区別する.",
+        "lesson": "**TLS での早期データ拒否**では, 先に送ったバイト列はアプリケーションに受理されていない. 改めて送る形式は接続時の合意で決まる.",
+        "choices": [
+          "HTTP の 425 応答が届くまで次の送信を待つ",
+          "確立した接続で最初のフレームをそのまま再送する",
+          "実際に選ばれたプロトコルで初めから要求を送る",
+          "未確認の先頭フレームから以前の送信を再開する"
+        ],
+        "reasons": [
+          "TLS がデータを拒否したため, この要求への HTTP 応答が返るとは限らない.",
+          "合意したプロトコルが異なれば, 要求の表現形式も変わり得る.",
+          "この例では結果が必要なので, 新たに合意した方式に従って要求を送信し直す.",
+          "TLS が早期データを拒否した場合, 受理済みの HTTP 要求の一部を前提にできない."
+        ]
+      }
+    },
+    {
+      "answer": "a",
+      "level": "L3",
+      "section": "5.1",
+      "en": {
+        "stem": "What must the proxy put on the forwarded request?",
+        "premise": "A proxy has an established connection to an origin that understands early data. It forwards a client's early request before completing the incoming handshake. No marker arrived from the user agent.",
+        "hint": "A connection to the next server says nothing about completion on the previous hop.",
+        "lesson": "The **Early-Data** field carries replay context between HTTP hops. This lets an origin apply its own processing policy after TLS termination at a proxy.",
+        "choices": [
+          "Add Early-Data with value 1 as an ordinary request field",
+          "Omit the marker because the upstream connection is established",
+          "Add Early-Data to the Connection list to limit its lifetime",
+          "Reject the request because the original user agent sent no marker"
+        ],
+        "reasons": [
+          "Forwarding before the incoming handshake completes requires the marker, even over an established upstream connection.",
+          "A completed upstream handshake provides no evidence about duplication on the incoming hop.",
+          "The field has to survive intermediaries and cannot be nominated by Connection.",
+          "An initiating user agent need not set the field. The forwarding proxy supplies the missing context."
+        ]
+      },
+      "ja": {
+        "stem": "転送する要求にプロキシが加えるべきものは何か",
+        "premise": "クライアントは早期データで要求を送り, 印を付けていない. プロキシは受信側の接続確立前に, 既に接続済みで早期データに対応する配信元へ要求を転送する.",
+        "hint": "次の接続が確立済みでも, 直前の接続の状態までは分からない.",
+        "lesson": "**Early-Data** はリプレイの可能性を次の HTTP 処理者に伝える. プロキシが TLS を終端しても, 配信元はこの情報を基に処理を判断できる.",
+        "choices": [
+          "通常の要求ヘッダーに Early-Data を値 1 で加える",
+          "配信元との接続が既に確立しているので印を省略する",
+          "Connection に Early-Data を列挙して有効範囲を限定する",
+          "送信元がヘッダーを付けていないことを理由に要求を拒否する"
+        ],
+        "reasons": [
+          "クライアント側の接続確立前に転送するため, 配信元側が接続済みでもこの印が必要になる.",
+          "配信元との接続状態からは, 受信側で要求が重複し得るかどうかを判断できない.",
+          "後続の中継にも情報を渡す必要があり, Connection に列挙することは禁止されている.",
+          "最初の利用者エージェントに付与義務はない. 必要な情報は転送する中継者が補う."
+        ]
+      }
+    },
+    {
+      "answer": "d",
+      "level": "L3",
+      "section": "5.1",
+      "en": {
+        "stem": "How should the origin handle the malformed indication?",
+        "premise": "An origin receives two Early-Data fields with conflicting values over a completed TLS connection. Executing the requested operation twice would be unsafe. No application-level replay protection is available.",
+        "hint": "The receiver needs a conservative interpretation even if the sender broke the field syntax.",
+        "lesson": "The marker expresses a **single bit** about an earlier hop. An origin must guard an operation that cannot safely tolerate duplication.",
+        "choices": [
+          "Use the final field and act if that value is zero",
+          "Wait for the current handshake to finish and then act",
+          "Ignore both fields because a sender may include only one",
+          "Treat the fields as one indication and return 425"
+        ],
+        "reasons": [
+          "Ordering cannot erase a possible earlier replay. Multiple instances have a defined interpretation.",
+          "That handshake has already finished. Waiting on this hop cannot undo exposure on a prior one.",
+          "The sender limit coexists with an explicit rule for receivers handling invalid or duplicate fields.",
+          "The receiving server interprets invalid or multiple values as 1. Because processing is unsafe here, the mandatory response is 425."
+        ]
+      },
+      "ja": {
+        "stem": "配信元は形式が不正な通知をどう扱うべきか",
+        "premise": "TLS の確立後に, 値が食い違う2個の Early-Data ヘッダーが届いた. 操作の二重実行は許されず, アプリ側に重複を防ぐ仕組みもない.",
+        "hint": "送信側が形式を守らない場合にも, 受信側には定められた解釈がある.",
+        "lesson": "この印は以前の経路に関する **1ビットの情報** を伝える. 重複すると危険な処理の実行可否を判断するために使う.",
+        "choices": [
+          "末尾の値だけを使い, その値がゼロなら実行する",
+          "現在の接続が確立するのを待ってから実行する",
+          "送信側の個数制限に反しているので両方とも無視する",
+          "1個の有効な通知とみなして 425 を返す"
+        ],
+        "reasons": [
+          "ヘッダーの順序で過去のリプレイの可能性は消えない. 複数ある場合の解釈が定められている.",
+          "その接続は既に確立済みであり, 待っても以前の接続で生じた危険は解消しない.",
+          "送信側に対する制限とは別に, 受信側が不正な値や複数の値を扱う規則がある.",
+          "不正な値や複数の値は値 1 として解釈する. この操作は安全に処理できないため 425 を返す必要がある."
+        ]
+      }
+    },
+    {
+      "answer": "b",
+      "level": "L2",
+      "section": "4, 5.2",
+      "en": {
+        "stem": "Which retry behavior meets the early-data rules?",
+        "premise": "A browser sent a search in early data and received 425 Too Early. The search is still wanted. The retry scheduler can wait for the current connection or open a new resumed one.",
+        "hint": "Distinguish the obligation to retry from the recommendation about automation.",
+        "lesson": "A **425** response signals that processing a potentially replayed request was unacceptable. The retry policy must remove that exposure.",
+        "choices": [
+          "Drop the search and mark the resource unavailable",
+          "Retry after the handshake, normally without a user prompt",
+          "Retry in the first flight of another resumed connection",
+          "Wait a fixed interval and retry with any available key"
+        ],
+        "reasons": [
+          "The server declined this delivery context. The response does not establish that the resource is unavailable.",
+          "Clients using early data must retry on 425. Automatic retry is recommended and the retry cannot be sent in early data.",
+          "A different session does not remove the restriction against retrying in early data.",
+          "Elapsed time is not the condition. The retry must avoid early data regardless of the delay."
+        ]
+      },
+      "ja": {
+        "stem": "早期データに関する規則を満たす再試行はどれか",
+        "premise": "ブラウザーが検索を早期データで送り, 425 Too Early を受け取った. 検索結果は引き続き必要で, 現在の接続の確立を待つことも別の接続を再開することもできる.",
+        "hint": "再試行の義務と, 自動化に対する推奨の強さを区別する.",
+        "lesson": "**425** はリプレイの可能性を伴う要求の処理をサーバーが避けたことを示す. 再試行ではその可能性を取り除く必要がある.",
+        "choices": [
+          "検索を破棄し, 対象のリソースを利用不可と記録する",
+          "接続確立後に, 通常は自動で検索を再試行する",
+          "別の接続を再開し, 最初の送信で早期データを再利用する",
+          "一定時間だけ待ってから, 利用できる鍵で直ちに再試行する"
+        ],
+        "reasons": [
+          "送信時の条件を理由に処理が見送られた. リソース自体が利用不可とは限らない.",
+          "早期データを使ったクライアントは 425 に対して再試行する. 自動化は推奨で, 再試行時の早期データは禁止される.",
+          "別の接続を選んでも, 再試行を早期データで行ってはいけないという制約が残る.",
+          "時間の長さは判断基準にならない. 待ち時間にかかわらず再試行では早期データを避ける."
+        ]
+      }
+    },
+    {
+      "answer": "c",
+      "level": "L3",
+      "section": "5.2",
+      "en": {
+        "stem": "Which response path must this intermediary use?",
+        "premise": "A second proxy receives a request already carrying Early-Data: 1, preserves the field and forwards the request. It receives 425. Its incoming and outgoing handshakes are complete.",
+        "hint": "Work out where the marker first appeared relative to this proxy.",
+        "lesson": "For **intermediary retries**, responsibility depends on the request as received. This distinction matters when a chain contains more than one TLS termination point.",
+        "choices": [
+          "Consume 425 and retry because both connections are established",
+          "Convert 425 to a permanent error and cache it at this proxy",
+          "Forward 425 to the preceding client in the chain",
+          "Remove the original marker and resubmit the request locally"
+        ],
+        "reasons": [
+          "The completed local connections do not cover the original hop that caused the marker.",
+          "425 is not cacheable by default. A permanent failure would also hide the retry signal.",
+          "This proxy received and forwarded a marked request. It must pass 425 back so the earlier participant can respond.",
+          "Removing the marker loses the earlier context and conflicts with the forwarding rules in Section 5.1."
+        ]
+      },
+      "ja": {
+        "stem": "この中継者は応答をどのように扱う必要があるか",
+        "premise": "2台目のプロキシが Early-Data: 1 の付いた要求を受け取り, ヘッダーを保持して転送したところ 425 が返った. このプロキシの両側では TLS が確立している.",
+        "hint": "印がこのプロキシに届く前からあったのかを確認する.",
+        "lesson": "**中継者による再試行**の責任範囲は受信時の状態で変わる. TLS の終端が複数ある経路で必要な区別である.",
+        "choices": [
+          "両方の接続が確立したので応答を止めて自分で再試行する",
+          "恒久的なエラーに変換してこのプロキシで保存する",
+          "直前のクライアントへ 425 をそのまま返す",
+          "元のヘッダーを取り除き, 同じ要求をその場で送り直す"
+        ],
+        "reasons": [
+          "手元の接続が確立しても, 印が付く原因となった元の経路までは保証できない.",
+          "425 は既定ではキャッシュできない. 恒久的な失敗に変えると再試行の判断材料も失われる.",
+          "受信時から印の付いていた要求を転送したため, 以前の経路で対処できるよう 425 を戻す義務がある.",
+          "印の除去は以前の経路の情報を失わせ, Section 5.1 の転送規則にも反する."
+        ]
+      }
+    },
+    {
+      "answer": "d",
+      "level": "L3",
+      "section": "6.1",
+      "en": {
+        "stem": "What should the gateway do until origin support is known?",
+        "premise": "A gateway receives a request directly in early data with no preexisting marker. Its new origin has not been checked for handling the marker or generating 425. The client handshake is still in progress.",
+        "hint": "Check which peer can interpret the replay signal before selecting a forwarding time.",
+        "lesson": "A **gateway** needs compatible origin behavior to forward immediately. During migration, a new backend may lack the expected response handling.",
+        "choices": [
+          "Forward now with the marker because every HTTP origin understands it",
+          "Forward now over a separate connection with a fresh handshake",
+          "Forward the headers now and send any request body later",
+          "Wait for the incoming handshake or respond with 425"
+        ],
+        "reasons": [
+          "Support for the field and a correct 425 response must be known before early forwarding.",
+          "A fresh outgoing connection does not remove the risk attached to the incoming request.",
+          "Headers alone may cause work at the origin. Splitting the message does not establish origin support.",
+          "Both are recommended when origin support is uncertain. The gateway can avoid early forwarding while the route is being checked."
+        ]
+      },
+      "ja": {
+        "stem": "配信元の対応状況が分かるまでゲートウェイはどうすべきか",
+        "premise": "クライアントが早期データで送った要求が直接届いた. 受信時に印は付いていない. 新しい配信元が印を理解して適切に 425 を返すかは未確認で, 受信側の接続もまだ確立していない.",
+        "hint": "早期転送の前に, どの相手が印の意味を理解できる必要があるかを考える.",
+        "lesson": "**ゲートウェイ**が直ちに転送するには, 配信元の対応が必要である. 移行直後のバックエンドが想定した応答を返せるとは限らない.",
+        "choices": [
+          "すべての HTTP 配信元が印を理解すると考え, 印を付けて直ちに転送する",
+          "配信元と別の接続を確立して直ちに転送する",
+          "ヘッダーだけを先に転送し, 本文を後から送る",
+          "受信側の接続確立を待つか, 425 を応答する"
+        ],
+        "reasons": [
+          "早期に転送する前に, 配信元がヘッダーを理解して適切に 425 を返せると分かっている必要がある.",
+          "送信側で新たな接続を確立しても, 受信した要求に伴うリプレイの可能性は残る.",
+          "配信元はヘッダーだけでも処理を始め得る. 分割しても配信元の対応は確認できない.",
+          "配信元の対応が不明な場合に推奨される2つの方法である. 確認が済むまで早期転送を避けられる."
+        ]
+      }
+    },
+    {
+      "answer": "a",
+      "level": "L4",
+      "section": "6.2",
+      "en": {
+        "stem": "Which rollout rule preserves consistent handling during a gradual release?",
+        "premise": "Two instances can accept the same early bytes. One would immediately apply an account change and the other would defer it. Load balancing cannot guarantee a single recipient. The team must choose when to enable early processing.",
+        "hint": "Consider the decisions of every instance capable of seeing the same data.",
+        "lesson": "**Consistent handling** is a fleet property. Different decisions about the same bytes can produce effects even when the chosen path appears to have deferred processing.",
+        "choices": [
+          "Defer action while the instances can disagree about those bytes",
+          "Let each instance follow its own local release flag independently",
+          "Let the first responding instance decide for all other recipients",
+          "Enable early processing when a majority has received the update"
+        ],
+        "reasons": [
+          "A server must not act early if another instance could decide differently. Consistency is a prerequisite and does not by itself establish replay safety.",
+          "Independent flags are precisely what allow incompatible decisions about one request.",
+          "The first response cannot reverse side effects already triggered elsewhere.",
+          "A minority still capable of making a different decision remains relevant to the requirement."
+        ]
+      },
+      "ja": {
+        "stem": "段階的な更新中に処理の一貫性を守る条件はどれか",
+        "premise": "同じ早期データを受理できる2台のうち, 一方はアカウントの変更をすぐに実行し, 他方は待つ. 負荷分散では受信先が1台に限られる保証がない. 早期処理を許す時期を決めたい.",
+        "hint": "同じデータを受け取る可能性がある全インスタンスの判断を考える.",
+        "lesson": "**処理の一貫性**はサーバー群全体で考える. 同じデータについて判断が分かれると, 手元の経路が処理を待っても別の場所で変更が生じ得る.",
+        "choices": [
+          "同じデータで判断が分かれ得る間は, 実行を接続確立まで待つ",
+          "個々のサーバーの更新フラグに従って独立に実行を決める",
+          "最初に応答したインスタンスの判断を残りにも適用する",
+          "過半数のインスタンスで更新が済んだら早期処理を有効にする"
+        ],
+        "reasons": [
+          "別のインスタンスが異なる判断をし得るなら早期の実行は禁止される. 一貫性を満たしてもリプレイ対策は別途必要になる.",
+          "個別の設定に従うと, まさに同じ要求に対して異なる決定が起こり得る.",
+          "最初の応答が出た時点で, 別のサーバーで既に発生した副作用を取り消せる保証はない.",
+          "少数であっても異なる判断をする可能性のあるサーバーがあれば, この制約の対象になる."
+        ]
+      }
+    }
+  ]
+}

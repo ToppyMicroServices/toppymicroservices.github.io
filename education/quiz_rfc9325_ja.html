@@ -62,10 +62,10 @@
         <div class="body">
           <p class="question-premise">このprotocolはTCP上でTLSをchannel securityとして再利用し,現在のTLS libraryとの広い相互運用性を必要とします.新しいtransport protocol自体を定義するものではありません.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q1" value="a"> A. 新規設計のprotocolはすべてTLS 1.2を組み込めないため,TLS 1.3だけを必須にする.</label>
-            <label class="choice"><input type="radio" name="Q1" value="b"> B. 既存libraryとの相互運用性が必要な場合,TLS 1.3は任意なのでTLS 1.2だけを必須にする.</label>
-            <label class="choice"><input type="radio" name="Q1" value="c"> C. TLS 1.2とTLS 1.3を組み込み,利用可能ならTLS 1.3を優先し,それ以前のversionはnegotiationしない.</label>
-            <label class="choice"><input type="radio" name="Q1" value="d"> D. TLS 1.3を最初に提示するが,legacy agentが失敗した場合はTLS 1.1までfallbackする.</label>
+            <label class="choice"><input type="radio" name="Q1" value="a"> A. 新規設計のprotocolはすべてTLS 1.2を組み込めないため,TLS 1.3だけを必須にする</label>
+            <label class="choice"><input type="radio" name="Q1" value="b"> B. 既存libraryとの相互運用性が必要な場合,TLS 1.3は任意なのでTLS 1.2だけを必須にする</label>
+            <label class="choice"><input type="radio" name="Q1" value="c"> C. TLS 1.2とTLS 1.3を組み込み,利用可能ならTLS 1.3を優先し,それ以前のversionはnegotiationしない</label>
+            <label class="choice"><input type="radio" name="Q1" value="d"> D. TLS 1.3を最初に提示するが,legacy agentが失敗した場合はTLS 1.1までfallbackする</label>
           </fieldset><div class="explain">**解説:**
 A: RFC 9325 Section 3.1.1のTLS/DTLS 1.3だけを使う規則は,新しいtransport protocolに対するものです.TLSを再利用する新しいapplication protocolには別の規則があります.
 B: Section 3.1.1はTLS 1.2のsupportを要求し,TLS 1.3のsupportを推奨しますが,TLS 1.2だけを目標方針にはしていません.
@@ -79,10 +79,10 @@ D: Section 3.1.1はTLS 1.0とTLS 1.1のnegotiationを禁止します.互換性�
         <div class="body">
           <p class="question-premise">A2A control protocolにはSTARTTLS相当のupgradeだけがあります.現在のagentはupgrade responseがないとplaintextのまま続行します.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q2" value="a"> A. TLSをnegotiationできない場合にplaintextを禁止し,connectionを失敗させるstrict local policyを提供して有効にする.</label>
-            <label class="choice"><input type="radio" name="Q2" value="b"> B. application authenticationがstrippingを補うため,grantが認証済みならplaintextを続行する.</label>
-            <label class="choice"><input type="radio" name="Q2" value="c"> C. upgradeを1回再試行し,peerがextension未対応の場合はplaintextで続行する.</label>
-            <label class="choice"><input type="radio" name="Q2" value="d"> D. strict upgradeの規則はpublic web browserだけに適用されるため,private networkではplaintextを許可する.</label>
+            <label class="choice"><input type="radio" name="Q2" value="a"> A. TLSをnegotiationできない場合にplaintextを禁止し,connectionを失敗させるstrict local policyを提供して有効にする</label>
+            <label class="choice"><input type="radio" name="Q2" value="b"> B. application authenticationがstrippingを補うため,grantが認証済みならplaintextを続行する</label>
+            <label class="choice"><input type="radio" name="Q2" value="c"> C. upgradeを1回再試行し,peerがextension未対応の場合はplaintextで続行する</label>
+            <label class="choice"><input type="radio" name="Q2" value="d"> D. strict upgradeの規則はpublic web browserだけに適用されるため,private networkではplaintextを許可する</label>
           </fieldset><div class="explain">**解説:**
 A: RFC 9325 Section 3.2は,dynamic upgradeだけを持つprotocolにstrict local policyを要求し,管理者がそれを使ってTLS未確立時のplaintextを禁止するよう求めます.
 B: grantは保護されていない通信のconfidentialityやintegrityを回復しません.Section 3.2はsecure channel確立前のstrippingとcommand injectionを対象にします.
@@ -96,10 +96,10 @@ D: Section 3.2はdynamic upgradeだけを持つprotocolについて規定しま�
         <div class="body">
           <p class="question-premise">gateway fleetは1個のsession-ticket encryption keyを90日間共有します.ticketも90日間有効で,退役gatewayはincident分析のため古いkeyを保持します.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q3" value="a"> A. 最初のfull handshakeがTLS 1.3なら,後のticket管理でforward secrecyが弱まることはないため受理する.</label>
-            <label class="choice"><input type="radio" name="Q3" value="b"> B. 共有keyは維持し,ticket confidentialityはkey lifetimeと独立なのでticket identifierだけ短くする.</label>
-            <label class="choice"><input type="radio" name="Q3" value="c"> C. audit recoveryのため古いkeyを保持し,同じfleet-wide keyでもう一度ticketをencryptする.</label>
-            <label class="choice"><input type="radio" name="Q3" value="d"> D. resumption情報の認証と暗号化,定期的なkey rotationと破棄,rotationに対応した有限のticket lifetimeを要求する.</label>
+            <label class="choice"><input type="radio" name="Q3" value="a"> A. 最初のfull handshakeがTLS 1.3なら,後のticket管理でforward secrecyが弱まることはないため受理する</label>
+            <label class="choice"><input type="radio" name="Q3" value="b"> B. 共有keyは維持し,ticket confidentialityはkey lifetimeと独立なのでticket identifierだけ短くする</label>
+            <label class="choice"><input type="radio" name="Q3" value="c"> C. audit recoveryのため古いkeyを保持し,同じfleet-wide keyでもう一度ticketをencryptする</label>
+            <label class="choice"><input type="radio" name="Q3" value="d"> D. resumption情報の認証と暗号化,定期的なkey rotationと破棄,rotationに対応した有限のticket lifetimeを要求する</label>
           </fieldset><div class="explain">**解説:**
 A: RFC 9325 Section 3.4はresumptionを別のhandshakeとして扱い,ticket key侵害がforward secrecyの利益を失わせ得ると説明します.
 B: identifier長は露出期間を制限しません.Section 3.4が重視するのは強いticket暗号化,key rotation,key破棄,妥当な有効期間です.
@@ -113,10 +113,10 @@ D: Section 3.4がこれらのcontrolを直接示します.目的はresumptionが
         <div class="body">
           <p class="question-premise">agentはcreditを移転するnon-idempotent taskを0-RTT dataとして送ります.A2A profileにはTLS 1.3を使うとの記載しかなく,replay処理や対象operationを定めていません.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q4" value="a"> A. grantが期限内なら使える.authorization validityはrequestがreplayされていないことも証明する.</label>
-            <label class="choice"><input type="radio" name="Q4" value="b"> B. 現在のprofileでは使えない.0-RTTには,replayの結果を含め,適切で安全な利用条件を定める明示的なprotocol ruleが必要である.</label>
-            <label class="choice"><input type="radio" name="Q4" value="c"> C. serverがTLS session ticketを保存すれば使える.ticketの一意性によりearly-data requestは1回だけ実行される.</label>
-            <label class="choice"><input type="radio" name="Q4" value="d"> D. RFC 9325はapplication protocolの0-RTTを恒久的に禁止するため,すべてのA2A operationで使えない.</label>
+            <label class="choice"><input type="radio" name="Q4" value="a"> A. grantが期限内なら使える.authorization validityはrequestがreplayされていないことも証明する</label>
+            <label class="choice"><input type="radio" name="Q4" value="b"> B. 現在のprofileでは使えない.0-RTTには,replayの結果を含め,適切で安全な利用条件を定める明示的なprotocol ruleが必要である</label>
+            <label class="choice"><input type="radio" name="Q4" value="c"> C. serverがTLS session ticketを保存すれば使える.ticketの一意性によりearly-data requestは1回だけ実行される</label>
+            <label class="choice"><input type="radio" name="Q4" value="d"> D. RFC 9325はapplication protocolの0-RTTを恒久的に禁止するため,すべてのA2A operationで使えない</label>
           </fieldset><div class="explain">**解説:**
 A: grant validityとreplay resistanceは独立です.認可済みrequestの複製でも同じstate changeを複数回起こせます.
 B: RFC 9325 Section 3.10は,適切で安全な条件を説明する明示的仕様がなければapplicationが0-RTTを避けるよう求めます.このprofileにはその規則がありません.
@@ -130,10 +130,10 @@ D: Section 3.10は一律禁止ではありません.明示的なapplication仕�
         <div class="body">
           <p class="question-premise">mutual TLSはagentをgatewayへ認証します.gatewayはbackendへ別のTLS connectionを開き,client certificateから転記したunsigned X-Agent-Identity headerを送ります.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q5" value="a"> A. 2区間がそれぞれTLSを使うため,backendとagentの間にend-to-end mutual TLSが成立する.</label>
-            <label class="choice"><input type="radio" name="Q5" value="b"> B. gatewayがRFC 9325のcipher checkを通過すれば,backendはheaderをclient certificateとして扱える.</label>
-            <label class="choice"><input type="radio" name="Q5" value="c"> C. 各TLS channelだけが保護される.gateway越しのidentity assertionには別のintegrity protectionが必要である.</label>
-            <label class="choice"><input type="radio" name="Q5" value="d"> D. TLSをintermediaryで終端することはBCPで禁止されるため,backendには利用可能なsecurity propertyがない.</label>
+            <label class="choice"><input type="radio" name="Q5" value="a"> A. 2区間がそれぞれTLSを使うため,backendとagentの間にend-to-end mutual TLSが成立する</label>
+            <label class="choice"><input type="radio" name="Q5" value="b"> B. gatewayがRFC 9325のcipher checkを通過すれば,backendはheaderをclient certificateとして扱える</label>
+            <label class="choice"><input type="radio" name="Q5" value="c"> C. 各TLS channelだけが保護される.gateway越しのidentity assertionには別のintegrity protectionが必要である</label>
+            <label class="choice"><input type="radio" name="Q5" value="d"> D. TLSをintermediaryで終端することはBCPで禁止されるため,backendには利用可能なsecurity propertyがない</label>
           </fieldset><div class="explain">**解説:**
 A: 2本のhop-by-hop TLS channelは1本のTLS channelになりません.第2区間で認証されるendpointはgatewayであり,元agentではありません.
 B: cipherとversionのcheckはchannelを保護しますが,unsigned application headerを以前のchannelに関する真正な主張にはしません.
@@ -147,10 +147,10 @@ D: RFC 9325はgatewayでのTLS終端を禁止していません.問題はinterme
         <div class="body">
           <p class="question-premise">gatewayはTLS 1.3 resumptionを使い,0-RTT taskを受ける場合があります.grantとsession-bound proofを検証し,resource判断を行うbackendへidentity assertionを転送します.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q6" value="a"> A. ticket keyとlifetimeを管理し,明示的なreplay-safe task ruleがある場合だけ0-RTTを許可し,実際のsession contextでproofを検証し,backendが使うgateway assertionを保護する.</label>
-            <label class="choice"><input type="radio" name="Q6" value="b"> B. 有効なgrantを0-RTT利用許可とみなし,運用簡略化のためticket keyを再利用し,backendはgateway hostnameから元sessionを推定する.</label>
-            <label class="choice"><input type="radio" name="Q6" value="c"> C. 0-RTTは無効にするが共有ticket keyは無期限に維持し,requestが何らかのTLS connectionで届けば転送identityを受理する.</label>
-            <label class="choice"><input type="radio" name="Q6" value="d"> D. RFC 9325のversionとcipher floorを満たせば,TLS endpoint authenticationが両判断を提供するためapplication proofとbackend trust ruleを省略する.</label>
+            <label class="choice"><input type="radio" name="Q6" value="a"> A. ticket keyとlifetimeを管理し,明示的なreplay-safe task ruleがある場合だけ0-RTTを許可し,実際のsession contextでproofを検証し,backendが使うgateway assertionを保護する</label>
+            <label class="choice"><input type="radio" name="Q6" value="b"> B. 有効なgrantを0-RTT利用許可とみなし,運用簡略化のためticket keyを再利用し,backendはgateway hostnameから元sessionを推定する</label>
+            <label class="choice"><input type="radio" name="Q6" value="c"> C. 0-RTTは無効にするが共有ticket keyは無期限に維持し,requestが何らかのTLS connectionで届けば転送identityを受理する</label>
+            <label class="choice"><input type="radio" name="Q6" value="d"> D. RFC 9325のversionとcipher floorを満たせば,TLS endpoint authenticationが両判断を提供するためapplication proofとbackend trust ruleを省略する</label>
           </fieldset><div class="explain">**解説:**
 A: RFC 9325 Sections 3.4と3.10はresumptionとearly dataを扱い,Section 5.1はTLS security serviceをendpointへ限定します.grant,proof,resource authorizationは独立したapplication checkです.
 B: grantはreplay safetyもTLS session identityも提供しません.長期間共有するticket keyはSection 3.4の露出制御にも反します.

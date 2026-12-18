@@ -62,10 +62,10 @@
         <div class="body">
           <p class="question-premise">X-Agent-Roleは独自comma-separated syntaxで以前に定義され,RFC 9651もRFC 8941も参照しません.新implementationはfield仕様を変えずDictionaryとしてparseしたいとします.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q1" value="a"> A. できない.field definitionで明示的にopt inする必要があり,parserだけの変更は既存wire syntaxの再定義になる.</label>
-            <label class="choice"><input type="radio" name="Q1" value="b"> B. できる.productionで観測した全valueがRFC 9651のDictionaryとしてparseできればよい.</label>
-            <label class="choice"><input type="radio" name="Q1" value="c"> C. できる.RFC 9651はそれ以前にpublishされた全HTTP fieldのsyntaxを自動置換する.</label>
-            <label class="choice"><input type="radio" name="Q1" value="d"> D. できない.まずfieldをtrailerへ変換する必要があり,Structured Fieldsはheaderに置けない.</label>
+            <label class="choice"><input type="radio" name="Q1" value="a"> A. できない.field definitionで明示的にopt inする必要があり,parserだけの変更は既存wire syntaxの再定義になる</label>
+            <label class="choice"><input type="radio" name="Q1" value="b"> B. できる.productionで観測した全valueがRFC 9651のDictionaryとしてparseできればよい</label>
+            <label class="choice"><input type="radio" name="Q1" value="c"> C. できる.RFC 9651はそれ以前にpublishされた全HTTP fieldのsyntaxを自動置換する</label>
+            <label class="choice"><input type="radio" name="Q1" value="d"> D. できない.まずfieldをtrailerへ変換する必要があり,Structured Fieldsはheaderに置けない</label>
           </fieldset><div class="explain">**解説:**
 A: RFC 9651 Section 1は,明示的にopt inしたfieldだけへmechanismを適用し,既存fieldの再定義を目的にしないとします.
 B: 観測valueの偶然の互換性はnormative field definitionを変えず,全producerが新解釈を共有する保証にもなりません.
@@ -79,10 +79,10 @@ D: Structured Headerは主要use caseです.不足する条件はheader placemen
         <div class="body">
           <p class="question-premise">draftにはAgent-Limits is a Structured Field using RFC 9651 and may appear in requestsとしかありません.Item,List,Dictionaryのどれか,invalid limitをどう扱うかでimplementationが不一致です.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q2" value="a"> A. example serializationだけが不足する.代表field valueからparserが全normative semanticsを推定できる.</label>
-            <label class="choice"><input type="radio" name="Q2" value="b"> B. IANA registrationだけが不足する.registrationがtop-level typeとerror behaviorを自動選択する.</label>
-            <label class="choice"><input type="radio" name="Q2" value="c"> C. maximum byte sizeだけが不足する.それ以外の新fieldのapplication meaningはRFC 9651がすべて定義する.</label>
-            <label class="choice"><input type="radio" name="Q2" value="d"> D. headerまたはtrailerでの利用,top-level type,value semantics,constraint,違反時のconsequenceを定義する必要がある.</label>
+            <label class="choice"><input type="radio" name="Q2" value="a"> A. example serializationだけが不足する.代表field valueからparserが全normative semanticsを推定できる</label>
+            <label class="choice"><input type="radio" name="Q2" value="b"> B. IANA registrationだけが不足する.registrationがtop-level typeとerror behaviorを自動選択する</label>
+            <label class="choice"><input type="radio" name="Q2" value="c"> C. maximum byte sizeだけが不足する.それ以外の新fieldのapplication meaningはRFC 9651がすべて定義する</label>
+            <label class="choice"><input type="radio" name="Q2" value="d"> D. headerまたはtrailerでの利用,top-level type,value semantics,constraint,違反時のconsequenceを定義する必要がある</label>
           </fieldset><div class="explain">**解説:**
 A: exampleは理解を助けますが,全validまたはinvalid valueのapplication semanticsとfailure consequenceを選べません.
 B: registry entryはfieldを識別しますが,RFC 9651 Section 2が求めるfield-specific contractを提供しません.
@@ -96,10 +96,10 @@ D: RFC 9651 Section 2がこれらのdefinition dutyを列挙します.独立pars
         <div class="body">
           <p class="question-premise">Agent-PolicyはDictionary Structured Headerとして定義されています.unterminated Stringがあり,一方のgatewayはclosing quoteを追加してadmin=trueを受理し,他方はparse failureでfieldを無視します.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q3" value="a"> A. HTTP message signatureがvalidならrepaired valueを使う.signatureはtolerant parsingを認可する.</label>
-            <label class="choice"><input type="radio" name="Q3" value="b"> B. parseを失敗させfield全体を無視する.推測repairの受理は異なる解釈とunsafeな結果を作る.</label>
-            <label class="choice"><input type="radio" name="Q3" value="c"> C. Dictionary memberはsyntax error後も独立なので,malformed memberだけdropしてadmin=trueを処理する.</label>
-            <label class="choice"><input type="radio" name="Q3" value="d"> D. RFC 9651はparser error recoveryを意図的に未定義にするため,local policyでどちらか選ぶ.</label>
+            <label class="choice"><input type="radio" name="Q3" value="a"> A. HTTP message signatureがvalidならrepaired valueを使う.signatureはtolerant parsingを認可する</label>
+            <label class="choice"><input type="radio" name="Q3" value="b"> B. parseを失敗させfield全体を無視する.推測repairの受理は異なる解釈とunsafeな結果を作る</label>
+            <label class="choice"><input type="radio" name="Q3" value="c"> C. Dictionary memberはsyntax error後も独立なので,malformed memberだけdropしてadmin=trueを処理する</label>
+            <label class="choice"><input type="radio" name="Q3" value="d"> D. RFC 9651はparser error recoveryを意図的に未定義にするため,local policyでどちらか選ぶ</label>
           </fieldset><div class="explain">**解説:**
 A: signatureは不足syntaxを定義せず,signed inputの変更はsignatureをinvalidにもできます.parser behaviorはfield definitionに従います.
 B: RFC 9651 Sections 1.1と2.2はstrict failureを意図的に定め,parsing failureならfield全体を無視します.
@@ -113,10 +113,10 @@ D: Section 1.2はalgorithm実行と区別できないparsing behaviorを要求�
         <div class="body">
           <p class="question-premise">Agent-CapabilitiesはDictionary Structured Headerです.仕様はrunとstream keyを定義しますが,unknown keyには触れません.receiverはaudit=?1を見るとrequest全体をrejectします.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q4" value="a"> A. できる.security-sensitive fieldは仕様がsilentでも全extensionをrejectする必要がある.</label>
-            <label class="choice"><input type="radio" name="Q4" value="b"> B. できる.unknown Dictionary keyは必ずStructured Field parsingを失敗させる.</label>
-            <label class="choice"><input type="radio" name="Q4" value="c"> C. 記載された定義ではできない.recipientはdefaultでunknown memberをignoreし,reject-on-unknown ruleは明示的に指定する必要がある.</label>
-            <label class="choice"><input type="radio" name="Q4" value="d"> D. できず,receiverはunknown capabilityを実行する必要がある.memberのignoreはforward compatibilityを失う.</label>
+            <label class="choice"><input type="radio" name="Q4" value="a"> A. できる.security-sensitive fieldは仕様がsilentでも全extensionをrejectする必要がある</label>
+            <label class="choice"><input type="radio" name="Q4" value="b"> B. できる.unknown Dictionary keyは必ずStructured Field parsingを失敗させる</label>
+            <label class="choice"><input type="radio" name="Q4" value="c"> C. 記載された定義ではできない.recipientはdefaultでunknown memberをignoreし,reject-on-unknown ruleは明示的に指定する必要がある</label>
+            <label class="choice"><input type="radio" name="Q4" value="d"> D. できず,receiverはunknown capabilityを実行する必要がある.memberのignoreはforward compatibilityを失う</label>
           </fieldset><div class="explain">**解説:**
 A: security sensitivityはよりstrictなfield definitionを正当化し得ますが,既存仕様のprocessing ruleを暗黙に変更しません.
 B: syntactically validなunknown memberはparseできます.unknown application meaningとStructured Fields syntax errorは別です.
@@ -130,10 +130,10 @@ D: ignoreはmemberに基づいて動作しないことです.forward compatibili
         <div class="body">
           <p class="question-premise">Agent-StateはRFC 8941をnormative referenceとするStructured Headerです.extensionは現行gatewayがparser upgrade済みとして,RFC 9651 Date typeのexpires parameterを追加します.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q5" value="a"> A. できない.extensionもfieldが参照するRFCのtypeに制限され,Date利用前にfield definitionをreviseまたはversioningする必要がある.</label>
-            <label class="choice"><input type="radio" name="Q5" value="b"> B. できる.RFC 9651へのparser upgradeは,fieldがRFC 8941を参照していても処理する全field definitionを自動upgradeする.</label>
-            <label class="choice"><input type="radio" name="Q5" value="c"> C. できる.expiresがoptionalなら,RFC 8941 implementationはunknown Date valueを保存し,upgrade後のapplication logicへ渡す.</label>
-            <label class="choice"><input type="radio" name="Q5" value="d"> D. できない.Dateは全Structured Fieldのparameterで禁止され,RFC 9651でもtop-level Itemにしか使えない.</label>
+            <label class="choice"><input type="radio" name="Q5" value="a"> A. できない.extensionもfieldが参照するRFCのtypeに制限され,Date利用前にfield definitionをreviseまたはversioningする必要がある</label>
+            <label class="choice"><input type="radio" name="Q5" value="b"> B. できる.RFC 9651へのparser upgradeは,fieldがRFC 8941を参照していても処理する全field definitionを自動upgradeする</label>
+            <label class="choice"><input type="radio" name="Q5" value="c"> C. できる.expiresがoptionalなら,RFC 8941 implementationはunknown Date valueを保存し,upgrade後のapplication logicへ渡す</label>
+            <label class="choice"><input type="radio" name="Q5" value="d"> D. できない.Dateは全Structured Fieldのparameterで禁止され,RFC 9651でもtop-level Itemにしか使えない</label>
           </fieldset><div class="explain">**解説:**
 A: RFC 9651 Section 2.4はextensionもfieldが参照する特定Structured Fields RFCのtypeへ制限します.RFC 8941 recipientはDate syntaxをinvalidとして扱います.
 B: parser upgradeは以前invalidだったsyntaxをparse可能にし得ますが,Section 2.4はそれをriskとして指摘します.field contractの書換えではありません.
@@ -147,10 +147,10 @@ D: RFC 9651はDateをbare itemとして許し,RFC 9651に基づくfield definiti
         <div class="body">
           <p class="question-premise">agentはcombining proxyを通して複数Agent-Context header lineを送ります.backendはparse後にpreferred serializationを再構築し,message signatureを検証し,roleとscope memberからauthorizeします.</p>
           <fieldset class="choices">
-            <label class="choice"><input type="radio" name="Q6" value="a"> A. backendがserializeできるvalueは受理する.valid Structured Fields abstract valueはsender signatureとauthorization intentも立証する.</label>
-            <label class="choice"><input type="radio" name="Q6" value="b"> B. RFC 9651は各abstract valueへ1個のserializationだけを許すため,proxyにoriginal whitespaceの完全保存を要求する.</label>
-            <label class="choice"><input type="radio" name="Q6" value="c"> C. extensibility ruleはomitted memberを全signature schemeで無関係にするため,unknown memberをdropしてからsignatureを検証する.</label>
-            <label class="choice"><input type="radio" name="Q6" value="d"> D. fieldの参照RFC,placement,top-level type,constraint,error handlingを定義し,signature coverageとparsed memberのauthorization meaningを別途定義する.</label>
+            <label class="choice"><input type="radio" name="Q6" value="a"> A. backendがserializeできるvalueは受理する.valid Structured Fields abstract valueはsender signatureとauthorization intentも立証する</label>
+            <label class="choice"><input type="radio" name="Q6" value="b"> B. RFC 9651は各abstract valueへ1個のserializationだけを許すため,proxyにoriginal whitespaceの完全保存を要求する</label>
+            <label class="choice"><input type="radio" name="Q6" value="c"> C. extensibility ruleはomitted memberを全signature schemeで無関係にするため,unknown memberをdropしてからsignatureを検証する</label>
+            <label class="choice"><input type="radio" name="Q6" value="d"> D. fieldの参照RFC,placement,top-level type,constraint,error handlingを定義し,signature coverageとparsed memberのauthorization meaningを別途定義する</label>
           </fieldset><div class="explain">**解説:**
 A: RFC 9651 parsingが立証するのはabstract valueであり,signer identityやpermissionではありません.syntactic successからauthorizationを推論できません.
 B: Section 1.2は正しくparseできる範囲でserializerの違いを許します.HTTPは適切なfield lineのcombineも許し,exact whitespaceは一般contractではありません.

@@ -1,0 +1,260 @@
+{
+  "rfc": 8705,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "OAuth client authentication and certificate-bound tokens",
+    "description": "Check mutual TLS, certificate rotation and token binding at the correct OAuth endpoint."
+  },
+  "ja": {
+    "subtitle": "OAuth のクライアント認証と証明書に結び付いたトークン",
+    "description": "相互 TLS, 証明書の更新, トークンの照合について, 各エンドポイントで確認できる証拠を考えます."
+  },
+  "questions": [
+    {
+      "answer": "c",
+      "level": "L2",
+      "section": "1, 2, 3",
+      "en": {
+        "stem": "What can the resource server infer about the token?",
+        "premise": "An OAuth client authenticates to the authorization server with mutual TLS. Neither the access token nor its introspection response supplies a certificate association. No other binding record exists.",
+        "hint": "Trace the evidence presented at each endpoint.",
+        "lesson": "**Client authentication** establishes the client's identity at the token endpoint. A **certificate-bound token** also restricts who can use it at a protected resource. The two mechanisms can be deployed separately.",
+        "choices": [
+          "The earlier TLS login binds every token on that connection",
+          "The client identifier is enough to recover the certificate",
+          "There is no evidence that this token is bound to a certificate",
+          "The protocol forbids issuing any unbound token to this client"
+        ],
+        "reasons": [
+          "A check performed when issuing a token does not automatically create an association the resource server can verify.",
+          "The identifier names a client that may hold several credentials. It supplies no unique certificate thumbprint.",
+          "The resource server needs an association for this access token and a matching certificate on the resource connection.",
+          "A deployment can require binding by policy, but using mutual TLS for authentication alone creates no such universal rule."
+        ]
+      },
+      "ja": {
+        "stem": "リソースサーバーはこのトークンについて何を判断できるか",
+        "premise": "OAuth クライアントが相互 TLS で認可サーバーに認証された. アクセストークンにも照会結果にも証明書との対応情報はなく, 別の対応記録もない.",
+        "hint": "各エンドポイントで実際に確認できた証拠を考える.",
+        "lesson": "**クライアント認証**は発行時に相手を識別する. **証明書に結び付いたトークン**は保護されたリソースでの利用者も制限する. 2つの仕組みは別々に導入できる.",
+        "choices": [
+          "発行時の認証で, 同じ接続で発行した全トークンが証明書に結び付く",
+          "クライアント識別子から利用した証明書を一意に復元できる",
+          "このトークンと証明書の結び付きを示す証拠はない",
+          "このクライアントへの未結合トークンの発行は仕様上禁止される"
+        ],
+        "reasons": [
+          "発行時の認証だけでは, リソースサーバーが確認できる対応関係は自動で作られない.",
+          "同じクライアントが複数の認証情報を持つ場合がある. 識別子には証明書の指紋は含まれない.",
+          "リソースサーバーには当該トークンとの対応情報と, 利用時の接続で提示した証明書との一致が必要になる.",
+          "運用で結び付けを必須にすることはできるが, 相互 TLS で認証しただけで一律に必須になるわけではない."
+        ]
+      }
+    },
+    {
+      "answer": "a",
+      "level": "L2",
+      "section": "4, 6.2",
+      "en": {
+        "stem": "Which check fits the certificate's role at the resource server?",
+        "premise": "A public client presents its self-signed certificate during mutual TLS. The validated access token names the same certificate. This deployment relies on the token for authorization and has no separate client PKI policy.",
+        "hint": "Distinguish evidence of key control from a certification authority's statement about identity.",
+        "lesson": "A **proof of possession** shows control of the relevant private key. At a resource endpoint, a certificate can serve that role without supplying a certified client identity.",
+        "choices": [
+          "Verify possession and the token binding, then apply the access policy",
+          "Reject public clients unless a certification authority enrolled them",
+          "Use the matching certificate as permission to access every resource",
+          "Compare the certificate with the authorization server's TLS certificate"
+        ],
+        "reasons": [
+          "The TLS proof and the matching thumbprint can suffice for binding. The resource server need not reject a self-signed certificate solely for lacking a CA chain.",
+          "Public clients can obtain certificate-bound tokens without authenticating as confidential clients.",
+          "Possession does not grant scope. The token's audience and authorization limits still apply.",
+          "The token identifies the client's certificate. Server authentication serves a different purpose."
+        ]
+      },
+      "ja": {
+        "stem": "リソースサーバーでの証明書の役割に合った確認はどれか",
+        "premise": "公開クライアントが相互 TLS で自己署名証明書を提示した. 検証済みのアクセストークンは同じ証明書を指している. この環境では認可にトークンを使い, クライアントの証明書チェーンを別途要求していない.",
+        "hint": "鍵を持つことの証拠と, 認証局による身元の証明を区別する.",
+        "lesson": "**所持証明**は対応する秘密鍵を使えることを示す. リソースへのアクセスでは, 認証局による身元の証明がなくても証明書がこの役割を果たせる.",
+        "choices": [
+          "鍵の所持とトークンの結び付きを確認し, 利用条件を適用する",
+          "認証局に登録していない公開クライアントの利用を一律に拒否する",
+          "同じ証明書を提示したら, すべてのリソースへのアクセスを許可する",
+          "提示された証明書と認可サーバー自身の TLS 証明書を照合する"
+        ],
+        "reasons": [
+          "相互 TLS の証明と指紋の一致で結び付きを確認できる. 認証局の署名がないことだけを理由に拒む必要はない.",
+          "公開クライアントは機密クライアントとして認証されなくても, 証明書に結び付いたトークンを使える.",
+          "鍵を持っていても権限は増えない. トークンの対象や許可範囲を引き続き確認する.",
+          "トークンが指すのはクライアントの証明書である. サーバーの認証は別の目的を持つ."
+        ]
+      }
+    },
+    {
+      "answer": "d",
+      "level": "L3",
+      "section": "3, 6.5",
+      "en": {
+        "stem": "What does the backend need before accepting forwarded certificate metadata?",
+        "premise": "A reverse proxy terminates mutual TLS. It appends the observed certificate to an existing client-supplied field. The backend receives both values without a trusted indication of their source.",
+        "hint": "Identify who can attest to the certificate used on the client connection.",
+        "lesson": "With **TLS termination**, the proxy observes the proof on behalf of the application. RFC 8705 permits this architecture. The secure handoff is a deployment responsibility and the RFC prescribes no particular header.",
+        "choices": [
+          "Trust the first value because the proxy appends its own value last",
+          "Accept whichever value matches the token's certificate thumbprint",
+          "Accept a valid token even if there is no reliable certificate metadata",
+          "Accept only verifiable proxy metadata after excluding client values"
+        ],
+        "reasons": [
+          "The first value may be supplied by the client and need not represent the certificate used on the connection.",
+          "Matching a copied value does not show that the corresponding private key was used during this handshake.",
+          "A bound token also requires proof from the corresponding connection. Token validity alone is insufficient.",
+          "For example, the proxy can replace external fields and authenticate its handoff. The backend then compares trustworthy metadata with the token."
+        ]
+      },
+      "ja": {
+        "stem": "転送された証明書情報を採用する前に何が必要か",
+        "premise": "リバースプロキシが相互 TLS を終端し, クライアントが指定したフィールドに観測した証明書を追記する. バックエンドには出所を確認できない値が2個届く.",
+        "hint": "クライアント側の接続で使った証明書を確認できるのは誰かを考える.",
+        "lesson": "**TLS 終端**ではプロキシがアプリに代わって所持証明を確認する. RFC 8705 はこの構成を認めている. 安全な情報伝達は配備側の責任で, 特定のヘッダーは規定していない.",
+        "choices": [
+          "プロキシが末尾に追記するので, 先頭にある値を信頼する",
+          "トークンの指紋と一致する値があれば, その値を採用する",
+          "証明書の情報が確かでなくても有効なトークンだけで許可する",
+          "外部の値を排除し, 出所を検証できるプロキシの情報だけを使う"
+        ],
+        "reasons": [
+          "先頭の値はクライアントが指定した可能性があり, 接続で使った証明書と一致する保証がない.",
+          "値を複製して一致させても, 今回の接続に対応する秘密鍵を使ったことにはならない.",
+          "証明書に結び付けたトークンでは接続に対応する証明も必要になる. トークンの有効性だけでは足りない.",
+          "例えば外部から来た値を置換し, プロキシからの伝達を認証する. バックエンドは確認済みの情報をトークンと照合できる."
+        ]
+      }
+    },
+    {
+      "answer": "b",
+      "level": "L3",
+      "section": "3.1, 6.3",
+      "en": {
+        "stem": "What lets a client continue using the resource after certificate rotation?",
+        "premise": "An access token binds to certificate C1. Its replacement C2 has the same subject and public key but different DER bytes. Only C2 can now be presented. The resource enforces the certificate binding.",
+        "hint": "Identify precisely what the confirmation thumbprint covers.",
+        "lesson": "**x5t#S256** is the SHA-256 thumbprint of the DER-encoded X.509 certificate. Certificate rotation can therefore require a coordinated token update even with a stable key.",
+        "choices": [
+          "Keep the old token whenever the subject names match",
+          "Obtain an access token bound to the replacement certificate",
+          "Use the old token until its own expiration regardless of C2",
+          "Retain the old binding when the public key bytes are unchanged"
+        ],
+        "reasons": [
+          "The subject name does not determine the encoded certificate or the thumbprint recorded in the token.",
+          "The resource will compare C2 against the association in the token. C1's association cannot establish the required match.",
+          "The expiration check and proof of possession are independent requirements.",
+          "The digest covers the certificate, including fields that can change when it is reissued."
+        ]
+      },
+      "ja": {
+        "stem": "証明書の更新後もリソースを利用するには何が必要か",
+        "premise": "トークンは証明書 C1 に結び付いている. 更新後の C2 は主体名も公開鍵も同じだが, DER 表現が異なる. 今後提示できるのは C2 のみで, リソースは証明書の一致を要求する.",
+        "hint": "照合に使う指紋を計算するときの入力範囲を確認する.",
+        "lesson": "**x5t#S256** は X.509 証明書の DER 表現から求める SHA-256 の指紋である. 鍵が変わらない場合も, 証明書の更新に合わせてトークンの更新が必要になり得る.",
+        "choices": [
+          "証明書の主体名が同じなら従来のトークンを使う",
+          "更新した証明書に結び付いたトークンを取得する",
+          "トークン自体の期限が来るまでは C2 でも従来のものを使う",
+          "公開鍵のバイト列が同じなら以前の結び付きをそのまま使う"
+        ],
+        "reasons": [
+          "主体名だけでは証明書全体の表現も, トークンに記録された指紋も決まらない.",
+          "リソースは提示された C2 とトークンの情報を照合する. C1 との結び付きでは必要な一致を確認できない.",
+          "有効期限の確認と所持証明の確認は独立した要件である.",
+          "指紋の計算対象は再発行で変わり得るフィールドを含む証明書全体である."
+        ]
+      }
+    },
+    {
+      "answer": "a",
+      "level": "L3",
+      "section": "3.2, 3.3, 3.4",
+      "en": {
+        "stem": "How should the resource enforce its bound-tokens-only policy?",
+        "premise": "Client registration says tls_client_certificate_bound_access_tokens=true. A token was issued over a connection without mutual TLS. Neither the token nor the authenticated introspection result identifies a certificate.",
+        "hint": "Separate metadata about intentions from evidence attached to this issuance.",
+        "lesson": "**Registration metadata** communicates a client's intention. An authorization server can reject this request or issue an unbound token. A resource that requires a binding must check the particular token.",
+        "choices": [
+          "Reject this use because no binding is available for comparison",
+          "Honor the client registration value as the binding for this token",
+          "Accept the token if server metadata advertises binding support",
+          "Assume the issuance failed and accept any local fallback credential"
+        ],
+        "reasons": [
+          "The resource's stricter policy needs a verifiable association. The registration flag does not provide one.",
+          "A Boolean cannot identify the certificate against which to check the caller.",
+          "Advertising support does not guarantee that every issued token is bound.",
+          "An unbound token can be issued in this case. No permission to accept another credential follows."
+        ]
+      },
+      "ja": {
+        "stem": "証明書に結び付いたトークンだけを許す方針をどう適用するか",
+        "premise": "クライアント登録では tls_client_certificate_bound_access_tokens=true となっている. 相互 TLS を使わずに発行されたトークンにも, 認証済みの照会結果にも, 証明書の情報がない.",
+        "hint": "登録時に表明した意図と, 今回の発行で得られた証拠を区別する.",
+        "lesson": "**登録メタデータ**はクライアントの意図を伝える. 認可サーバーはこの要求を拒むことも, 証明書に結び付けずに発行することもできる. リソースは実際のトークンを確認する.",
+        "choices": [
+          "照合できる証明書との対応情報がないので今回の利用を拒否する",
+          "クライアント登録のフラグをこのトークンの結び付きとして扱う",
+          "認可サーバーのメタデータが機能への対応を示していれば許可する",
+          "発行は失敗したとみなし, 手元にある代わりの認証情報を受け入れる"
+        ],
+        "reasons": [
+          "このリソースの方針には検証可能な結び付きが必要である. 登録のフラグだけでは確認できない.",
+          "真偽値だけでは呼び出し元と照合すべき証明書を特定できない.",
+          "機能に対応していても, 発行するすべてのトークンに結び付きを設けるとは限らない.",
+          "この場合は結び付きのないトークンも発行できる. 別の認証情報を許す根拠にはならない."
+        ]
+      }
+    },
+    {
+      "answer": "c",
+      "level": "L4",
+      "section": "3, 6.2, 6.5",
+      "en": {
+        "stem": "Does the second TLS connection satisfy the backend's direct proof requirement?",
+        "premise": "An agent presents certificate A and a token bound to A at a gateway. The gateway opens a new connection to the backend with certificate G and forwards the original token. The backend requires the peer on this connection to prove control of A's key.",
+        "hint": "Draw both connections and label the certificate each peer actually presented.",
+        "lesson": "A **certificate binding** links a particular token with a particular certificate. A gateway can participate in a separately designed trust arrangement, but the stated policy requires a direct match.",
+        "choices": [
+          "Yes, mutual TLS on both hops transfers the agent's proof to the second hop",
+          "Yes, a valid token signature means the presenting certificate is irrelevant",
+          "No, certificate G on this connection cannot establish control of A's key",
+          "No, RFC 8705 forbids a gateway from terminating mutual TLS in any design"
+        ],
+        "reasons": [
+          "The second handshake establishes proof for the gateway's credential. It cannot transfer the first handshake to a new peer.",
+          "The signature protects the token's contents. It does not demonstrate peer possession of A's key.",
+          "The original binding is to A. A separate trusted termination design would need an explicit change to the backend's policy.",
+          "Section 6.5 expressly permits termination. The failure here comes from the direct-proof requirement."
+        ]
+      },
+      "ja": {
+        "stem": "2本目の TLS 接続はバックエンドが求める直接の所持証明を満たすか",
+        "premise": "エージェントが証明書 A と A に結び付いたトークンをゲートウェイへ提示する. ゲートウェイは証明書 G でバックエンドに接続し, 元のトークンを渡す. バックエンドは直接の接続相手に A の鍵の所持証明を求める.",
+        "hint": "2本の接続を図にし, それぞれで実際に提示した証明書を書き込む.",
+        "lesson": "**証明書との結び付き**は特定のトークンと証明書の対応を表す. ゲートウェイを信頼する構成も設計できるが, ここでの方針は直接の一致を求めている.",
+        "choices": [
+          "両区間が相互 TLS なら最初の証明が次の接続にも引き継がれる",
+          "トークンの署名が有効なら提示した証明書の違いは問われない",
+          "この接続で提示した G では A の鍵の所持を証明できない",
+          "RFC 8705 ではゲートウェイによる相互 TLS の終端自体が禁止される"
+        ],
+        "reasons": [
+          "次の接続で証明されるのはゲートウェイの鍵の所持である. 最初の接続の証明を新しい接続相手に移すことはできない.",
+          "署名はトークンの内容を保護する. その接続相手が A の鍵を持つことまでは証明しない.",
+          "元のトークンが指すのは A である. 終端をゲートウェイに任せる別の構成では, バックエンドの方針を明示的に変える必要がある.",
+          "Section 6.5 は終端を認めている. 今回満たせないのは直接の証明を求める運用条件である."
+        ]
+      }
+    }
+  ]
+}

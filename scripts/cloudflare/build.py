@@ -12,7 +12,7 @@ from sources import APT, ORG, REPORT, TOOLS, apt, deployed_state, report, safe_p
 
 PUBLIC_DIRS = {"assets", "education", "ai", "products", "yolozu"}
 PUBLIC_SUFFIXES = {".html", ".css", ".js", ".json", ".ico", ".png", ".svg", ".txt", ".xml", ".bib"}
-EXTRA = {".well-known/security.txt", "yolozu/docs/agents.md", "yolozu/docs/start.md"}
+EXTRA = {"education/quiz.webmanifest", ".well-known/security.txt", "yolozu/docs/agents.md", "yolozu/docs/start.md"}
 MAX_STATIC = 25 * 1024 * 1024
 
 
