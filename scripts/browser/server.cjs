@@ -1,6 +1,6 @@
 // A throwaway origin for exercising public files in CI. Nothing here is deployed.
 const {createServer} = require("node:http");
-const {readFile, realpath} = require("node:fs/promises");
+const fs = require("node:fs/promises");
 const {resolve} = require("node:path");
 const {once} = require("node:events");
 
@@ -26,9 +26,36 @@ function policy({scripts, styles, analytics}) {
   ].join("; ");
 }
 
+// Read a fixed snapshot of the public fixture before opening the socket.
+// Requests only select entries in this map. Never use a URL in a file operation.
+async function snapshot() {
+  const files = new Map();
+  async function add(path) {
+    const file = root + path;
+    if (!allowed.test(path) || await fs.realpath(file) !== file) return;
+    const type = mime[path.split(".").pop()] + (path.endsWith(".html") ? "; charset=utf-8" : "");
+    files.set(path, {type, data:await fs.readFile(file)});
+  }
+  async function visit(dir) {
+    if (await fs.realpath(root + dir) !== root + dir) return;
+    for (const entry of await fs.readdir(root + dir, {withFileTypes:true})) {
+      const path = dir + "/" + entry.name;
+      if (entry.isDirectory()) await visit(path);
+      if (entry.isFile()) await add(path);
+    }
+  }
+  for (const page of ["/index.html", "/theory.html", "/Economy_AI_ERA.html", "/Economy_AI_ERA_ja.html"]) {
+    await add(page);
+  }
+  await visit("/assets");
+  await visit("/education");
+  return files;
+}
+
 async function serve(policies) {
+  const files = await snapshot();
   let serving = true;
-  const server = createServer(async (req, res) => {
+  const server = createServer((req, res) => {
     if (!serving) return req.socket.destroy();
     const fail = (code) => {res.writeHead(code); res.end();};
     if (req.headers.host !== "127.0.0.1:" + server.address().port) return fail(400);
@@ -38,19 +65,13 @@ async function serve(policies) {
     if (req.method !== "GET") return fail(405);
     let path = req.url.split("?")[0];
     if (/^\/education\/(?:quiz_rfc\d+|rfc_quizzes)(?:_ja)?$/.test(path)) path += ".html";
-    if (!allowed.test(path)) return fail(404);
-    const file = root + path;
-    try {
-      if (await realpath(file) !== file) return fail(404);
-      const data = await readFile(file);
-      res.setHeader("Content-Type", mime[path.split(".").pop()] + (path.endsWith(".html") ? "; charset=utf-8" : ""));
-      res.setHeader("Cache-Control", "no-cache");
-      res.setHeader("X-Content-Type-Options", "nosniff");
-      if (policies.has(path)) res.setHeader("Content-Security-Policy-Report-Only", policies.get(path));
-      res.end(data);
-    } catch {
-      fail(404);
-    }
+    const file = files.get(path);
+    if (!file) return fail(404);
+    res.setHeader("Content-Type", file.type);
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    if (policies.has(path)) res.setHeader("Content-Security-Policy-Report-Only", policies.get(path));
+    res.end(file.data);
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
