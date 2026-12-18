@@ -1,0 +1,916 @@
+{
+  "rfc": 9111,
+  "progress_version": 4,
+  "en": {
+    "subtitle": "HTTP caching",
+    "description": "Decide when a cache can store, select, validate or invalidate a response."
+  },
+  "ja": {
+    "subtitle": "HTTP キャッシュ",
+    "description": "応答を保存, 選択, 検証, 無効化する条件を具体的に考えます."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "c",
+      "section": "5.2.2.4, 5.2.2.5, 5.2.2.7",
+      "en": {
+        "stem": "Which single response directive meets the rule?",
+        "premise": "A receipt must stay out of both browser and shared HTTP caches.",
+        "hint": "Check which caches and which actions are restricted.",
+        "choices": [
+          "private",
+          "no-cache",
+          "no-store"
+        ],
+        "reasons": [
+          "A private cache can still store the receipt.",
+          "Validation before reuse still allows storage.",
+          "This directive forbids storage by both kinds of cache."
+        ]
+      },
+      "ja": {
+        "stem": "どの応答指示一つで条件を満たすか",
+        "premise": "領収書をブラウザーと共有の両方の HTTP キャッシュに保存させたくない.",
+        "hint": "対象となるキャッシュと制限する動作を確認する.",
+        "choices": [
+          "private",
+          "no-cache",
+          "no-store"
+        ],
+        "reasons": [
+          "個人用のキャッシュには領収書を保存できてしまう.",
+          "再利用時の検証は必要だが保存する余地は残る.",
+          "この指示はどちらの種類のキャッシュにも保存を禁じる."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "5.2.2.4",
+      "en": {
+        "stem": "What may the cache do on the next visit?",
+        "premise": "A report carries no-cache without field names and a current ETag.",
+        "hint": "Separate retaining a copy from serving it.",
+        "choices": [
+          "Serve the stored copy until its timer expires",
+          "Keep a copy and validate before reuse",
+          "Discard the body because storage is forbidden"
+        ],
+        "reasons": [
+          "Even a fresh copy needs validation here.",
+          "Storage is possible with successful validation for reuse.",
+          "The directive imposes no such disposal requirement."
+        ]
+      },
+      "ja": {
+        "stem": "次の訪問時にキャッシュが行ってよい処理はどれか",
+        "premise": "報告書には欄名を伴わない no-cache と現在の ETag が付く.",
+        "hint": "手元に残すことと応答に使うことを分ける.",
+        "choices": [
+          "期限内は保存したものをそのまま返す",
+          "コピーを残し再利用前に検証する",
+          "保存禁止なので本文を必ず破棄する"
+        ],
+        "reasons": [
+          "この指定では期限内でも再利用の前に検証が必要だ.",
+          "保存は可能で検証に成功すれば再利用できる.",
+          "この指示には本文の破棄を義務付ける意味はない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "4.2.1, 5.2.2.10",
+      "en": {
+        "stem": "Which response settings assign the intended lifetimes?",
+        "premise": "A catalog needs one minute of freshness in a private cache and ten minutes in a shared cache.",
+        "hint": "Identify which directive applies only to shared caches.",
+        "choices": [
+          "max-age=600, s-maxage=60",
+          "max-age=60, s-maxage=600",
+          "max-age=60, max-stale=600"
+        ],
+        "reasons": [
+          "The shared cache would get the shorter lifetime.",
+          "The shared value overrides the general lifetime at the CDN.",
+          "A stale tolerance in requests cannot set shared freshness."
+        ]
+      },
+      "ja": {
+        "stem": "狙いどおりの有効期間を指定する組み合わせはどれか",
+        "premise": "カタログの鮮度を個人用で 1 分, 共有で 10 分とする.",
+        "hint": "共有側だけに適用される指示を確認する.",
+        "choices": [
+          "max-age=600, s-maxage=60",
+          "max-age=60, s-maxage=600",
+          "max-age=60, max-stale=600"
+        ],
+        "reasons": [
+          "この順序だと共有側に短い有効期間を指定してしまう.",
+          "共有側では専用の値が一般の有効期間に優先する.",
+          "要求側の期限切れ許容値は共有側の鮮度を定めない."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "4.2.1",
+      "en": {
+        "stem": "Which lifetime should the browser use?",
+        "premise": "Date and Expires are an hour apart. The same response includes max-age=120.",
+        "hint": "Apply precedence before comparing durations.",
+        "choices": [
+          "120 seconds from max-age",
+          "One hour from Expires",
+          "Zero because the two disagree"
+        ],
+        "reasons": [
+          "A valid max-age takes precedence over Expires.",
+          "The absolute expiry is ignored in this case.",
+          "Different mechanisms have a defined priority."
+        ]
+      },
+      "ja": {
+        "stem": "ブラウザーはどの有効期間を使うか",
+        "premise": "Date と Expires の差は 1 時間で同じ応答に max-age=120 もある.",
+        "hint": "時間の長短を比べる前に優先順位を適用する.",
+        "choices": [
+          "max-age に基づく 120 秒",
+          "Expires に基づく 1 時間",
+          "二つの指定が異なるので 0 秒"
+        ],
+        "reasons": [
+          "有効な max-age があれば Expires より優先される.",
+          "この組み合わせでは絶対時刻による期限は使わない.",
+          "異なる仕組みの間には優先順位が定められている."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "a,c",
+      "section": "4.3.1",
+      "en": {
+        "stem": "Which response fields supply validators?",
+        "premise": "A cache builds a conditional GET for yesterday's guide.",
+        "hint": "Look for a value usable in an If- field.",
+        "choices": [
+          "ETag",
+          "Age",
+          "Last-Modified",
+          "Expires"
+        ],
+        "reasons": [
+          "The tag can be sent in If-None-Match.",
+          "Age estimates elapsed time since generation or validation.",
+          "The timestamp can supply If-Modified-Since.",
+          "An expiry date sets freshness rather than version identity."
+        ]
+      },
+      "ja": {
+        "stem": "検証子を提供する応答欄はどれか",
+        "premise": "昨日のガイドに対して条件付き GET を組み立てる.",
+        "hint": "If- で始まる欄に使える値を探す.",
+        "choices": [
+          "ETag",
+          "Age",
+          "Last-Modified",
+          "Expires"
+        ],
+        "reasons": [
+          "タグは If-None-Match で比較に使える.",
+          "生成または検証からの経過時間の見積もりだ.",
+          "更新時刻は If-Modified-Since の値に使える.",
+          "有効期限は鮮度に使い版の識別には使わない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "4.3.3, 4.3.4",
+      "en": {
+        "stem": "How should the cache answer the reader?",
+        "premise": "A plain GET triggers validation of the only stored 200. The origin returns a matching 304 with new freshness information.",
+        "hint": "Distinguish the reader's request from the cache's validation.",
+        "choices": [
+          "Pass the empty 304 to the reader",
+          "Update metadata and serve the stored body",
+          "Replace the old body with zero bytes"
+        ],
+        "reasons": [
+          "The reader did not send a conditional request.",
+          "The match allows the stored representation to be reused.",
+          "A 304 carries no replacement content."
+        ]
+      },
+      "ja": {
+        "stem": "読者にはどう応答するか",
+        "premise": "通常の GET で唯一の保存済み 200 を検証し一致する 304 と新たな鮮度情報を受け取った.",
+        "hint": "読者の要求とキャッシュの検証要求を区別する.",
+        "choices": [
+          "本文のない 304 を読者に転送する",
+          "付帯情報を更新し保存した本文を返す",
+          "保存した本文を長さゼロで置き換える"
+        ],
+        "reasons": [
+          "読者の要求には条件がなく本文を求めている.",
+          "検証で一致を確認できたため保存した表現を使える.",
+          "304 には置き換えるための本文が含まれていない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "4.1",
+      "en": {
+        "stem": "Which response field separates the entries?",
+        "premise": "The same URI returns English or Japanese according to Accept-Language.",
+        "hint": "Identify the request field used for selection.",
+        "choices": [
+          "Vary: Accept-Language",
+          "Vary: Accept-Encoding",
+          "Content-Language: ja"
+        ],
+        "reasons": [
+          "This makes the cache compare the language preferences.",
+          "Encoding preferences can match across languages.",
+          "This describes the content without selecting a cache key."
+        ]
+      },
+      "ja": {
+        "stem": "保存した応答を区別できる欄はどれか",
+        "premise": "同じ URI で Accept-Language に応じ英語版と日本語版を配る.",
+        "hint": "選択に使う要求欄を特定する.",
+        "choices": [
+          "Vary: Accept-Language",
+          "Vary: Accept-Encoding",
+          "Content-Language: ja"
+        ],
+        "reasons": [
+          "キャッシュが要求時の言語の希望を照合できる.",
+          "符号化方式の希望は言語が違っても同じになりうる.",
+          "内容の言語を表すがキャッシュの選択条件を指定しない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a,c,d",
+      "section": "3.5",
+      "en": {
+        "stem": "Which response directives can permit shared reuse?",
+        "premise": "A request included Authorization. All other storage and reuse conditions hold and each directive is honored.",
+        "hint": "Look for the specific exceptions for authenticated requests.",
+        "choices": [
+          "public",
+          "max-age=90",
+          "s-maxage=90",
+          "must-revalidate",
+          "no-transform"
+        ],
+        "reasons": [
+          "It explicitly permits shared caching in this situation.",
+          "A general freshness lifetime alone is insufficient.",
+          "The shared lifetime directive is a listed exception.",
+          "This exception requires validation once stale.",
+          "Transformation limits do not grant permission to share."
+        ]
+      },
+      "ja": {
+        "stem": "どの応答指示なら共有側で再利用を許せるか",
+        "premise": "要求には Authorization がある. ほかの保存と再利用の条件は満たし各指示には従う.",
+        "hint": "認証付き要求について列挙された例外を確認する.",
+        "choices": [
+          "public",
+          "max-age=90",
+          "s-maxage=90",
+          "must-revalidate",
+          "no-transform"
+        ],
+        "reasons": [
+          "この状況で共有キャッシュの利用を明示的に許す.",
+          "一般の有効期間を示すだけでは例外にならない.",
+          "共有用の有効期間指定は例外に含まれている.",
+          "期限切れ後の検証を伴う例外として認められる.",
+          "内容変換の制限は共有の許可を与えない."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "5.2.2.7",
+      "en": {
+        "stem": "Where is storage barred by this directive?",
+        "premise": "An account page returns private without a field list. No other directive limits storage.",
+        "hint": "Consider whether responses serve multiple users.",
+        "choices": [
+          "Only in the user's browser cache",
+          "In a shared proxy cache",
+          "In every cache including private ones"
+        ],
+        "reasons": [
+          "A private cache is allowed to retain this response.",
+          "The unqualified form excludes the whole response from shared storage.",
+          "That broader restriction calls for no-store."
+        ]
+      },
+      "ja": {
+        "stem": "この指示が保存を禁止する場所はどこか",
+        "premise": "アカウント画面の応答に欄の一覧を伴わない private が付きほかに保存の制限はない.",
+        "hint": "複数の利用者に応答を使うか考える.",
+        "choices": [
+          "利用者のブラウザーの個人用キャッシュだけ",
+          "共有プロキシのキャッシュ",
+          "個人用も含む全てのキャッシュ"
+        ],
+        "reasons": [
+          "個人用キャッシュにはこの応答を残すことができる.",
+          "欄の指定がないので応答全体が共有保存の対象外になる.",
+          "両方の保存を禁じるには no-store が適している."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "5.2.2.9, 7.3",
+      "en": {
+        "stem": "Which response is a good candidate for public?",
+        "premise": "A team wants to share reusable bytes without exposing account-specific content.",
+        "hint": "Compare what two unrelated users would receive.",
+        "choices": [
+          "A versioned public logo",
+          "A signed-in customer's purchase history",
+          "A private draft with a common title"
+        ],
+        "reasons": [
+          "The logo is identical for all viewers by design.",
+          "Purchase history belongs to a particular account.",
+          "Sharing a title does not make the body public."
+        ]
+      },
+      "ja": {
+        "stem": "public の候補として最も適した応答はどれか",
+        "premise": "アカウントごとの情報を見せずに同じデータを共有したい.",
+        "hint": "無関係な二人が受け取る内容を比べる.",
+        "choices": [
+          "版ごとに URL が異なる公開ロゴ",
+          "ログイン中の顧客の購入履歴",
+          "共通の題名が付いた個人の下書き"
+        ],
+        "reasons": [
+          "このロゴは全ての閲覧者に同じ内容を配る設計だ.",
+          "購入履歴は特定のアカウントにひも付く情報だ.",
+          "題名が共通でも下書きの本文は公開されていない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "5.2.2.2, 5.2.2.8",
+      "en": {
+        "stem": "Which directive adds the required restriction?",
+        "premise": "Stock levels can be used while fresh in any cache. Once stale they require successful validation even when offline.",
+        "hint": "Check the scope of the rule when the origin is unreachable.",
+        "choices": [
+          "proxy-revalidate",
+          "no-cache",
+          "must-revalidate"
+        ],
+        "reasons": [
+          "This only constrains shared caches.",
+          "This would require validation even while fresh.",
+          "All caches must successfully validate before reusing stale stock data."
+        ]
+      },
+      "ja": {
+        "stem": "どの指示を加えれば要件を満たすか",
+        "premise": "どのキャッシュでも在庫数は期限内なら使える. 期限後はオフラインでも検証に成功するまで使わせない.",
+        "hint": "配信元に届かない場合の適用範囲を確認する.",
+        "choices": [
+          "proxy-revalidate",
+          "no-cache",
+          "must-revalidate"
+        ],
+        "reasons": [
+          "共有側だけの制約なので個人用には適用されない.",
+          "この指定では期限が残る間も検証が必要になってしまう.",
+          "どのキャッシュも期限切れの在庫数を再利用する前に検証が必要だ."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "4.2.2",
+      "en": {
+        "stem": "When may the cache estimate a lifetime?",
+        "premise": "A cache has an algorithm based on Last-Modified and stores ordinary GET responses.",
+        "hint": "Check for explicit expiry and eligibility.",
+        "choices": [
+          "When max-age=0 has just expired",
+          "For an eligible 200 with no explicit expiry",
+          "When Expires grants less time than expected"
+        ],
+        "reasons": [
+          "Zero still counts as an explicit lifetime.",
+          "A heuristic is optional when the relevant conditions hold.",
+          "An estimate cannot override an explicit expiry."
+        ]
+      },
+      "ja": {
+        "stem": "キャッシュが有効期間を推定できるのはいつか",
+        "premise": "通常の GET 応答を保存し Last-Modified に基づく推定機能がある.",
+        "hint": "明示された期限と推定の適用条件を確かめる.",
+        "choices": [
+          "max-age=0 で期限が切れた直後",
+          "明示期限がなく推定可能な 200 の場合",
+          "Expires の期限が予想より短い場合"
+        ],
+        "reasons": [
+          "値がゼロでも明示的な有効期間の指定に当たる.",
+          "条件がそろえば推定を使えるが必須ではない.",
+          "推定値で明示された有効期限を延長することはできない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "5.2.1.3",
+      "en": {
+        "stem": "Which copy meets the client's stated preference?",
+        "premise": "A request includes min-fresh=30. Each candidate has a 100-second freshness lifetime.",
+        "hint": "Subtract current age from lifetime.",
+        "choices": [
+          "A copy aged 60 seconds",
+          "A copy aged 85 seconds",
+          "A copy aged 120 seconds"
+        ],
+        "reasons": [
+          "Forty seconds remain, enough for the requested interval.",
+          "Fifteen seconds remain, short of the preference.",
+          "This response is already stale."
+        ]
+      },
+      "ja": {
+        "stem": "利用者の希望に合うコピーはどれか",
+        "premise": "要求に min-fresh=30 がある. どの候補も有効期間は 100 秒だ.",
+        "hint": "有効期間から現在の経過時間を引く.",
+        "choices": [
+          "経過時間が 60 秒のもの",
+          "経過時間が 85 秒のもの",
+          "経過時間が 120 秒のもの"
+        ],
+        "reasons": [
+          "あと 40 秒有効なので希望する期間を満たす.",
+          "あと 15 秒しか残っておらず希望に届かない.",
+          "既に期限が切れていて残り時間の希望を満たさない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "5.2.1.2, 4.2.4",
+      "en": {
+        "stem": "What does this request indicate?",
+        "premise": "A client sends max-stale=15. No response directive forbids stale reuse.",
+        "hint": "Locate the starting point for the interval.",
+        "choices": [
+          "The response must be under 15 seconds old",
+          "Up to 15 seconds past expiry is acceptable",
+          "The cache must wait 15 seconds before serving"
+        ],
+        "reasons": [
+          "An age bound uses a different request directive.",
+          "The argument bounds the staleness the client can tolerate.",
+          "The value sets no delivery delay."
+        ]
+      },
+      "ja": {
+        "stem": "この要求が示す希望は何か",
+        "premise": "クライアントが max-stale=15 を送り応答側に期限切れの再利用を禁じる指示はない.",
+        "hint": "時間を数え始める時点を確かめる.",
+        "choices": [
+          "生成から 15 秒未満のものが必要だ",
+          "期限を過ぎても 15 秒までなら受け入れる",
+          "返すまでキャッシュは 15 秒待つ必要がある"
+        ],
+        "reasons": [
+          "生成後の経過時間を制限するには別の指示を使う.",
+          "引数は利用者が許容する期限超過の長さを示す.",
+          "この数値は返送までの待機時間を指定していない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "4.4",
+      "en": {
+        "stem": "What is required for the target URI?",
+        "premise": "A cache forwards a PUT and receives 204. It holds older GET responses for the same target.",
+        "hint": "Consider the effect of a successful unsafe method.",
+        "choices": [
+          "Keep serving all fresh variants unchanged",
+          "Replace every variant with the empty 204",
+          "Remove entries or require validation for reuse"
+        ],
+        "reasons": [
+          "Remaining lifetime cannot suppress invalidation.",
+          "A PUT response does not supply a new GET body here.",
+          "Invalidation covers stored responses for the target."
+        ]
+      },
+      "ja": {
+        "stem": "対象 URI に何をする必要があるか",
+        "premise": "キャッシュが PUT を転送し 204 を受けた. 同じ対象の古い GET 応答が残る.",
+        "hint": "安全でないメソッドが成功した場合の影響を考える.",
+        "choices": [
+          "期限内の全ての版をそのまま使い続ける",
+          "全ての版を内容のない 204 に置き換える",
+          "削除するか再利用前に検証を求める"
+        ],
+        "reasons": [
+          "有効期間が残っていても無効化は省略できない.",
+          "この PUT 応答は新たな GET の本文を提供しない.",
+          "対象の保存済み応答を無効化する義務を満たす."
+        ]
+      }
+    },
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "5.1, 4.2.3",
+      "en": {
+        "stem": "What does the number estimate?",
+        "premise": "A downstream cache receives Age: 75 from another cache.",
+        "hint": "Identify the event that starts the clock.",
+        "choices": [
+          "Seconds since generation or origin validation",
+          "Seconds left until the item becomes stale",
+          "Seconds spent in the last cache alone"
+        ],
+        "reasons": [
+          "Age accounts for elapsed time across the delivery path.",
+          "Remaining freshness also depends on the lifetime.",
+          "Upstream age and transit time also matter."
+        ]
+      },
+      "ja": {
+        "stem": "この数字は何を見積もったものか",
+        "premise": "後段のキャッシュが前段から Age: 75 を受け取った.",
+        "hint": "どの出来事から数えるか確認する.",
+        "choices": [
+          "生成または配信元での検証成功からの秒数",
+          "期限切れになるまでの残り秒数",
+          "直前のキャッシュに滞在した秒数だけ"
+        ],
+        "reasons": [
+          "配信経路で経過した時間を考慮するのが Age だ.",
+          "残りの鮮度を算出するには有効期間も必要になる.",
+          "上流での経過時間や転送にかかった時間も含める."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "4.3.5",
+      "en": {
+        "stem": "What treatment is recommended for the stored GET?",
+        "premise": "A 200 HEAD matches the selected GET's ETag but reports a different Content-Length.",
+        "hint": "Check all comparison conditions for a metadata update.",
+        "choices": [
+          "Renew freshness solely on the tag match",
+          "Treat the selected response as stale",
+          "Truncate the stored body to the new length"
+        ],
+        "reasons": [
+          "The supplied length must match for the recommended update.",
+          "The length mismatch fails the freshening test.",
+          "HEAD supplies no replacement representation data."
+        ]
+      },
+      "ja": {
+        "stem": "保存した GET 応答に推奨される処理はどれか",
+        "premise": "HEAD の 200 で選択可能な GET と ETag は同じだが Content-Length が異なる.",
+        "hint": "付帯情報の更新に必要な照合条件を全て調べる.",
+        "choices": [
+          "タグが一致したので期限を更新する",
+          "選択対象の応答を期限切れとみなす",
+          "保存した本文を新しい長さに切り詰める"
+        ],
+        "reasons": [
+          "推奨される更新には提示された長さの一致も必要だ.",
+          "長さが一致しないので鮮度を更新する条件を満たさない.",
+          "HEAD には置き換え用の表現データが含まれていない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "3.4",
+      "en": {
+        "stem": "Which evidence can establish a common version?",
+        "premise": "A cache supports range assembly and needs to combine two partial downloads.",
+        "hint": "Consider the strength of the validator.",
+        "choices": [
+          "Equal reported file sizes",
+          "Identical weak entity tags",
+          "Identical strong entity tags"
+        ],
+        "reasons": [
+          "Different bytes can have the same total length.",
+          "A weak validator is insufficient for combining ranges.",
+          "Combining ranges requires a shared strong validator."
+        ]
+      },
+      "ja": {
+        "stem": "同じ版の一部だと判断できる根拠はどれか",
+        "premise": "範囲の結合に対応するキャッシュが分割取得した二つの断片をつなぐ.",
+        "hint": "検証子の強さに注目する.",
+        "choices": [
+          "報告されたファイルの大きさが同じ",
+          "同じ弱いエンティティタグ",
+          "同じ強いエンティティタグ"
+        ],
+        "reasons": [
+          "異なるファイルでも全体の大きさは一致しうる.",
+          "弱い検証子では断片を結合する条件を満たさない.",
+          "範囲の結合には共通する強い検証子が必要になる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "5.2.2.5, 7.3",
+      "en": {
+        "stem": "What can the privacy notice accurately say?",
+        "premise": "An API sends no-store on every receipt. The team is documenting its scope.",
+        "hint": "Distinguish HTTP cache behavior from other copies.",
+        "choices": [
+          "The directive deletes every existing log",
+          "It restricts caching without guaranteeing privacy",
+          "It also encrypts data while in transit"
+        ],
+        "reasons": [
+          "Application logs are beyond the cache directive's scope.",
+          "Other components or noncompliant caches can retain data.",
+          "Transport protection needs an independent mechanism."
+        ]
+      },
+      "ja": {
+        "stem": "利用者への説明として正確なのはどれか",
+        "premise": "領収書に毎回 no-store を付ける API で適用範囲を文書化している.",
+        "hint": "HTTP キャッシュの動作とほかの複製を分ける.",
+        "choices": [
+          "この指示で過去のログも全て消去される",
+          "保存を制限するが機密性の保証は別に必要だ",
+          "転送中のデータもこの指示で暗号化される"
+        ],
+        "reasons": [
+          "アプリケーションの記録はキャッシュ指示の範囲外だ.",
+          "別の構成要素や指示に従わない機器に残る可能性がある.",
+          "転送中の保護には別途暗号化などの仕組みが必要だ."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "4.1, 4.3.1",
+      "en": {
+        "stem": "Which sequence checks the right version?",
+        "premise": "A cache holds two stale language variants with distinct tags and Vary: Accept-Language.",
+        "hint": "Separate representation selection from version checking.",
+        "choices": [
+          "Match language and validate with the selected tag",
+          "Choose the newest date regardless of language",
+          "Use the Vary value itself as an entity tag"
+        ],
+        "reasons": [
+          "Vary guides selection and the tag supports validation.",
+          "A later date cannot satisfy the language constraint.",
+          "A request field name is not a representation validator."
+        ]
+      },
+      "ja": {
+        "stem": "適切な版を検証する手順はどれか",
+        "premise": "キャッシュに期限の切れた二言語の版がある. タグは別で Vary: Accept-Language が指定されている.",
+        "hint": "表現の選択と版の確認を分ける.",
+        "choices": [
+          "言語を照合し選んだ版のタグで検証する",
+          "言語に関係なく日付の新しい版を選ぶ",
+          "Vary の値自体をエンティティタグに使う"
+        ],
+        "reasons": [
+          "Vary は選択を導きタグは選択した版の検証に使える.",
+          "日付の新しさだけでは言語の制約を満たせない.",
+          "要求欄の名前は表現の版を示す検証子ではない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a,c",
+      "section": "5.2.2.1, 5.2.2.9",
+      "en": {
+        "stem": "Which two directives express the policy together?",
+        "premise": "A catalog should explicitly permit sharing and use a two-minute lifetime in both cache types.",
+        "hint": "Find a permission and a duration with the right scope.",
+        "choices": [
+          "public",
+          "private",
+          "max-age=120",
+          "s-maxage=120"
+        ],
+        "reasons": [
+          "This makes the permission to share explicit.",
+          "This would rule out shared storage.",
+          "Two minutes equals 120 seconds for both caches.",
+          "The private cache would lack the specified lifetime."
+        ]
+      },
+      "ja": {
+        "stem": "方針を表す二つの指示はどれか",
+        "premise": "カタログの共有を明示的に許し個人用と共有の両方で有効期間を 2 分とする.",
+        "hint": "許可と適用範囲に合う時間指定を探す.",
+        "choices": [
+          "public",
+          "private",
+          "max-age=120",
+          "s-maxage=120"
+        ],
+        "reasons": [
+          "共有してよいという許可を明示する指示だ.",
+          "この指示を付けると共有側で保存できなくなる.",
+          "両方に適用できる 120 秒は 2 分に相当する.",
+          "共有側だけを指定すると個人用に期間が伝わらない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "4.2.2, 4.3.1, 5.2.2.1",
+      "en": {
+        "stem": "Which response meets both needs?",
+        "premise": "A feed must become stale after 30 seconds and retain a timestamp for conditional requests.",
+        "hint": "Separate an explicit lifetime from a date validator.",
+        "choices": [
+          "Send Last-Modified alone",
+          "Send max-age=30 with Last-Modified",
+          "Send Age: 30 with Last-Modified"
+        ],
+        "reasons": [
+          "A possible heuristic gives no fixed thirty-second lifetime.",
+          "One sets the lifetime and the other allows date validation.",
+          "An age estimate cannot specify the lifetime."
+        ]
+      },
+      "ja": {
+        "stem": "両方の要件を満たす応答はどれか",
+        "premise": "配信データの有効期間を 30 秒とし条件付き要求用に更新時刻を残したい.",
+        "hint": "明示した期間と日付による検証子を分ける.",
+        "choices": [
+          "Last-Modified だけを送る",
+          "max-age=30 と Last-Modified を送る",
+          "Age: 30 と Last-Modified を送る"
+        ],
+        "reasons": [
+          "推定に任せると 30 秒という期間は指定できない.",
+          "有効期間を定めながら時刻で検証する手段も残せる.",
+          "経過時間の見積もりでは有効期間を指定できない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a,c,d",
+      "section": "3, 7.3",
+      "en": {
+        "stem": "Which resources are reasonable shared-cache candidates?",
+        "premise": "A site will set suitable lifetimes and keys for public content. It cannot isolate users in its shared cache.",
+        "hint": "Check for data that must remain account-specific.",
+        "choices": [
+          "A public versioned stylesheet",
+          "A customer's saved shipping addresses",
+          "A public installation guide",
+          "A catalog with uniform public prices"
+        ],
+        "reasons": [
+          "The asset is intended for every visitor.",
+          "Another visitor could receive personal data.",
+          "The same guide can serve multiple users.",
+          "Prices here have no user-specific variation."
+        ]
+      },
+      "ja": {
+        "stem": "共有キャッシュの候補として妥当なものはどれか",
+        "premise": "公開情報には適切な期限とキーを設定できるが共有側で利用者別には分けられない.",
+        "hint": "特定の利用者に限るべき情報がないか調べる.",
+        "choices": [
+          "版が付いた公開スタイルシート",
+          "顧客の保存済み配送先一覧",
+          "公開のインストール手順書",
+          "全員に同じ公開価格を示す一覧"
+        ],
+        "reasons": [
+          "全ての訪問者に同じ内容を配る公開資材だ.",
+          "別の訪問者に個人の配送先が渡るおそれがある.",
+          "同じ版の手順書を複数の利用者に配ることができる.",
+          "この価格一覧には利用者による差が含まれない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "4.3.3, 4.3.4",
+      "en": {
+        "stem": "Which stored response may this validation refresh?",
+        "premise": "Two stored responses are eligible for comparison. A 304 has a strong tag matching only the older one.",
+        "hint": "Apply strong validator matching before considering dates.",
+        "choices": [
+          "Only the newer response",
+          "Only the older response",
+          "Both responses at the URI"
+        ],
+        "reasons": [
+          "Recency cannot replace a strong match.",
+          "It is the only response identified by that strong validator.",
+          "A shared target alone does not identify the validated version."
+        ]
+      },
+      "ja": {
+        "stem": "今回の検証で更新できる保存済み応答はどれか",
+        "premise": "照合対象の応答は二つあり 304 の強いタグは古い方だけに一致する.",
+        "hint": "日付より先に強い検証子の一致条件を適用する.",
+        "choices": [
+          "新しい方だけ",
+          "古い方だけ",
+          "同じ URI の両方"
+        ],
+        "reasons": [
+          "強いタグの一致を単なる日付の新しさで代替できない.",
+          "その強い検証子が指す応答は古い方だけである.",
+          "対象の URI が同じでも検証した版とは限らない."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "4.1, 5.2.2.5, 5.2.2.7",
+      "en": {
+        "stem": "Which policy handles both routes?",
+        "premise": "Public guides vary by Accept-Language and should be shared. Receipts on another path must stay out of every HTTP cache.",
+        "hint": "Evaluate the selection key and the storage rule independently.",
+        "choices": [
+          "Share one guide per URI and mark receipts no-store",
+          "Vary guides by language and mark receipts private",
+          "Vary shared guides by language and use no-store for receipts",
+          "Use private for guides and no-cache for receipts"
+        ],
+        "reasons": [
+          "Ignoring language can deliver the wrong guide.",
+          "The browser could still store the receipt.",
+          "Selection respects language and both cache types exclude receipts.",
+          "Guides lose sharing while receipts can still be stored."
+        ]
+      },
+      "ja": {
+        "stem": "両方の経路に合う方針はどれか",
+        "premise": "公開手順書は Accept-Language で言語を選んで共有する. 別のパスの領収書はどの HTTP キャッシュにも保存させない.",
+        "hint": "選択用のキーと保存の規則を個別に確かめる.",
+        "choices": [
+          "手順書は URI だけで共有し領収書に no-store",
+          "手順書を言語で分け領収書に private",
+          "手順書を言語別に共有し領収書に no-store",
+          "手順書に private を付け領収書に no-cache"
+        ],
+        "reasons": [
+          "言語を見ないと別の言語の手順書を渡してしまう.",
+          "ブラウザーの個人用キャッシュに領収書が残りうる.",
+          "言語を照合でき両方のキャッシュで領収書を保存しない.",
+          "手順書を共有できず領収書は保存可能なままになる."
+        ]
+      }
+    }
+  ],
+  "related": [
+    9110
+  ]
+}

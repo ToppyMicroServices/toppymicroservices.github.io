@@ -1,0 +1,239 @@
+{
+  "rfc": 9000,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "QUIC transport",
+    "description": "Reason about ordered streams, credit, connection IDs and path validation."
+  },
+  "ja": {
+    "subtitle": "QUIC の転送と接続管理",
+    "description": "ストリームの順序, 送信可能量, 接続 ID, 経路の検証を具体例で考えます."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "1, 2",
+      "en": {
+        "stem": "Where does the stream abstraction come from?",
+        "premise": "A browser uses HTTP/3. A network trace shows UDP while the API offers reliable streams.",
+        "hint": "Distinguish the carrier from the transport it carries.",
+        "choices": [
+          "UDP reorders each byte stream",
+          "QUIC multiplexes streams over UDP",
+          "TCP restores order beneath UDP"
+        ],
+        "reasons": [
+          "UDP carries datagrams without providing ordered streams.",
+          "QUIC supplies secure transport and ordered byte streams.",
+          "This stack has no underlying TCP connection."
+        ]
+      },
+      "ja": {
+        "stem": "ストリームを提供するのはどの層か",
+        "premise": "ブラウザーが HTTP/3 を使う. 経路上では UDP が見えるが, API は信頼性のあるストリームを提供する.",
+        "hint": "運搬する層とその中で動く層を区別する.",
+        "choices": [
+          "UDP が各バイト列を整列する",
+          "QUIC が UDP 上で多重化する",
+          "UDP の下の TCP が整列する"
+        ],
+        "reasons": [
+          "UDP はデータグラムを運び, 整列したストリームは提供しない.",
+          "QUIC が通信を保護し, 順序のあるバイト列を提供する.",
+          "この構成では UDP の下に TCP 接続はない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "5.1, 9",
+      "en": {
+        "stem": "What helps the server find the existing connection?",
+        "premise": "After a NAT mapping change the source port differs. The packet carries a nonempty destination connection ID issued by the server.",
+        "hint": "Separate locating state from validating a path.",
+        "choices": [
+          "The destination connection ID",
+          "The previous source port alone",
+          "The packet's version alone"
+        ],
+        "reasons": [
+          "It lets the server associate packets with connection state across address changes.",
+          "The mapping no longer supplies that port.",
+          "Many connections can share one version."
+        ]
+      },
+      "ja": {
+        "stem": "既存の接続を探す手掛かりはどれか",
+        "premise": "NAT の対応付けが変わり送信元ポートが変化した. パケットにはサーバー発行の空でない宛先接続 ID がある.",
+        "hint": "状態の特定と経路の検証を分ける.",
+        "choices": [
+          "宛先接続 ID",
+          "以前の送信元ポートだけ",
+          "パケットの版だけ"
+        ],
+        "reasons": [
+          "アドレスが変わっても保持している接続状態に対応付けられる.",
+          "新しいパケットでは以前のポートを使っていない.",
+          "同じ版を使う接続が複数存在するため区別できない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "2, 2.2",
+      "en": {
+        "stem": "Which bytes can the receiver deliver now?",
+        "premise": "Stream 4 has a gap. Streams 8 and 12 each have a contiguous prefix and no application dependency on stream 4.",
+        "hint": "Look at the scope of offsets.",
+        "choices": [
+          "Pause all streams until recovery",
+          "Skip the gap within stream 4",
+          "Deliver available data on 8 and 12"
+        ],
+        "reasons": [
+          "One stream's gap need not block unrelated streams.",
+          "Ordinary ordered delivery must preserve byte order within that stream.",
+          "Their offsets can advance independently of stream 4."
+        ]
+      },
+      "ja": {
+        "stem": "今すぐ渡せるデータはどれか",
+        "premise": "ストリーム 4 の途中が欠落した. 8 と 12 は先頭から連続し, 利用側にも 4 への依存はない.",
+        "hint": "オフセットがどの単位で付くか考える.",
+        "choices": [
+          "復旧まで全ストリームを止める",
+          "4 の欠落を飛ばし後続を渡す",
+          "8 と 12 の連続部分を渡す"
+        ],
+        "reasons": [
+          "一つの欠落は他のストリームでの順序を妨げない.",
+          "通常の順序付き配送では同じストリーム内の順序を保つ必要がある.",
+          "それぞれが別のオフセットを持ち, 4 と独立して処理できる."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "4.1, 19.10",
+      "en": {
+        "stem": "Which update lets stream 8 advance?",
+        "premise": "Stream 8 has reached its limit of 4096 bytes. Connection credit remains and the receiver can now buffer another 1024 bytes.",
+        "hint": "Check the scope and units of each limit.",
+        "choices": [
+          "Raise MAX_DATA to 5120",
+          "Set MAX_STREAM_DATA for 8 to 5120",
+          "Set MAX_STREAM_DATA for 8 to 1024",
+          "Increase MAX_STREAMS by one"
+        ],
+        "reasons": [
+          "This changes only connection credit.",
+          "The limit is absolute. The new value permits another 1024 bytes.",
+          "A smaller advertised value does not add credit.",
+          "It limits stream counts, not bytes on stream 8."
+        ]
+      },
+      "ja": {
+        "stem": "ストリーム 8 を先に進める更新はどれか",
+        "premise": "ストリーム 8 が上限の 4096 バイトに達した. 接続全体には余裕があり, 受信側はさらに 1024 バイトを確保できる.",
+        "hint": "上限の対象と値の単位を確認する.",
+        "choices": [
+          "MAX_DATA を 5120 にする",
+          "8 の MAX_STREAM_DATA を 5120 にする",
+          "8 の MAX_STREAM_DATA を 1024 にする",
+          "MAX_STREAMS を一つ増やす"
+        ],
+        "reasons": [
+          "対象は接続全体でありストリームの上限は変わらない.",
+          "上限は累積値である. この更新で 1024 バイト分増える.",
+          "小さい値を通知しても追加の送信枠にはならない.",
+          "増やすのはストリーム数の上限である."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "8.2, 9.3",
+      "en": {
+        "stem": "How should the server check the new path?",
+        "premise": "After handshake confirmation the newest non-probing packet arrives from a new client address. Migration is allowed, the path is unvalidated and no validation is in progress.",
+        "hint": "Consider where a challenge must travel.",
+        "choices": [
+          "Reuse validation from the old address",
+          "Accept the connection ID as validation",
+          "Start path validation on the new path",
+          "End the connection on any address change"
+        ],
+        "reasons": [
+          "Prior reachability does not cover the new address.",
+          "An ID locates state without proving return reachability.",
+          "Send PATH_CHALLENGE and check the matching PATH_RESPONSE.",
+          "This discards a permitted migration."
+        ]
+      },
+      "ja": {
+        "stem": "新しい経路をどう確認するか",
+        "premise": "接続確立後, 探索用以外で最大の番号のパケットが新しい宛先候補から届いた. 移動は許可され, 新経路の検証は未着手である.",
+        "hint": "確認用のデータをどの経路で送るか考える.",
+        "choices": [
+          "旧アドレスでの検証結果を流用する",
+          "接続 ID の一致を検証結果とする",
+          "新経路で経路検証を開始する",
+          "アドレスが変われば常に接続を終了する"
+        ],
+        "reasons": [
+          "以前の到達性は新しいアドレスには及ばない.",
+          "接続を特定しても新経路から応答できるとは限らない.",
+          "PATH_CHALLENGE を送り, 対応する PATH_RESPONSE を確認する.",
+          "許可された経路移動まで拒んでしまう."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "8.2, 9",
+      "en": {
+        "stem": "What can the payment service conclude?",
+        "premise": "A phone switches networks. Path validation succeeds. The payment policy requires separate approval of each transfer.",
+        "hint": "Identify what the matching response establishes.",
+        "choices": [
+          "The transfer has been approved",
+          "The new address identifies the payer",
+          "The path works, approval is still needed",
+          "The old address is permanently invalid"
+        ],
+        "reasons": [
+          "No transaction details were approved by this exchange.",
+          "An address alone is not a person's identity.",
+          "Reachability is a transport property. The application must check its own condition.",
+          "A successful check says nothing about future paths."
+        ]
+      },
+      "ja": {
+        "stem": "決済サービスが判断できる範囲はどこまでか",
+        "premise": "端末が回線を切り替え, 経路検証に成功した. 決済規約では送金ごとの承認が必要である.",
+        "hint": "対応する応答が何を裏付けるか考える.",
+        "choices": [
+          "送金の意思が確認された",
+          "新しいアドレスから支払人が特定できる",
+          "経路は使えるが送金承認は別に必要",
+          "古いアドレスは永久に無効である"
+        ],
+        "reasons": [
+          "経路の確認に送金内容の承認は含まれない.",
+          "アドレスだけで人の身元は確定しない.",
+          "確認したのは通信経路であり, 決済の条件は利用側で確認する.",
+          "新経路の確認から旧経路の将来の状態は分からない."
+        ]
+      }
+    }
+  ],
+  "related": [
+    8446
+  ]
+}

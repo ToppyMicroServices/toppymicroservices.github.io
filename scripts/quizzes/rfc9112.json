@@ -1,0 +1,244 @@
+{
+  "rfc": 9112,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "HTTP/1.1 message boundaries",
+    "description": "Read request targets, field sections and the end of a message on a connection."
+  },
+  "ja": {
+    "subtitle": "HTTP/1.1 のメッセージ境界",
+    "description": "要求先の形式やヘッダー部と本文の終端を接続上のデータから読み取ります."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "c",
+      "section": "2.1",
+      "en": {
+        "stem": "Where does the header section end in the grammar?",
+        "premise": "An HTTP/1.1 reader sees a status line and several field lines before the content.",
+        "hint": "Distinguish a field terminator from a section terminator.",
+        "choices": [
+          "At the end of the status line",
+          "At the first Content-Length field",
+          "At an empty line containing only CRLF"
+        ],
+        "reasons": [
+          "The field lines follow the start line.",
+          "Other fields may follow a length field.",
+          "The extra line ends the sequence of header fields."
+        ]
+      },
+      "ja": {
+        "stem": "文法上ヘッダー部が終わる位置はどこか",
+        "premise": "HTTP/1.1 の応答で本文の前にステータス行と複数の欄が並ぶ.",
+        "hint": "一つの欄の末尾と区切りを表す行を分ける.",
+        "choices": [
+          "ステータス行が終わった位置",
+          "最初の Content-Length 欄の末尾",
+          "CRLF だけの空行が終わった位置"
+        ],
+        "reasons": [
+          "開始行の後にヘッダーの各欄が続く構造になっている.",
+          "長さを示す欄の後にも別の欄を続けることができる.",
+          "各欄に続く空行がヘッダー部全体の終わりを示す."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "6.3",
+      "en": {
+        "stem": "How many body octets does framing assign?",
+        "premise": "A 200 response to GET lacks both length and transfer coding. After the empty line the server sends 750 octets and closes normally.",
+        "hint": "Check the last applicable response-length rule.",
+        "choices": [
+          "Zero because no length was declared",
+          "The size of the last TCP segment",
+          "All 750 octets up to the close"
+        ],
+        "reasons": [
+          "The default for a request does not apply to this response.",
+          "Transport segmentation does not delimit HTTP bodies.",
+          "Connection closure delimits this response body."
+        ]
+      },
+      "ja": {
+        "stem": "境界の規則から本文は何オクテットになるか",
+        "premise": "GET の 200 応答に長さも転送符号化もない. 空行の後に 750 オクテットが届き正常に切断された.",
+        "hint": "応答の長さを決める規則を順に当てはめる.",
+        "choices": [
+          "長さの宣言がないので 0",
+          "最後の TCP セグメントの長さ",
+          "切断までの 750 オクテット全て"
+        ],
+        "reasons": [
+          "要求の長さが未指定の場合の規則はこの応答に使えない.",
+          "TCP が分割した単位で HTTP 本文の範囲は決まらない.",
+          "この条件では接続が閉じた位置で応答本文の長さが決まる."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "7.1, 7.1.2",
+      "en": {
+        "stem": "What completes the transfer?",
+        "premise": "A chunked response has sent its final data bytes and will include a trailer field.",
+        "hint": "Identify the marker that precedes the trailer section.",
+        "choices": [
+          "A trailer, an empty line and a zero chunk",
+          "A zero chunk, the trailer and an empty line",
+          "A nonzero chunk with the trailer as data"
+        ],
+        "reasons": [
+          "The trailer section comes after the last chunk.",
+          "The last chunk ends data and the empty line terminates the trailer section.",
+          "This adds content and leaves the coding unfinished."
+        ]
+      },
+      "ja": {
+        "stem": "どの並びで転送が完了するか",
+        "premise": "チャンク形式の応答で最後のデータを送った後にトレーラー欄を一つ付ける.",
+        "hint": "トレーラー部の直前に必要な印を確認する.",
+        "choices": [
+          "トレーラー, 空行, サイズゼロのチャンク",
+          "サイズゼロのチャンク, トレーラー, 空行",
+          "トレーラーを通常データにした非ゼロのチャンク"
+        ],
+        "reasons": [
+          "トレーラー部が来るのは終端チャンクを送った後だ.",
+          "データの終了を示した後に空行でトレーラー部を閉じる.",
+          "本文が増える上にチャンク形式の終了も示されない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a,b,c,d",
+      "section": "3.2",
+      "en": {
+        "stem": "Which labels belong in this parser?",
+        "premise": "A library classifies request targets for origin servers, proxies, CONNECT and server-wide OPTIONS.",
+        "hint": "Compare the alternatives in the request-target grammar.",
+        "choices": [
+          "origin-form",
+          "absolute-form",
+          "authority-form",
+          "asterisk-form",
+          "fragment-form",
+          "query-form"
+        ],
+        "reasons": [
+          "Direct requests commonly carry a path and optional query.",
+          "An absolute URI is used in ordinary proxy requests.",
+          "CONNECT uses a host and port as the target.",
+          "An asterisk addresses server-wide OPTIONS.",
+          "URI fragments are excluded from request targets.",
+          "A query can be a component but has no separate target form."
+        ]
+      },
+      "ja": {
+        "stem": "この解析器が扱う形式名はどれか",
+        "premise": "配信元, プロキシ, CONNECT, サーバー全体への OPTIONS の要求先を分類する.",
+        "hint": "要求先の文法で列挙される選択肢を比べる.",
+        "choices": [
+          "origin-form",
+          "absolute-form",
+          "authority-form",
+          "asterisk-form",
+          "fragment-form",
+          "query-form"
+        ],
+        "reasons": [
+          "直接の要求では通常パスと任意のクエリを使う.",
+          "通常のプロキシ向け要求には絶対 URI を使う.",
+          "CONNECT の要求先にはホストとポートを指定する.",
+          "サーバー全体への OPTIONS には星印を使う.",
+          "URI のフラグメントは要求先に含めない.",
+          "クエリは一部になれるが独立した要求先の形式ではない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "6.3, 9.3",
+      "en": {
+        "stem": "What must change to allow a second response on this connection?",
+        "premise": "A server sends an ordinary GET response whose body ends only at connection close. Other persistence conditions hold.",
+        "hint": "Consider how a reader could find the next status line.",
+        "choices": [
+          "Send a keep-alive hint before the body",
+          "Use a self-delimiting length or coding",
+          "Pause briefly between the two responses",
+          "Start the next status line on a new line"
+        ],
+        "reasons": [
+          "Persistence signaling cannot identify the boundary.",
+          "Persistent connections need a length independent of closure.",
+          "Idle time provides no message delimiter.",
+          "Newlines can occur inside the response content."
+        ]
+      },
+      "ja": {
+        "stem": "この接続で次の応答も返すには何を変える必要があるか",
+        "premise": "通常の GET 応答で接続を閉じることだけが本文の終端を示す. ほかの持続条件は満たす.",
+        "hint": "次のステータス行の先頭をどう判定できるか考える.",
+        "choices": [
+          "本文の前に接続継続の希望を伝える",
+          "長さか符号化で終端を判別可能にする",
+          "二つの応答の間を少し空ける",
+          "次のステータス行の前で改行する"
+        ],
+        "reasons": [
+          "接続継続の希望だけでは本文の境界が分からない.",
+          "持続接続では切断によらず長さを判定できる必要がある.",
+          "通信が止まった時間はメッセージ境界を示さない.",
+          "応答本文の中にも改行が現れる可能性がある."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "6.3",
+      "en": {
+        "stem": "Which forwarding rule conforms to the length precedence rules?",
+        "premise": "A gateway receives both Transfer-Encoding and Content-Length. It normally rejects this combination but must define the forwarding case too.",
+        "hint": "Separate the recommended error path from obligations on forwarding.",
+        "choices": [
+          "Keep both if their apparent sizes agree",
+          "Prefer the received length and drop the coding",
+          "Remove the length and process the coding first",
+          "Pass both to let the next hop decide"
+        ],
+        "reasons": [
+          "The removal requirement does not depend on matching sizes.",
+          "Transfer coding has precedence over that length.",
+          "An intermediary must do both before forwarding.",
+          "The current intermediary has its own framing obligation."
+        ]
+      },
+      "ja": {
+        "stem": "長さの優先順位に従う転送規則はどれか",
+        "premise": "二つの欄が併存する要求は通常拒否するが転送する場合の規則も定めたい. 欄は Transfer-Encoding と Content-Length だ.",
+        "hint": "エラー扱いの推奨と転送時の義務を分ける.",
+        "choices": [
+          "見かけの長さが合えば両方を残す",
+          "受信した長さを優先し符号化を外す",
+          "受信した長さを除いて転送符号化を処理する",
+          "両方を渡して次の中継先に判断を委ねる"
+        ],
+        "reasons": [
+          "長さが一致しても受信した長さ欄の削除は必要だ.",
+          "転送符号化の方が受信した長さ欄に優先する.",
+          "中継者は転送前にこの両方を行う必要がある.",
+          "今の中継者にも転送前に処理する責任がある."
+        ]
+      }
+    }
+  ]
+}

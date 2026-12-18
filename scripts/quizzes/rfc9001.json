@@ -1,0 +1,388 @@
+{
+  "rfc": 9001,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "TLS in QUIC",
+    "description": "Follow a connection from handshake messages through early data and key updates."
+  },
+  "ja": {
+    "subtitle": "QUIC における TLS",
+    "description": "接続の確立から早期データの処理と鍵更新までを追います."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "b",
+      "section": "3, 4.2",
+      "en": {
+        "stem": "Which division of work fits QUIC v1?",
+        "premise": "A team is adapting its TLS library for a UDP transport.",
+        "hint": "Separate the handshake from packet protection.",
+        "choices": [
+          "Send TLS 1.2 records over streams",
+          "Use TLS 1.3 and protect packets in QUIC",
+          "Have UDP negotiate a cipher for TLS"
+        ],
+        "reasons": [
+          "QUIC v1 excludes versions older than TLS 1.3.",
+          "TLS supplies the handshake and secrets used by QUIC.",
+          "UDP has no cipher negotiation mechanism."
+        ]
+      },
+      "ja": {
+        "stem": "QUIC v1 の役割分担に合う設計はどれか",
+        "premise": "UDP 上の通信に手持ちの TLS ライブラリを組み込む.",
+        "hint": "ハンドシェイクとパケットの保護を分ける.",
+        "choices": [
+          "TLS 1.2 のレコードをストリームで運ぶ",
+          "TLS 1.3 を使い QUIC でパケットを保護する",
+          "UDP が TLS の暗号方式を交渉する"
+        ],
+        "reasons": [
+          "QUIC v1 では TLS 1.3 より古い版は使えない.",
+          "TLS が交渉を担い QUIC に必要な秘密値を渡す.",
+          "UDP に暗号方式を交渉する仕組みは用意されていない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "4, 5.1",
+      "en": {
+        "stem": "How should a receiver choose protection keys?",
+        "premise": "A single datagram contains both Initial and Handshake packets.",
+        "hint": "Look at the protection unit within the datagram.",
+        "choices": [
+          "Use the first packet's keys throughout",
+          "Select one set per UDP address pair",
+          "Use the level of each packet"
+        ],
+        "reasons": [
+          "Sharing a datagram does not merge encryption levels.",
+          "Addresses cannot distinguish these two levels.",
+          "Each level has its own protection material."
+        ]
+      },
+      "ja": {
+        "stem": "受信側はどうやって保護鍵を選ぶか",
+        "premise": "一つのデータグラムに Initial と Handshake が同居する.",
+        "hint": "データグラムの中で何を単位に保護するか考える.",
+        "choices": [
+          "先頭パケットの鍵で全体を処理する",
+          "UDP のアドレス対ごとに一組選ぶ",
+          "各パケットのレベルに合わせる"
+        ],
+        "reasons": [
+          "一緒に運ばれても暗号化レベルが同じとは限らない.",
+          "同じアドレス対からは二つのレベルを区別できない.",
+          "暗号化レベルごとに別々の鍵素材が用意される."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "8.2",
+      "en": {
+        "stem": "Where does the server advertise this limit?",
+        "premise": "A server sets its initial connection flow control limit during the handshake.",
+        "hint": "Identify which protocol consumes the value.",
+        "choices": [
+          "In the QUIC transport parameters extension",
+          "In the list of application protocols in ALPN",
+          "In a certificate's list of subject names"
+        ],
+        "reasons": [
+          "EncryptedExtensions carries the server's transport parameters.",
+          "ALPN negotiates the application protocol.",
+          "Certificate names identify a peer and convey no flow credit."
+        ]
+      },
+      "ja": {
+        "stem": "サーバーはこの上限をどこで伝えるか",
+        "premise": "接続全体のフロー制御の初期上限を接続時に知らせたい.",
+        "hint": "値を使うプロトコルを特定する.",
+        "choices": [
+          "QUIC トランスポートパラメーター拡張",
+          "ALPN に載せるアプリケーション一覧",
+          "証明書にある主体の名前の一覧"
+        ],
+        "reasons": [
+          "サーバーの転送設定は EncryptedExtensions で運ぶ.",
+          "ALPN は使用するアプリケーションプロトコルを選ぶ.",
+          "証明書の名前は相手を識別するために使い枠は示さない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a,c",
+      "section": "4.6, 9.2",
+      "en": {
+        "stem": "Which considerations belong in the design?",
+        "premise": "A service wants returning clients to send a query before handshake completion.",
+        "hint": "Consider latency and repeated execution separately.",
+        "choices": [
+          "Early data can save a round trip",
+          "A valid tag proves a request is fresh",
+          "Check that repeating the operation is safe",
+          "Packet numbers prevent replay across sessions"
+        ],
+        "reasons": [
+          "Resumption can let a client send immediately.",
+          "A replay can preserve the original authentication tag.",
+          "Application effects can outlive a connection.",
+          "Packet tracking is scoped to a connection."
+        ]
+      },
+      "ja": {
+        "stem": "設計時に考慮すべき点はどれか",
+        "premise": "再接続時に交渉の完了を待たず問い合わせたい.",
+        "hint": "待ち時間と繰り返し実行の影響を分ける.",
+        "choices": [
+          "早期データで往復を一回省ける場合がある",
+          "認証タグが通れば初回の要求と分かる",
+          "処理が繰り返されても安全か調べる",
+          "パケット番号で別接続の再実行も防げる"
+        ],
+        "reasons": [
+          "再開時はクライアントが直ちに送れる場合がある.",
+          "再送された複製でも元の認証タグは保たれる.",
+          "処理の効果が接続の終了後も残ることがある.",
+          "番号の追跡は接続内に限られ別接続には及ばない."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "3, 4.4",
+      "en": {
+        "stem": "Which work belongs in the TLS component?",
+        "premise": "A client verifies a server certificate and then starts a stream.",
+        "hint": "Consider what establishes trust in the peer.",
+        "choices": [
+          "Scheduling streams and retransmitting lost data",
+          "Selecting a path and issuing connection IDs",
+          "Authenticating the server and deriving secrets"
+        ],
+        "reasons": [
+          "QUIC manages stream transmission and loss recovery.",
+          "Paths and connection IDs are transport state.",
+          "The TLS handshake supports both functions."
+        ]
+      },
+      "ja": {
+        "stem": "TLS 側で担当する処理はどれか",
+        "premise": "クライアントがサーバー証明書を検証してストリームを開く.",
+        "hint": "相手への信頼を確立する処理に注目する.",
+        "choices": [
+          "ストリームの送信順の調整と損失時の再送",
+          "通信経路の選択と接続 ID の発行",
+          "サーバーの認証と秘密値の導出"
+        ],
+        "reasons": [
+          "ストリームの送信と損失からの回復は QUIC が担う.",
+          "経路と接続 ID は転送層で管理する状態に属する.",
+          "TLS のハンドシェイクで認証と秘密値の導出を行う."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "a",
+      "section": "4",
+      "en": {
+        "stem": "What should the adapter supply to QUIC?",
+        "premise": "A TLS library exposes both a record API and raw handshake messages.",
+        "hint": "Check what a CRYPTO frame transports.",
+        "choices": [
+          "Handshake bytes at their encryption level",
+          "Complete records with TLS authentication tags",
+          "An application stream containing TLS alerts"
+        ],
+        "reasons": [
+          "QUIC carries those bytes reliably in CRYPTO frames.",
+          "QUIC supplies its own packet protection.",
+          "Alerts map to connection errors in QUIC."
+        ]
+      },
+      "ja": {
+        "stem": "変換部は何を QUIC に渡せばよいか",
+        "premise": "TLS ライブラリからレコードも交渉メッセージ自体も取得できる.",
+        "hint": "CRYPTO フレームの運ぶ内容を確認する.",
+        "choices": [
+          "暗号化レベルごとの交渉メッセージ",
+          "TLS 認証タグ付きの完成したレコード",
+          "TLS アラート入りの通常ストリーム"
+        ],
+        "reasons": [
+          "QUIC は CRYPTO フレームでそのバイト列の到達を保証する.",
+          "QUIC が独自にパケットを保護するため二重になる.",
+          "TLS のアラートは QUIC の接続エラーに対応する."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "4.6.2",
+      "en": {
+        "stem": "Which state must the client reset?",
+        "premise": "The server rejects 0-RTT. The client already associated requests with streams.",
+        "hint": "Consider dependencies on the remembered configuration.",
+        "choices": [
+          "Just the counters on the first stream",
+          "Only the packet loss timers",
+          "All streams and their bound application state",
+          "Every ticket for every other server"
+        ],
+        "reasons": [
+          "The reset applies across streams.",
+          "Timer changes leave stream assumptions intact.",
+          "Rejection invalidates assumptions in both layers.",
+          "Rejection does not invalidate unrelated tickets."
+        ]
+      },
+      "ja": {
+        "stem": "クライアントが初期化すべき状態はどれか",
+        "premise": "0-RTT が拒否された時点で要求をストリームに関連付けていた.",
+        "hint": "以前の接続設定に依存する範囲を考える.",
+        "choices": [
+          "最初のストリームのカウンターだけ",
+          "パケット損失のタイマーだけ",
+          "全ストリームと結び付いたアプリの状態",
+          "ほかの全サーバーのチケットも含む全部"
+        ],
+        "reasons": [
+          "初期化の対象を先頭だけに絞る根拠はない.",
+          "タイマーを変えてもストリームの前提は残る.",
+          "拒否により両層で前提とした設定が使えなくなる.",
+          "無関係な接続先のチケットまで無効にはならない."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "4.4",
+      "en": {
+        "stem": "How can a service require a TLS client certificate?",
+        "premise": "A restricted endpoint must verify the client before processing requests.",
+        "hint": "Check when CertificateRequest is allowed.",
+        "choices": [
+          "Wait until the first stream opens to ask via TLS",
+          "Request it during the initial handshake",
+          "Infer the certificate from a validated address",
+          "Treat protocol selection as client authentication"
+        ],
+        "reasons": [
+          "QUIC prohibits post-handshake client authentication.",
+          "The server can request a certificate at this stage.",
+          "Reachability does not prove possession of a key.",
+          "ALPN selects a protocol without proving identity."
+        ]
+      },
+      "ja": {
+        "stem": "TLS のクライアント証明書を必須にするにはどうするか",
+        "premise": "制限付きの接続先では要求の処理前に相手の認証が必要だ.",
+        "hint": "CertificateRequest を送れる時点を調べる.",
+        "choices": [
+          "最初のストリームが開いた後に TLS で求める",
+          "当初のハンドシェイクで要求する",
+          "検証済みのアドレスから証明書を推定する",
+          "プロトコルの選択をクライアント認証とみなす"
+        ],
+        "reasons": [
+          "接続確立後の TLS クライアント認証は禁止される.",
+          "この時点ならサーバーが証明書を要求できる.",
+          "到達性の確認では秘密鍵の所持を証明できない.",
+          "ALPN はプロトコルを選ぶだけで本人性は示さない."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "9.2",
+      "en": {
+        "stem": "Which admission policy avoids duplicate charges?",
+        "premise": "A payment API has no duplicate suppression and charges on every call.",
+        "hint": "Trace an identical request across two connections.",
+        "choices": [
+          "Allow early calls for small payments",
+          "Accept early calls from familiar IPs",
+          "Keep this operation out of early data",
+          "Approve once the early packet decrypts"
+        ],
+        "reasons": [
+          "A lower amount reduces loss but permits duplicates.",
+          "An address does not make execution unique.",
+          "This avoids the extra replay risk of 0-RTT.",
+          "A replayed packet may still be authentic."
+        ]
+      },
+      "ja": {
+        "stem": "二重請求を避ける受付方針はどれか",
+        "premise": "決済 API は呼ぶたびに課金し重複を排除できない.",
+        "hint": "同じ要求が二つの接続で届く場合を考える.",
+        "choices": [
+          "少額なら早期の呼び出しを許す",
+          "以前の IP なら早期に受け付ける",
+          "この操作を早期データの対象から外す",
+          "早期パケットを復号できたら許す"
+        ],
+        "reasons": [
+          "金額を抑えても重複課金自体は防げない.",
+          "送信元が同じでも一度だけの実行は保証できない.",
+          "0-RTT 特有の再実行リスクを避ける運用判断になる.",
+          "正しい暗号文の複製でも検証は成功しうる."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "6.2",
+      "en": {
+        "stem": "Which keys should protect the acknowledgment?",
+        "premise": "The first peer packet in the next key phase authenticates successfully.",
+        "hint": "Check the order of send-key changes and responses.",
+        "choices": [
+          "Use the old send keys once more",
+          "Switch to the corresponding new send keys",
+          "Reuse the peer's new receive-side material",
+          "Revert to the original handshake keys"
+        ],
+        "reasons": [
+          "Sending the ACK under the old phase is too late to switch.",
+          "The sender must update before acknowledging this packet.",
+          "Packet keys are specific to each direction.",
+          "This transition changes 1-RTT keys."
+        ]
+      },
+      "ja": {
+        "stem": "確認応答をどの鍵で保護するか",
+        "premise": "相手が次の鍵フェーズで送った最初のパケットを正常に検証できた.",
+        "hint": "送信鍵の変更と応答の順序を確認する.",
+        "choices": [
+          "一度だけ旧送信鍵を使う",
+          "対応する新しい送信鍵に切り替える",
+          "受信用に得た相手の新しい鍵を流用する",
+          "当初のハンドシェイク鍵に戻す"
+        ],
+        "reasons": [
+          "旧フェーズで応答してから切り替えると遅い.",
+          "このパケットの確認応答を送る前に更新が必要だ.",
+          "方向別の鍵なので相手の送信鍵は流用できない.",
+          "この更新の対象は 1-RTT 鍵であり交渉時の鍵ではない."
+        ]
+      }
+    }
+  ],
+  "related": [
+    9000,
+    8446
+  ]
+}

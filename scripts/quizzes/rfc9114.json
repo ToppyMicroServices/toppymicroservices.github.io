@@ -1,0 +1,239 @@
+{
+  "rfc": 9114,
+  "progress_version": 3,
+  "en": {
+    "subtitle": "HTTP/3 over QUIC",
+    "description": "Trace stream delivery, field compression, origin checks and protocol errors."
+  },
+  "ja": {
+    "subtitle": "QUIC 上の HTTP/3",
+    "description": "ストリームの配送, 欄の圧縮, 配信元の確認, プロトコルエラーをたどります."
+  },
+  "questions": [
+    {
+      "level": "L1",
+      "answer": "a",
+      "section": "1, 2",
+      "en": {
+        "stem": "Which layer provides those streams?",
+        "premise": "An HTTP/3 client opens several independent bidirectional request streams over one secure connection.",
+        "hint": "Find the transport used by HTTP/3.",
+        "choices": [
+          "QUIC",
+          "UDP",
+          "QPACK"
+        ],
+        "reasons": [
+          "HTTP/3 maps requests onto QUIC streams.",
+          "UDP supplies datagrams without a stream abstraction.",
+          "QPACK handles field compression above the transport."
+        ]
+      },
+      "ja": {
+        "stem": "そのストリームを提供するのは何か",
+        "premise": "HTTP/3 で一つの保護された接続に複数の双方向要求ストリームを開く.",
+        "hint": "HTTP/3 が利用する転送層を探す.",
+        "choices": [
+          "QUIC",
+          "UDP",
+          "QPACK"
+        ],
+        "reasons": [
+          "HTTP/3 は要求のやり取りに QUIC のストリームを使う.",
+          "UDP はデータグラムを運ぶがストリームは提供しない.",
+          "QPACK は転送層の上でヘッダーなどの欄を圧縮する."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "c",
+      "section": "1, 2",
+      "en": {
+        "stem": "Which delay can HTTP/3 avoid in this case?",
+        "premise": "One stream loses data while all bytes for an unrelated stream arrive. There is no compression dependency.",
+        "hint": "Compare byte ordering across streams.",
+        "choices": [
+          "Recovery of missing bytes on the affected stream",
+          "Congestion control limiting new transmissions",
+          "Waiting for a gap in another stream's data"
+        ],
+        "reasons": [
+          "Reliable delivery still needs the missing data.",
+          "A shared path can still experience congestion.",
+          "QUIC orders bytes independently within each stream."
+        ]
+      },
+      "ja": {
+        "stem": "この状況で HTTP/3 が避けられる遅延はどれか",
+        "premise": "あるストリームで欠落が起きたが別のストリームのデータは全て届いた. 圧縮の依存関係はない.",
+        "hint": "ストリームをまたぐ順序の扱いを比べる.",
+        "choices": [
+          "欠落したストリーム自身のデータ回復待ち",
+          "輻輳制御によって新しい送信が制限される時間",
+          "他のストリームの欠落が埋まるまでの待ち"
+        ],
+        "reasons": [
+          "欠けた部分の信頼できる配送には依然として回復が必要だ.",
+          "同じ経路を使うので輻輳の影響は残る場合がある.",
+          "QUIC は各ストリーム内で個別にバイト順を保証する."
+        ]
+      }
+    },
+    {
+      "level": "L2",
+      "answer": "b",
+      "section": "4.2.1",
+      "en": {
+        "stem": "What is the role of QPACK?",
+        "premise": "A server sends many similar response fields over independent QUIC streams.",
+        "hint": "Distinguish fields from bodies and packets.",
+        "choices": [
+          "Compress the representation body for storage",
+          "Compress field sections across streams",
+          "Protect the packet header from modification"
+        ],
+        "reasons": [
+          "Body compression uses separate content codings.",
+          "QPACK supports field compression with independent stream delivery.",
+          "Packet protection belongs to the QUIC transport."
+        ]
+      },
+      "ja": {
+        "stem": "QPACK の役割はどれか",
+        "premise": "サーバーが似た応答欄を独立した多数の QUIC ストリームで送る.",
+        "hint": "欄と本文とパケットを区別する.",
+        "choices": [
+          "保存用に表現の本文を圧縮する",
+          "複数のストリームで使う欄を圧縮する",
+          "パケットのヘッダーを改変から保護する"
+        ],
+        "reasons": [
+          "本文を圧縮するには別の内容符号化を用いる.",
+          "QPACK は各ストリームが独立に届く環境で欄を圧縮する.",
+          "パケットの保護は転送を担う QUIC の役割に属する."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "c",
+      "section": "6.2.1",
+      "en": {
+        "stem": "How must the receiver classify this event?",
+        "premise": "The peer sent valid SETTINGS and later closed its control stream while requests were active.",
+        "hint": "Check the lifetime of this unidirectional stream.",
+        "choices": [
+          "As permission to open a replacement control stream",
+          "As a single request cancellation",
+          "As H3_CLOSED_CRITICAL_STREAM",
+          "As H3_MISSING_SETTINGS"
+        ],
+        "reasons": [
+          "A second control stream from one peer is forbidden.",
+          "The control stream serves the whole connection.",
+          "Closing this critical stream causes a connection error.",
+          "The required first frame was already present."
+        ]
+      },
+      "ja": {
+        "stem": "受信側はこの出来事をどう分類する必要があるか",
+        "premise": "相手が正しい SETTINGS を送った後に要求が進行中のまま制御ストリームを閉じた.",
+        "hint": "この単方向ストリームに必要な存続期間を調べる.",
+        "choices": [
+          "代替の制御ストリームを開始する許可",
+          "一つの要求だけの取り消し",
+          "H3_CLOSED_CRITICAL_STREAM",
+          "H3_MISSING_SETTINGS"
+        ],
+        "reasons": [
+          "同じ相手からの二本目の制御ストリームは禁止される.",
+          "制御ストリームは個別の要求でなく接続全体を扱う.",
+          "この重要なストリームを閉じると接続エラーになる.",
+          "必要な最初のフレームは既に受け取っている."
+        ]
+      }
+    },
+    {
+      "level": "L3",
+      "answer": "b",
+      "section": "3.3",
+      "en": {
+        "stem": "May the client use this connection for the second origin?",
+        "premise": "Two HTTPS names share an address. The current certificate validates for a.example but fails for b.example.",
+        "hint": "Check authority separately for each origin.",
+        "choices": [
+          "Yes, because the network address matches",
+          "No, the certificate must validate for b.example",
+          "Yes, if the client opens a fresh request stream",
+          "No, HTTP/3 always limits connections to one name"
+        ],
+        "reasons": [
+          "Address equality does not authenticate the second name.",
+          "The new origin must pass certificate validation for reuse.",
+          "A new stream retains the existing authentication context.",
+          "Reuse across origins is possible under the specified conditions."
+        ]
+      },
+      "ja": {
+        "stem": "二つ目の配信元にもこの接続を使えるか",
+        "premise": "二つの HTTPS 名が同じアドレスを使う. 現在の証明書は a.example では有効だが b.example では検証に失敗する.",
+        "hint": "配信元ごとに権限を確認する.",
+        "choices": [
+          "ネットワークアドレスが一致するので使える",
+          "b.example でも証明書の検証が必要なので使えない",
+          "要求ストリームを新設すれば使える",
+          "HTTP/3 では接続ごとに必ず一つの名前に限る"
+        ],
+        "reasons": [
+          "同じアドレスでも二つ目の名前を認証したことにならない.",
+          "再利用には新しい配信元に対する証明書検証の成功が必要だ.",
+          "新しいストリームも接続時の認証状態を引き継ぐ.",
+          "条件を満たせば複数の配信元での再利用は可能だ."
+        ]
+      }
+    },
+    {
+      "level": "L4",
+      "answer": "c",
+      "section": "4.1.2, 4.3.1",
+      "en": {
+        "stem": "How should a receiving proxy handle this request?",
+        "premise": "An HTTPS request has :authority set to a.example and Host set to b.example.",
+        "hint": "Check the rule that applies when both fields occur.",
+        "choices": [
+          "Forward to the first name after dropping Host",
+          "Forward to the Host value for compatibility",
+          "Reject the malformed request without forwarding",
+          "Try both names and keep the faster response"
+        ],
+        "reasons": [
+          "Picking one field does not satisfy the equality rule.",
+          "Compatibility gives no exception for conflicting values.",
+          "Both fields must agree and malformed requests cannot be forwarded.",
+          "Sending to both would forward the malformed request twice."
+        ]
+      },
+      "ja": {
+        "stem": "受信したプロキシはこの要求をどう扱うか",
+        "premise": "HTTPS の要求で :authority が a.example で Host が b.example になっている.",
+        "hint": "両方の欄が存在する場合の規則を確かめる.",
+        "choices": [
+          "Host を除いて最初の名前へ転送する",
+          "互換性のため Host の値へ転送する",
+          "不正な形式の要求として転送せず拒否する",
+          "両方に転送し速い方の応答を採用する"
+        ],
+        "reasons": [
+          "片方を選ぶだけでは両者の一致条件を満たせない.",
+          "互換性を理由に不一致を許す例外は定められていない.",
+          "両者の一致が必要で形式違反の要求は転送できない.",
+          "両方に送ると形式違反の要求を二度転送してしまう."
+        ]
+      }
+    }
+  ],
+  "related": [
+    9000
+  ]
+}
