@@ -3,12 +3,14 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
+const {createHash} = require('node:crypto');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const origin = 'https://www.toppymicros.com';
 const handlers = {};
 const responses = new Map();
 const removed = [];
+const opened = new Set();
 let fail = false;
 let claimed = false;
 let requests = 0;
@@ -32,8 +34,8 @@ const runtime = {
     addEventListener(type, fn) { handlers[type] = fn; }
   },
   caches: {
-    async open() { return cache; },
-    async keys() { return ['unrelated-app', 'toppy-education-old']; },
+    async open(name) { opened.add(name); return cache; },
+    async keys() { return ['unrelated-app', 'toppy-education-v1', ...opened]; },
     async delete(key) { removed.push(key); }
   },
   async fetch(input, options) {
@@ -57,6 +59,20 @@ const runtime = {
 };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'education/quiz-sw.js'), 'utf8'), runtime);
 
+// Bind the cache name to every anonymous install target, including its path.
+function coreVersion(paths) {
+  const digest = createHash('sha256');
+  for (const key of [...paths].sort()) {
+    assert.match(key, /^\/(?:education|assets)\/[\w-]+(?:\.[\w-]+)+$/);
+    const file = fs.readFileSync(path.join(root, key));
+    // Use the checkout's logical text on Windows as well as Unix.
+    const content = key.endsWith('.png') ? file
+      : Buffer.from(file.toString('utf8').replace(/\r\n/g, '\n'));
+    digest.update(key + '\0' + content.length + '\0').update(content);
+  }
+  return 'v2-' + digest.digest('hex').slice(0, 16);
+}
+
 function send(url, method='GET', headers={}) {
   let pending;
   handlers.fetch({request:{url:new URL(url, origin).href, headers:new Headers(headers), method, mode:'navigate'},
@@ -65,14 +81,23 @@ function send(url, method='GET', headers={}) {
 }
 (async function () {
   let pending;
+  fail = true;
+  handlers.install({waitUntil(p){pending=p;}});
+  await assert.rejects(pending, /offline/);
+  assert.deepEqual(removed, []);
+  assert(!claimed);
+  fail = false;
   handlers.install({waitUntil(p){pending=p;}});
   await pending;
   const core = responses.size;
   assert(core >= 14);
+  const suffix = coreVersion(responses.keys());
+  assert.deepEqual([...opened], ['toppy-education-' + suffix],
+    'Update education/quiz-sw.js to use VERSION = FAMILY + "' + suffix + '"');
   handlers.activate({waitUntil(p){pending=p;}});
   await pending;
   assert(claimed);
-  assert.deepEqual(removed, ['toppy-education-old']);
+  assert.deepEqual(removed, ['toppy-education-v1']);
   const afterInstall = requests;
   for (const location of ['/account', '/education/private', '/education/quiz_rfc8446?token=example',
     'https://example.org/education/quiz_rfc8446.html', '/education/quiz_rfc8446.html/extra']) {
@@ -109,5 +134,5 @@ function send(url, method='GET', headers={}) {
       navigator:{serviceWorker:{async register(url, opts){registrations.push([url, opts.scope]);}}}});
   }
   assert.deepEqual(registrations,[['/education/quiz-sw.js','/education/']]);
-  console.log('Quiz service worker and scope tests passed');
+  console.log('Quiz service worker and scope tests passed', suffix, core, 'core files');
 })().catch(error=>{console.error(error);process.exitCode=1;});
