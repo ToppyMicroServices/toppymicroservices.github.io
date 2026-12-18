@@ -20,9 +20,13 @@ const quizzes = readdirSync(root + "/education")
   .sort().map(name => "/education/" + name);
 for (const path of drills.keys()) assert.ok(quizzes.includes(path), path);
 
+const hash = text => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";
+// Exact MJX-SVG-styles output from the bundled MathJax 3.2.2 on theory.html.
+// Check it after typesetting too. Never derive a new exception from runtime CSS.
+const mathStyle = "'sha256-h5LOiLhk6wiJrGsG5ItM0KimwzWQH/yAcmoJDJL//bY='";
+
 async function candidates(page) {
   const policies = new Map();
-  const hash = text => "'sha256-" + createHash("sha256").update(text).digest("base64") + "'";
   const names = ["index", "theory", "Economy_AI_ERA", "Economy_AI_ERA_ja",
     "education/rfc_quizzes", "education/rfc_quizzes_ja"];
   for (const path of [...names.map(n => "/" + n + ".html"), ...quizzes]) {
@@ -40,8 +44,9 @@ async function candidates(page) {
       };
     }, readFileSync(root + path, "utf8"));
     assert.equal(blocks.attributes, 0, "Inline style attribute in " + path);
-    policies.set(path, policy({scripts:blocks.scripts.map(hash), styles:blocks.styles.map(hash),
-      analytics:blocks.analytics}));
+    const styles = blocks.styles.map(hash);
+    if (path === "/theory.html") styles.push(mathStyle);
+    policies.set(path, policy({scripts:blocks.scripts.map(hash), styles, analytics:blocks.analytics}));
   }
   return policies;
 }
@@ -193,11 +198,8 @@ async function check(browser) {
         assert.ok(math > 0);
         assert.equal(await page.locator('mjx-merror,[data-mjx-error],[data-mml-node="merror"]').count(), 0);
         console.log(math, "MathJax containers, no math errors");
-        const css = await page.locator("style[id]").evaluateAll(nodes =>
-          nodes.map(node => [node.id, node.textContent]));
-        for (const [id, value] of css) {
-          console.log("Theory style", id, value.length, createHash("sha256").update(value).digest("base64"));
-        }
+        const css = await page.locator("style#MJX-SVG-styles").textContent();
+        assert.equal(hash(css), mathStyle, "Review the bundled MathJax SVG stylesheet");
       }
     }
     console.log(policies.size, "pages without static style attributes,", quizzes.length - drills.size, "legacy drills checked");
@@ -219,10 +221,7 @@ async function check(browser) {
     console.log("Report-only path counts by directive", JSON.stringify(summary));
     console.log("Theory directives", Array.from(reports.get("/theory.html") || []).sort());
     assert.equal(overflows.length, 0, "Wide pages " + JSON.stringify(overflows.slice(0, 5)));
-    for (const [path, directives] of reports) {
-      assert.equal(path, "/theory.html", "Unexpected report " + path);
-      assert.deepEqual([...directives], ["style-src-elem"]);
-    }
+    assert.deepEqual([...reports.keys()], [], "Unexpected reports " + JSON.stringify([...reports.keys()].slice(0, 5)));
     assert.deepEqual(errors, []);
   } finally {
     local.close();

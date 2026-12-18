@@ -5,7 +5,7 @@ const {resolve} = require("node:path");
 const {once} = require("node:events");
 
 const root = resolve(__dirname, "../..");
-const allowed = /^\/(?:(?:assets|education)\/(?:[\w-]+(?:\.[\w-]+)*\/)*[\w.-]+\.(?:html|js|css|png|svg|webp|jpg|woff2?|ico|webmanifest)|(?:index|theory|Economy_AI_ERA(?:_ja)?)\.html)$/;
+const allowed = /^\/(?:(?:assets|education)\/(?:[\w-]+(?:\.[\w-]+)*\/)*[\w.-]+\.(?:html|js|css|png|svg|webp|jpg|woff2?|ico|webmanifest)|(?:index|theory|Economy_AI_ERA(?:_ja)?)\.html|favicon\.ico|(?:favicon-32|apple-touch-icon)\.png)$/;
 const mime = {
   css: "text/css", html: "text/html", js: "text/javascript", png: "image/png",
   svg: "image/svg+xml", webmanifest: "application/manifest+json", woff2: "font/woff2",
@@ -13,8 +13,7 @@ const mime = {
 };
 
 function policy({scripts, styles, analytics}) {
-  // An intentionally strict style probe. Report dynamic MathJax styles and
-  // style attributes rather than treating blanket inline permission as a fix.
+  // Individual style blocks may be approved by hash. Keep attributes disabled.
   const extra = analytics ? " https://plausible.io" : "";
   return [
     "default-src 'none'", "object-src 'none'", "base-uri 'none'",
@@ -44,7 +43,8 @@ async function snapshot() {
       if (entry.isFile()) await add(path);
     }
   }
-  for (const page of ["/index.html", "/theory.html", "/Economy_AI_ERA.html", "/Economy_AI_ERA_ja.html"]) {
+  for (const page of ["/index.html", "/theory.html", "/Economy_AI_ERA.html", "/Economy_AI_ERA_ja.html",
+      "/favicon.ico", "/favicon-32.png", "/apple-touch-icon.png"]) {
     await add(page);
   }
   await visit("/assets");
