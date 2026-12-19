@@ -8,6 +8,7 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 
+from search_pages import prepare_search_pages
 from sources import APT, ORG, REPORT, TOOLS, apt, deployed_state, report, safe_path, sha
 
 PUBLIC_DIRS = {"assets", "education", "ai", "products", "yolozu"}
@@ -74,6 +75,7 @@ def assemble(root, output, apt_site, study, metadata, releases):
                  APT + "/asb.sources", APT + "/apt/dists/asb-preview/InRelease", REPORT + "/report.html"):
         if name not in static:
             raise ValueError("Missing site route " + name)
+    prepare_search_pages(output, static)
     controls = {name: (TOOLS / name).read_bytes() for name in ("_headers", "_routes.json")}
     template = (TOOLS / "worker.js").read_text()
     if template.count("REPLACE_RELEASE_ASSETS") != 1:
