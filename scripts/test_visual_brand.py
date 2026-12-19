@@ -42,7 +42,7 @@ class VisualBrandTests(unittest.TestCase):
         self.assertIn('aria-labelledby="flow-title flow-desc"', html)
         self.assertIn('href="/assets/home-visual.css"', html)
         self.assertIn("not an adopted standard.", html)
-        self.assertIn("Closed-loop simulator planned.", html)
+        self.assertIn("Six lending rules compared.", html)
         self.assertIn("Available as a Python package.", html)
         self.assertNotIn("@import url('https://fonts.googleapis.com", html)
 
