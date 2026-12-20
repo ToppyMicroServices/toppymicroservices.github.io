@@ -728,7 +728,7 @@
       "section": "5.2.2.1, 5.2.2.7, 5.2.2.9, 5.2.2.10",
       "en": {
         "stem": "Which two directives express the policy together?",
-        "premise": "A catalog should explicitly permit sharing and use a two-minute lifetime in both cache types.",
+        "premise": "A catalog must explicitly permit sharing and stay fresh for two minutes in both cache types. Do not add a rule that requires shared caches to revalidate every stale response before reuse.",
         "hint": "Find a permission and a duration with the right scope.",
         "choices": [
           "public",
@@ -740,12 +740,12 @@
           "This makes the permission to share explicit.",
           "This would rule out shared storage.",
           "Two minutes equals 120 seconds for both caches.",
-          "The private cache would lack the specified lifetime."
+          "This sets only the shared lifetime. Even paired with max-age, it adds a revalidation requirement for shared caches once stale."
         ]
       },
       "ja": {
         "stem": "方針を表す二つの指示はどれか",
-        "premise": "カタログの共有を明示的に許し個人用と共有の両方で有効期間を 2 分とする.",
+        "premise": "カタログの共有を明示的に許し, 個人用と共有の両方で有効期間を 2 分とする. ただし, 期限切れの応答を再利用する際に必ず検証するという制約を共有側に追加してはならない.",
         "hint": "許可と適用範囲に合う時間指定を探す.",
         "choices": [
           "public",
@@ -757,7 +757,7 @@
           "共有してよいという許可を明示する指示だ.",
           "この指示を付けると共有側で保存できなくなる.",
           "両方に適用できる 120 秒は 2 分に相当する.",
-          "共有側だけを指定すると個人用に期間が伝わらない."
+          "単独では共有側だけの期間を定める. max-age と併用しても, 共有側では期限切れの応答を再利用する前に検証が必須になる."
         ]
       }
     },
