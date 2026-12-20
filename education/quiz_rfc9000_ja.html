@@ -96,7 +96,7 @@ C: 同じ版を使う接続が複数存在するため区別できない.
       <article class="q card" data-id="Q3" data-type="mc" data-answer="c" data-difficulty="L2" data-hint="オフセットがどの単位で付くか考える.">
         <header><h4>Q3: 今すぐ渡せるデータはどれか</h4><span class="type">単一選択</span></header>
         <div class="body">
-          <p class="question-premise">ストリーム 4 の途中が欠落した. 8 と 12 は先頭から連続し, 利用側にも 4 への依存はない.</p>
+          <p class="question-premise">受信側はストリームごとにバイト順を保って渡す API を使う. ストリーム 4 の途中が欠落した. 8 と 12 は先頭から連続し, 利用側にも 4 への依存はない.</p>
           <fieldset class="choices">
             <label class="choice"><input type="radio" name="Q3" value="a"> A. 復旧まで全ストリームを止める</label>
             <label class="choice"><input type="radio" name="Q3" value="b"> B. 4 の欠落を飛ばし後続を渡す</label>
@@ -120,7 +120,7 @@ C: 正解. それぞれが別のオフセットを持ち, 4 と独立して処�
             <label class="choice"><input type="radio" name="Q4" value="c"> C. 8 の MAX_STREAM_DATA を 1024 にする</label>
             <label class="choice"><input type="radio" name="Q4" value="d"> D. MAX_STREAMS を一つ増やす</label>
           </fieldset><div class="explain">**解説**
-Sections 4.1, 19.10
+Sections 4.1, 19.10, 19.11
 
 A: 対象は接続全体でありストリームの上限は変わらない.
 B: 正解. 上限は累積値である. この更新で 1024 バイト分増える.
@@ -132,7 +132,7 @@ D: 増やすのはストリーム数の上限である.
       <article class="q card" data-id="Q5" data-type="mc" data-answer="c" data-difficulty="L3" data-hint="確認用のデータをどの経路で送るか考える.">
         <header><h4>Q5: 新しい経路をどう確認するか</h4><span class="type">単一選択</span></header>
         <div class="body">
-          <p class="question-premise">接続確立後, 探索用以外で最大の番号のパケットが新しい宛先候補から届いた. 移動は許可され, 新経路の検証は未着手である.</p>
+          <p class="question-premise">ハンドシェイクの確認後, 新しいクライアントアドレスからサーバーに探索用ではないパケットが届いた. その番号は, これまでに受信した探索用以外のパケットの番号を上回る. 移動は許可され, 新経路は未検証で検証も始まっていない.</p>
           <fieldset class="choices">
             <label class="choice"><input type="radio" name="Q5" value="a"> A. 旧アドレスでの検証結果を流用する</label>
             <label class="choice"><input type="radio" name="Q5" value="b"> B. 接続 ID の一致を検証結果とする</label>

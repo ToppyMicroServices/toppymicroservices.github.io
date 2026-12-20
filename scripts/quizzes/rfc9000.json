@@ -86,7 +86,7 @@
       "section": "2, 2.2",
       "en": {
         "stem": "Which bytes can the receiver deliver now?",
-        "premise": "Stream 4 has a gap. Streams 8 and 12 each have a contiguous prefix and no application dependency on stream 4.",
+        "premise": "The receiver uses an ordered byte-stream API. Stream 4 has a gap. Streams 8 and 12 each have a contiguous prefix and no application dependency on stream 4.",
         "hint": "Look at the scope of offsets.",
         "choices": [
           "Pause all streams until recovery",
@@ -101,7 +101,7 @@
       },
       "ja": {
         "stem": "今すぐ渡せるデータはどれか",
-        "premise": "ストリーム 4 の途中が欠落した. 8 と 12 は先頭から連続し, 利用側にも 4 への依存はない.",
+        "premise": "受信側はストリームごとにバイト順を保って渡す API を使う. ストリーム 4 の途中が欠落した. 8 と 12 は先頭から連続し, 利用側にも 4 への依存はない.",
         "hint": "オフセットがどの単位で付くか考える.",
         "choices": [
           "復旧まで全ストリームを止める",
@@ -118,7 +118,7 @@
     {
       "level": "L3",
       "answer": "b",
-      "section": "4.1, 19.10",
+      "section": "4.1, 19.10, 19.11",
       "en": {
         "stem": "Which update lets stream 8 advance?",
         "premise": "Stream 8 has reached its limit of 4096 bytes. Connection credit remains and the receiver can now buffer another 1024 bytes.",
@@ -160,7 +160,7 @@
       "section": "8.2, 9.3",
       "en": {
         "stem": "How should the server check the new path?",
-        "premise": "After handshake confirmation the newest non-probing packet arrives from a new client address. Migration is allowed, the path is unvalidated and no validation is in progress.",
+        "premise": "After handshake confirmation the server receives the highest-numbered non-probing packet from a new client address. Migration is allowed, the path is unvalidated and no validation is in progress.",
         "hint": "Consider where a challenge must travel.",
         "choices": [
           "Reuse validation from the old address",
@@ -177,7 +177,7 @@
       },
       "ja": {
         "stem": "新しい経路をどう確認するか",
-        "premise": "接続確立後, 探索用以外で最大の番号のパケットが新しい宛先候補から届いた. 移動は許可され, 新経路の検証は未着手である.",
+        "premise": "ハンドシェイクの確認後, 新しいクライアントアドレスからサーバーに探索用ではないパケットが届いた. その番号は, これまでに受信した探索用以外のパケットの番号を上回る. 移動は許可され, 新経路は未検証で検証も始まっていない.",
         "hint": "確認用のデータをどの経路で送るか考える.",
         "choices": [
           "旧アドレスでの検証結果を流用する",
