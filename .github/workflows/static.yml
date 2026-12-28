@@ -31,11 +31,46 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+
+      - name: Select from the complete diff
+        id: plan
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        shell: python3 -I {0}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          import os
+          import subprocess
+
+          def git(*args):
+              return subprocess.check_output(["git", *args])
+
+          # Only explicit exclusions may skip a check. Missing output runs it.
+          base, head = os.environ["BASE"], os.environ["HEAD_SHA"]
+          if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
+              bases = git("merge-base", "--all", base, head).splitlines()
+              if len(bases) != 1:
+                  raise SystemExit(0)
+              base = bases[0].decode()
+          raw = git("diff", "--name-only", "-z", "--no-renames",
+                    "--ignore-submodules=none", base, head, "--")
+          if not raw:
+              raise SystemExit(0)
+          paths = set(os.fsdecode(raw[:-1]).split("\0"))
+          if all(p in {"README.md", "AGENTS.md", "gitleaks.toml"} or
+                 p.startswith(".beads/") for p in paths):
+              with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+                  print("package=skip", file=out)
+
       - name: Check public content
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Refresh sitemap timestamps in the artifact
+        if: steps.plan.outputs.package != 'skip'
         run: python3 scripts/site_sitemap.py --write
       - name: Prepare publish directory
+        if: steps.plan.outputs.package != 'skip'
         run: |
           mkdir -p _site
           rsync -a ./ _site/ \
@@ -48,6 +83,7 @@ jobs:
             --exclude "gitleaks.toml" \
             --exclude "scripts/"
       - name: Upload artifact
+        if: steps.plan.outputs.package != 'skip'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: './_site'
