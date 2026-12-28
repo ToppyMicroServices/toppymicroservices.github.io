@@ -75,8 +75,9 @@ def assemble(root, output, apt_site, study, metadata, releases):
                  APT + "/asb.sources", APT + "/apt/dists/asb-preview/InRelease", REPORT + "/report.html"):
         if name not in static:
             raise ValueError("Missing site route " + name)
-    prepare_search_pages(output, static)
+    search_headers = prepare_search_pages(output, static)
     controls = {name: (TOOLS / name).read_bytes() for name in ("_headers", "_routes.json")}
+    controls["_headers"] += search_headers
     template = (TOOLS / "worker.js").read_text()
     if template.count("REPLACE_RELEASE_ASSETS") != 1:
         raise ValueError("Invalid large-asset Worker template")
